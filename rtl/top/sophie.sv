@@ -32,6 +32,7 @@ module sophie (
     input  logic [10:0] xpos,                // Current X position of the rasterizer
     input  logic        start_of_frame,
     output logic [25:0] vga_obj_list,
+    output logic [7:0]  vga_obj_num_fixed,
 
     // Gemma bus (read/write)
     output logic        aux_gemma_req,       // Request to read/write the Gemma memory
@@ -39,6 +40,10 @@ module sophie (
     output logic [15:0] aux_gemma_addr,      // Address for the read/write operation
     output logic [31:0] aux_gemma_wdata,     // Data to be written to the Gemma memory
     input  logic [31:0] aux_gemma_rdata,     // Data read from the Gemma memory
+
+    output logic [31:0] blitter_cmd,
+    output logic        blitter_cmd_valid,
+    input  logic [7:0]  blitter_free,
 
     // Chip pins
     output logic [6:0]	HEX0,
@@ -242,11 +247,15 @@ sophie_hwregs  sophie_hwregs_inst (
     .SD_SCLK(SD_SCLK),
     .SD_MOSI(SD_MOSI),
     .SD_MISO(SD_MISO),
+    .blitter_cmd(blitter_cmd),
+    .blitter_cmd_valid(blitter_cmd_valid),
+    .blitter_free(blitter_free),
     .mouse_x(mouse_x),
     .mouse_y(mouse_y),
     .cpu_pc(cpu_pc),
     .copperlist_addr(copperlist_addr),
-    .vga_obj_list(vga_obj_list)
+    .vga_obj_list(vga_obj_list),
+    .vga_obj_num_fixed(vga_obj_num_fixed)
   );
 
 // ================================================================

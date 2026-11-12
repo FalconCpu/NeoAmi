@@ -11,11 +11,35 @@ module gemma_sdram_arb (
     input logic         reset,
 
     // Request signals from different stages of the GEMMA pipeline
-    input logic         ts_sdram_req,     // Request signal from the triangle setup stage
-    output logic        ts_sdram_ack,     // Acknowledge signal from the triangle setup stage
-    input logic [25:0]  ts_sdram_addr,    // Address for the triangle setup stage request
-    input logic [127:0] ts_sdram_wdata,   // Data to write to the SDRAM if it's a write operation
-    input logic [15:0]  ts_sdram_strb,    // Byte enable signals for the triangle setup stage request
+    // Triangle setup (write only)
+    input logic         ts_sdram_req,
+    output logic        ts_sdram_ack,
+    input logic [25:0]  ts_sdram_addr,
+    input logic [127:0] ts_sdram_wdata,
+    input logic [15:0]  ts_sdram_strb,
+
+    // Blitter Control path (read only)
+    input logic         bc_sdram_req,
+    output logic        bc_sdram_ack,
+    input logic [25:0]  bc_sdram_addr,
+    output logic [1:0]  bc_sdram_rvalid,
+    output logic [31:0] bc_sdram_rdata,
+
+    // Blitter data read path
+    input logic         br_sdram_req,
+    output logic        br_sdram_ack,
+    input logic [25:0]  br_sdram_addr,
+    input logic [4:0]   br_sdram_tag,
+    output logic [1:0]  br_sdram_rvalid,
+    output logic [31:0] br_sdram_rdata,
+    output logic [4:0]  br_sdram_rtag,
+
+    // Blitter data write path (write only)
+    input logic         bw_sdram_req,
+    output logic        bw_sdram_ack,
+    input logic [25:0]  bw_sdram_addr,
+    input logic [127:0] bw_sdram_wdata,
+    input logic [15:0]  bw_sdram_strb,
 
     // Output signals to the SDRAM controller
     output logic         gemma_sdram_req,     // Request signal to the SDRAM controller
@@ -30,7 +54,24 @@ module gemma_sdram_arb (
     input  logic [31:0]  gemma_sdram_rdata    // Data read from the SDRAM
 );
 
-assign ts_sdram_ack = ts_sdram_req && !gemma_sdram_req; // Acknowledge the request when the arbiter is not busy
+always_comb begin
+    ts_sdram_ack = 1'b0;
+    bc_sdram_ack = 1'b0;
+    br_sdram_ack = 1'b0;
+    bw_sdram_ack = 1'b0;
+
+    if (gemma_sdram_req) begin
+        // Wait until the SDRAM controller acknowledges the request
+    end else if (br_sdram_req) begin
+        br_sdram_ack = 1'b1;
+    end else if (bw_sdram_req) begin
+        bw_sdram_ack = 1'b1;
+    end else if (bc_sdram_req) begin
+        bc_sdram_ack = 1'b1;
+    end else if (ts_sdram_req) begin
+        ts_sdram_ack = 1'b1;
+    end
+end
 
 always_ff @(posedge clock) begin
 
@@ -46,16 +87,58 @@ always_ff @(posedge clock) begin
     end
 
     // =============================================================
-    // Triangle setup request.   Write only
+    // Choose the next SDRAM request to service
     // =============================================================
-    if (ts_sdram_ack) begin
+    if (br_sdram_ack) begin
+        gemma_sdram_req <= 1'b1;
+        gemma_sdram_write <= 1'b0;
+        gemma_sdram_addr <= br_sdram_addr;
+        gemma_sdram_tag <= {3'd0, br_sdram_tag};
+    end else if (bc_sdram_ack) begin
+        gemma_sdram_req <= 1'b1;
+        gemma_sdram_write <= 1'b0;
+        gemma_sdram_addr <= bc_sdram_addr;
+        gemma_sdram_tag <= {3'd1, 5'b0};
+    end else if (ts_sdram_ack) begin
         gemma_sdram_req <= 1'b1;
         gemma_sdram_write <= 1'b1;
         gemma_sdram_addr <= ts_sdram_addr;
         gemma_sdram_wdata <= ts_sdram_wdata;
         gemma_sdram_strb <= ts_sdram_strb;
         gemma_sdram_tag <= 8'hx;
+    end else if (bw_sdram_ack) begin
+        gemma_sdram_req <= 1'b1;
+        gemma_sdram_write <= 1'b1;
+        gemma_sdram_addr <= bw_sdram_addr;
+        gemma_sdram_wdata <= bw_sdram_wdata;
+        gemma_sdram_strb <= bw_sdram_strb;
+        gemma_sdram_tag <= 8'hx;
     end
+
+    // =============================================================
+    // Pass received data from SDRAM to the appropriate requester
+    // =============================================================
+    br_sdram_rdata <= 32'bx;
+    br_sdram_rvalid <= 2'b0;
+    br_sdram_rtag <= 5'bx;
+    bc_sdram_rdata <= 32'bx;
+    bc_sdram_rvalid <= 2'b0;
+
+    if (gemma_sdram_rvalid!=2'b0) begin
+        case (gemma_sdram_rtag[7:5])
+            3'd0: begin
+                br_sdram_rdata <= gemma_sdram_rdata;
+                br_sdram_rvalid <= gemma_sdram_rvalid;
+                br_sdram_rtag <= gemma_sdram_rtag[4:0];
+            end
+            3'd1: begin
+                bc_sdram_rdata <= gemma_sdram_rdata;
+                bc_sdram_rvalid <= gemma_sdram_rvalid;
+            end
+            default: ;
+        endcase
+    end
+
 
     // =============================================================
     // Reset

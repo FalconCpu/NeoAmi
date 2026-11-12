@@ -2,10 +2,15 @@ boot.f32
 hwregs.fpl
 errors.fpl
 memory.fpl
+page_alloc.fpl
 math.fpl
+../stdlib/string.fpl
 ../stdlib/list.fpl
 kprintf.fpl
 IrisSprite.fpl
 renderTriangle.fpl
 spinningCube.fpl
-main.fpl
+kernel_main.fpl
+sdcardDevice.fpl
+Fat32FileSystem.fpl
+fileSystem.fpl

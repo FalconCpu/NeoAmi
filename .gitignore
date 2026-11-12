@@ -23,3 +23,5 @@ software/xenon/out/
 software/xenon/__pycache__/
 software/xenon/export/tilemap.bin
 rtl/asm.dis
+software/os/asm.debug
+rtl/asm.dis

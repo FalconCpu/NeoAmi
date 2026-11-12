@@ -27,6 +27,7 @@ module iris_objfetch (
 
     // Sophie register with base address of the VGA object list
     input logic [25:0]      vga_obj_list,
+    input logic [7:0]       vga_obj_num_fixed,     // Number of fixed objects in the VGA object list (don't fetch these)
 
     // Interface to sdram
     output  logic           objfetch_sdram_req,      // Request memory
@@ -51,6 +52,9 @@ wire start_of_frame = (ypos == -9'd5) && start_of_line;
 // Keep one bit per slot - 1 means free, 0 means occupied
 // 
 // A simple polling mechanism is used to find the next free slot
+// 
+// The polling mechanism starts from the last known free slot and wraps around
+// when it reaches the end of the slot array. It skips over the fixed objects.
 
 logic [255:0] free_slots;
 logic [7:0]   free_slot_index, next_free_slot_index;
@@ -60,7 +64,10 @@ logic         load_started;
 always_comb begin
     next_free_slot_index = free_slot_index;
     if (found_free_slot==1'b0)
-        next_free_slot_index = next_free_slot_index + 1;
+        if (next_free_slot_index == 8'hff)
+            next_free_slot_index = vga_obj_num_fixed;
+        else
+            next_free_slot_index = next_free_slot_index + 1;
 end
 
 always_ff @(posedge clock) begin
@@ -76,7 +83,7 @@ always_ff @(posedge clock) begin
     found_free_slot <= free_slots[next_free_slot_index];
 
     if (reset || start_of_frame) begin
-        free_slot_index <= 8'd0;
+        free_slot_index <= vga_obj_num_fixed;
         free_slots <= 256'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
     end
 end

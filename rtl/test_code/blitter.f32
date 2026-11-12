@@ -1,0 +1,45 @@
+HWREGS_BASE = 0xE0000000
+BLITTER_CMD = 0x58
+
+# Create a blitter command sequence
+ld $1, HWREGS_BASE
+ld $2, blit_cmds
+ld $3, blit_cmds_end  # Number of commands in the sequence
+
+copy_loop:
+ldw $4, $2[0]
+stw $4, $1[BLITTER_CMD]
+add $2, $2, 4
+bne $2, $3, copy_loop
+
+#dummy instructions to give the blitter some time to start
+ld $5,0
+ld $5,0
+ld $5,0
+ld $5,0
+
+
+# Wait for the blitter to finish
+ld $1, 10000
+blitter_wait:
+    sub $1, $1, 1
+    bne $1, 0, blitter_wait
+
+ld $30,0
+ret
+
+
+blit_cmds:
+dcw 0x00010000      # SET_DEST
+dcw 0x03F80000      #   Destination address
+dcw 0x00000280      #   Destination stride (640)
+dcw 0x00030000      # SET_CLIP
+dcw 0x00000000      #   Top left corner (0,0)
+dcw 0x01E00280      #   Bottom right corner (640,480)
+dcw 0x00040002      # FILL_RECT with color 2
+dcw 0x00100010      #   Top left corner (16,16)
+dcw 0x00200030      #   Width and height (48,32)
+dcw 0x00040003      # FILL_RECT with color 3
+dcw 0x00300100      #   Top left corner (256,48)
+dcw 0x00100050      #   Width and height (80,16)
+blit_cmds_end:

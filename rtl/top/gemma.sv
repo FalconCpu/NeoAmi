@@ -16,6 +16,11 @@ module gemma (
     input logic [31:0]  aux_gemma_wdata,     // Data to write to the register if it's a write operation
     output logic [31:0] aux_gemma_rdata,     // Data read from the register if it's a read operation
 
+    // BLITTER interface
+    input logic [31:0]  blitter_cmd,
+    input logic         blitter_cmd_valid,
+    output logic [7:0]  blitter_free,
+
     // SDRAM interface
     output logic         gemma_sdram_req,     // Request signal to the SDRAM controller
     input  logic         gemma_sdram_ack,     // Acknowledge signal from the SDRAM controller
@@ -209,6 +214,26 @@ gemma_triangle_setup  gemma_triangle_setup_inst (
 //                  SDRAM Arbiter
 // =============================================================
 
+logic         br_sdram_req;
+logic         br_sdram_ack;
+logic [25:0]  br_sdram_addr;
+logic [1:0]   br_sdram_rvalid;
+logic [4:0]   br_sdram_tag;
+logic [4:0]   br_sdram_rtag;
+logic [31:0]  br_sdram_rdata;
+
+logic         bc_sdram_req=1'b0;
+logic         bc_sdram_ack;
+logic [25:0]  bc_sdram_addr;
+logic [1:0]   bc_sdram_rvalid;
+logic [31:0]  bc_sdram_rdata;
+
+logic         bw_sdram_req;
+logic         bw_sdram_ack;
+logic [25:0]  bw_sdram_addr;
+logic [127:0] bw_sdram_wdata;
+logic [15:0]  bw_sdram_strb;
+
 gemma_sdram_arb  gemma_sdram_arb_inst (
     .clock(clock),
     .reset(reset),
@@ -217,6 +242,23 @@ gemma_sdram_arb  gemma_sdram_arb_inst (
     .ts_sdram_addr(ts_sdram_addr),
     .ts_sdram_wdata(ts_sdram_wdata),
     .ts_sdram_strb(ts_sdram_strb),
+    .bc_sdram_req(bc_sdram_req),
+    .bc_sdram_ack(bc_sdram_ack),
+    .bc_sdram_addr(bc_sdram_addr),
+    .bc_sdram_rvalid(bc_sdram_rvalid),
+    .bc_sdram_rdata(bc_sdram_rdata),
+    .br_sdram_req(br_sdram_req),
+    .br_sdram_ack(br_sdram_ack),
+    .br_sdram_addr(br_sdram_addr),
+    .br_sdram_tag(br_sdram_tag),
+    .br_sdram_rvalid(br_sdram_rvalid),
+    .br_sdram_rtag(br_sdram_rtag),
+    .br_sdram_rdata(br_sdram_rdata),
+    .bw_sdram_req(bw_sdram_req),
+    .bw_sdram_ack(bw_sdram_ack),
+    .bw_sdram_addr(bw_sdram_addr),
+    .bw_sdram_wdata(bw_sdram_wdata),
+    .bw_sdram_strb(bw_sdram_strb),
     .gemma_sdram_req(gemma_sdram_req),
     .gemma_sdram_ack(gemma_sdram_ack),
     .gemma_sdram_write(gemma_sdram_write),
@@ -228,6 +270,30 @@ gemma_sdram_arb  gemma_sdram_arb_inst (
     .gemma_sdram_rtag(gemma_sdram_rtag),
     .gemma_sdram_rdata(gemma_sdram_rdata)
 );
+
+// ================================================================
+//                  BLITTER 
+// ================================================================
+
+blitter  blitter_inst (
+    .clock(clock),
+    .reset(reset),
+    .blitter_cmd(blitter_cmd),
+    .blitter_cmd_valid(blitter_cmd_valid),
+    .blitter_free(blitter_free),
+    .br_sdram_req(br_sdram_req),
+    .br_sdram_ack(br_sdram_ack),
+    .br_sdram_addr(br_sdram_addr),
+    .br_sdram_tag(br_sdram_tag),
+    .br_sdram_rvalid(br_sdram_rvalid),
+    .br_sdram_rdata(br_sdram_rdata),
+    .br_sdram_rtag(br_sdram_rtag),
+    .bw_sdram_req(bw_sdram_req),
+    .bw_sdram_ack(bw_sdram_ack),
+    .bw_sdram_addr(bw_sdram_addr),
+    .bw_sdram_wdata(bw_sdram_wdata),
+    .bw_sdram_strb(bw_sdram_strb)
+  );
 
 
 endmodule

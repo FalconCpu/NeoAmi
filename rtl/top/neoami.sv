@@ -279,9 +279,14 @@ logic [15:0]     aux_gemma_addr;
 logic [31:0]     aux_gemma_wdata;
 logic [31:0]     aux_gemma_rdata;
 
+logic [31:0]     blitter_cmd;
+logic            blitter_cmd_valid;
+logic [7:0]      blitter_free;
+
 logic [9:0] mouse_x;
 logic [9:0] mouse_y;
 logic [25:0] vga_obj_list;
+logic [7:0]  vga_obj_num_fixed;
 
 
 sophie  sophie_inst (
@@ -309,6 +314,9 @@ sophie  sophie_inst (
     .aux_gemma_addr(aux_gemma_addr),
     .aux_gemma_wdata(aux_gemma_wdata),
     .aux_gemma_rdata(aux_gemma_rdata),
+    .blitter_cmd(blitter_cmd),
+    .blitter_cmd_valid(blitter_cmd_valid),
+    .blitter_free(blitter_free),
     .ypos(ypos),
     .HEX0(HEX0),
     .HEX1(HEX1),
@@ -347,7 +355,8 @@ sophie  sophie_inst (
     .cpu_pc(cpu_pc),
     .vga_obj_list(vga_obj_list),
     .xpos(xpos),
-    .start_of_frame(start_of_frame)
+    .start_of_frame(start_of_frame),
+    .vga_obj_num_fixed(vga_obj_num_fixed)
   );
 
 // =======================================================
@@ -369,6 +378,7 @@ sophie  sophie_inst (
     .xpos(xpos),
     .start_of_frame(start_of_frame),
     .vga_obj_list(vga_obj_list),
+    .vga_obj_num_fixed(vga_obj_num_fixed),
     .aux_iris_req(aux_iris_req),
     .aux_iris_addr(aux_iris_addr),
     .aux_iris_wdata(aux_iris_wdata),
@@ -395,6 +405,9 @@ gemma  gemma_inst (
     .aux_gemma_addr(aux_gemma_addr),
     .aux_gemma_wdata(aux_gemma_wdata),
     .aux_gemma_rdata(aux_gemma_rdata),
+    .blitter_cmd(blitter_cmd),
+    .blitter_cmd_valid(blitter_cmd_valid),
+    .blitter_free(blitter_free),
     .gemma_sdram_req(gemma_sdram_req),
     .gemma_sdram_ack(gemma_sdram_ack),
     .gemma_sdram_write(gemma_sdram_write),

@@ -16,6 +16,7 @@ class HwRegs
     var overflow       : Int  # Overflow flag for fifos
     var vga_pos        : Int  # Current VGA row (Y) being drawn
     var vga_obj_list   : IrisSprite?  # Base address of the object list for the VGA rasterizer
+    var vga_num_fixed  : Int  # Number of fixed objects for the VGA rasterizer
     var sd_card_ctrl   : Int  # 0: Assert CS for SD card, 1: Deassert CS
     var sd_card_cmd_hi : Int  # Upper 16 bits of the SD card command
     var sd_card_cmd_lo : Int  # Lower 32 bits of the SD card command - reads as -1 once the command has been accepted

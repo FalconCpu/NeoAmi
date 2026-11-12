@@ -32,6 +32,7 @@ module iris (
     output logic [10:0]    xpos,
     output logic           start_of_frame,
     input  logic [25:0]    vga_obj_list,
+    input logic [7:0]      vga_obj_num_fixed,
 
     // SDRAM interface for VGA
     input  logic         vga_sdram_ready,    // SDRAM is ready for a req_valid
@@ -486,6 +487,7 @@ iris_objfetch  iris_objfetch_inst (
     .objfetch_addr(objfetch_addr),
     .objfetch_wdata(objfetch_wdata),
     .vga_obj_list(vga_obj_list),
+    .vga_obj_num_fixed(vga_obj_num_fixed),
     .objfetch_sdram_req(objfetch_sdram_req),
     .objfetch_sdram_ack(objfetch_sdram_ack),
     .objfetch_sdram_addr(objfetch_sdram_addr),

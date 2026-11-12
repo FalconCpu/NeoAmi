@@ -21,14 +21,17 @@
 // E0000034  OVERFLOW       R    bit 0 = uart tx fifo overflow, bit 1 = uart rx fifo overflow, bit 2 = keyboard fifo overflow
 // E0000038  VGA_YPOS       R    Current Y position of the rasterizer. Reads negative values during the vertical blanking period. This is for debug only.
 // E000003C  VGA_OBJ_LIST   R/W  Base address of the object list for the VGA rasterizer
-// E0000040  SD_CARD_CTRL   W    0: Assert CS for SD card, 1: Deassert CS
+// E0000040  VGA_OBJ_NUM_FIXED  R/W  Number of fixed objects in the VGA object list
+// E0000044  SD_CARD_CTRL   W    0: Assert CS for SD card, 1: Deassert CS
 //                               1: Fast clock speed
-// E0000044  SD_CARD_CMD_HI   W  Upper 16 bits of the SD card command
-// E0000048  SD_CARD_CMD_LO R/W  Lower 32 bits of the SD card command - reads as -1 once the command has been accepted
-// E000004C  SD_CARD_RX       R  Data received from the SD card over SPI - reads as -1 if no data is available
-// E0000050  COPPERLIST_ADDR  R/W  Base address of the copper list for the VGA rasterizer
-// E0000400  AUDIO          R/W  16 audio channels - 16 registers per channel
-// E00007FC  AUDIO          R/W  Last register of the audio block
+// E0000048  SD_CARD_CMD_HI   W  Upper 16 bits of the SD card command
+// E000004C  SD_CARD_CMD_LO R/W  Lower 32 bits of the SD card command - reads as -1 once the command has been accepted
+// E0000050  SD_CARD_RX       R  Data received from the SD card over SPI - reads as -1 if no data is available
+// E0000054  COPPERLIST_ADDR  R/W  Base address of the copper list for the VGA rasterizer
+// E0000058  BLITTER_CMD      W    Sends a command to the blitter
+//                            R    Reads the number of slots free in the blitter command fifo
+// E0000400  AUDIO            R/W  16 audio channels - 16 registers per channel
+// E00007FC  AUDIO            R/W  Last register of the audio block
 
 // verilator lint_off PINCONNECTEMPTY
 
@@ -69,9 +72,14 @@ module sophie_hwregs (
     output              SD_MOSI,
     input               SD_MISO,
 
+    output logic [31:0] blitter_cmd,
+    output logic        blitter_cmd_valid,
+    input  logic [7:0]  blitter_free,
+
     output logic [9:0]  mouse_x,
     output logic [9:0]  mouse_y,
     output logic [25:0] vga_obj_list,
+    output logic [7:0]  vga_obj_num_fixed,
     output logic [25:0] copperlist_addr,
     input  logic [31:0] cpu_pc             // Current CPU PC (for capture on seven seg)
 );
@@ -114,6 +122,7 @@ logic [31:0] sdcard_rx_data;
 always_ff @(posedge clock) begin
     aux_hwregs_rdata <= 32'b0;
     i2c_start <= 1'b0;
+    blitter_cmd_valid <= 1'b0;
     latched_fifo_overflow <= fifo_overflow | latched_fifo_overflow;
 
     // Increment the millisecond timer
@@ -166,21 +175,31 @@ always_ff @(posedge clock) begin
                 vga_obj_list <= aux_hwregs_wdata[25:0];
             end
             16'h0040: begin
+                vga_obj_num_fixed <= aux_hwregs_wdata[7:0];
+            end
+            16'h0044: begin
                 sdcard_enable <= aux_hwregs_wdata[0];
                 sdcard_clk_fast <= aux_hwregs_wdata[1];
             end
-            16'h0044: begin
+            16'h0048: begin
                 if (aux_hwregs_strb[1]) sdcard_cmd[47:40] <= aux_hwregs_wdata[15:8];
                 if (aux_hwregs_strb[0]) sdcard_cmd[39:32] <= aux_hwregs_wdata[7:0];
             end
-            16'h0048: begin
+            16'h004C: begin
                 if (aux_hwregs_strb[3]) sdcard_cmd[31:24] <= aux_hwregs_wdata[31:24];
                 if (aux_hwregs_strb[2]) sdcard_cmd[23:16] <= aux_hwregs_wdata[23:16];
                 if (aux_hwregs_strb[1]) sdcard_cmd[15:8] <= aux_hwregs_wdata[15:8];
                 if (aux_hwregs_strb[0]) sdcard_cmd[7:0] <= aux_hwregs_wdata[7:0];
             end
-            16'h0050: begin
+            16'h0054: begin
                 copperlist_addr <= aux_hwregs_wdata[25:0];
+            end
+            16'h0058: begin
+                blitter_cmd <= aux_hwregs_wdata;
+                blitter_cmd_valid <= 1'b1;
+            end
+            16'h0060: begin
+                // Read-only status register, do nothing on write
             end
             default: begin end
         endcase
@@ -211,13 +230,16 @@ always_ff @(posedge clock) begin
             16'h0034: aux_hwregs_rdata <= {29'b0, latched_fifo_overflow};
             16'h0038: aux_hwregs_rdata <= {{22{ypos[9]}}, ypos};
             16'h003C: aux_hwregs_rdata <= {6'b0, vga_obj_list};
-            16'h0040: aux_hwregs_rdata <= {30'b0, sdcard_clk_fast, sdcard_enable};
+            16'h0040: aux_hwregs_rdata <= {24'b0, vga_obj_num_fixed};
+            16'h0044: aux_hwregs_rdata <= {30'b0, sdcard_clk_fast, sdcard_enable};
             16'h0048: aux_hwregs_rdata <= sdcard_cmd[31:0];
-            16'h004C: begin 
+            16'h004C: aux_hwregs_rdata <= {16'b0,sdcard_cmd[47:32]};
+            16'h0050: begin 
                         aux_hwregs_rdata <= sdcard_rx_data;
                         sdcard_rx_data <= 32'hFFFFFFFF;
                       end
-            16'h0050: aux_hwregs_rdata <= {6'b0, copperlist_addr};
+            16'h0054: aux_hwregs_rdata <= {6'b0, copperlist_addr};
+            16'h0058: aux_hwregs_rdata <= {24'b0, blitter_free};
             default:  aux_hwregs_rdata <= 32'b0;
         endcase
     end

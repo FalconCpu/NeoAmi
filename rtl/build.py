@@ -6,7 +6,7 @@ import glob
 # --- Configuration ---
 sv_files = glob.glob("*/*.sv")
 
-exclude_files = ["gemma/regfile_ram.sv", "top/cpu.sv", "top/sophie.sv", "top/iris.sv", 
+exclude_files = ["gemma/regfile_ram.sv", "gemma/sophie_word_fifo.sv", "top/cpu.sv", "top/sophie.sv", "top/iris.sv", 
                  "top/gemma.sv", "top/sdram.sv", "top/sdcard.sv"]
 
 # Normalise separators so matching works with either "/" or "\\" paths

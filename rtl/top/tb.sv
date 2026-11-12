@@ -130,11 +130,12 @@ initial begin
     $dumpvars(2, tb);
     // $dumpvars(0, tb.neoami_inst.cpu_inst);
     // $dumpvars(0, tb.neoami_inst.iris_inst);
-    $dumpvars(0, tb.neoami_inst.sophie_inst);
-    $dumpvars(0, tb.neoami_inst.sdram_inst);
+    // $dumpvars(0, tb.neoami_inst.sophie_inst);
+    // $dumpvars(0, tb.neoami_inst.sdram_inst);
+    $dumpvars(0, tb.neoami_inst.gemma_inst);
     // Initialize inputs
 
-    #2500000;
+    #250000000;
     //#100000
     $finish;
 end
