@@ -134,6 +134,96 @@ class ExportModelTests(unittest.TestCase):
         self.assertEqual(len((output.parent / "mesh.texture.bin").read_bytes()), 4)
         self.assertEqual(len((output.parent / "mesh.palette.bin").read_bytes()), 1024)
 
+    def test_resize_exports_matching_image_and_mesh_uvs(self):
+        if Image is None:
+            self.skipTest("Pillow is required for texture export")
+        image_path = Path(self.temp.name) / "image.png"
+        image = Image.new("RGB", (4, 4))
+        image.putdata([(x * 60, y * 60, 20) for y in range(4) for x in range(4)])
+        image.save(image_path)
+        output = Path(self.temp.name) / "small.bin"
+        result = subprocess.run(
+            [sys.executable, str(Path(export_model.__file__)), str(self.path),
+             "-o", str(output), "--texture", str(image_path), "--resize", "2", "2"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        pixels = (output.parent / "small.texture.bin").read_bytes()
+        palette = (output.parent / "small.palette.bin").read_bytes()
+        self.assertEqual(len(pixels), 4)
+        self.assertNotIn(0, pixels)
+        decoded = []
+        for index in pixels:
+            color = struct.unpack_from("<I", palette, index * 4)[0]
+            decoded.append(((color >> 16) & 255, (color >> 8) & 255, color & 255))
+        expected = image.resize((2, 2), Image.Resampling.LANCZOS)
+        self.assertEqual(decoded, list(expected.getdata()))
+        face = struct.unpack_from("<3I6f", output.read_bytes(), 180)
+        self.assertEqual(face, (0, 1, 2, 0, 0, 1, 0, 0, 1))
+
+    def test_resize_rejects_missing_image_or_invalid_dimensions(self):
+        output = Path(self.temp.name) / "small.bin"
+        command = [sys.executable, str(Path(export_model.__file__)), str(self.path), "-o", str(output)]
+        for options in (["--texture-size", "2", "2", "--resize", "1", "1"],
+                        ["--texture", "missing.png", "--resize", "0", "128"]):
+            with self.subTest(options=options):
+                result = subprocess.run(command + options, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("--resize" if options[0] == "--texture-size" else "dimensions", result.stderr)
+                self.assertFalse(output.exists())
+
+    def test_tiled_layout_for_multiple_tile_rows_and_columns(self):
+        linear = bytes(range(64))
+        tiled = export_model.tile_texture(linear, 8, 8)
+        self.assertEqual(tiled, bytes([
+            0, 1, 2, 3, 8, 9, 10, 11, 16, 17, 18, 19, 24, 25, 26, 27,
+            4, 5, 6, 7, 12, 13, 14, 15, 20, 21, 22, 23, 28, 29, 30, 31,
+            32, 33, 34, 35, 40, 41, 42, 43, 48, 49, 50, 51, 56, 57, 58, 59,
+            36, 37, 38, 39, 44, 45, 46, 47, 52, 53, 54, 55, 60, 61, 62, 63,
+        ]))
+        with self.assertRaisesRegex(ValueError, "multiples of 4"):
+            export_model.tile_texture(bytes(35), 7, 5)
+
+    def test_tiled_export_retains_mesh_uvs_and_palette(self):
+        if Image is None:
+            self.skipTest("Pillow is required for texture export")
+        image_path = Path(self.temp.name) / "image.png"
+        image = Image.new("RGB", (8, 8))
+        image.putdata([(x * 30, y * 30, (x + y) * 15) for y in range(8) for x in range(8)])
+        image.save(image_path)
+        output = Path(self.temp.name) / "mesh.bin"
+        command = [sys.executable, str(Path(export_model.__file__)), str(self.path),
+                   "-o", str(output), "--texture", str(image_path)]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        mesh = output.read_bytes()
+        linear = (output.parent / "mesh.texture.bin").read_bytes()
+        palette = (output.parent / "mesh.palette.bin").read_bytes()
+        result = subprocess.run(command + ["--tiled"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output.read_bytes(), mesh)
+        self.assertEqual((output.parent / "mesh.palette.bin").read_bytes(), palette)
+        tiled = (output.parent / "mesh.texture.bin").read_bytes()
+        for v in range(8):
+            for u in range(8):
+                offset = ((v // 4) * 2 + u // 4) * 16 + (v % 4) * 4 + u % 4
+                self.assertEqual(tiled[offset], linear[v * 8 + u])
+
+    def test_tiled_export_rejects_missing_image_or_unaligned_size(self):
+        if Image is None:
+            self.skipTest("Pillow is required for texture export")
+        image_path = Path(self.temp.name) / "image.png"
+        Image.new("RGB", (8, 5)).save(image_path)
+        output = Path(self.temp.name) / "mesh.bin"
+        command = [sys.executable, str(Path(export_model.__file__)), str(self.path), "-o", str(output)]
+        for options in (["--texture-size", "8", "8", "--tiled"],
+                        ["--texture", str(image_path), "--tiled"]):
+            with self.subTest(options=options):
+                result = subprocess.run(command + options, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("--tiled" if options[0] == "--texture-size" else "multiples of 4", result.stderr)
+                self.assertFalse(output.exists())
+
     def test_rejects_invalid_texture_records(self):
         for old, new, message in (
             ("image.png 2 4  0 0", "image.png 0 4  0 0", "divisors"),

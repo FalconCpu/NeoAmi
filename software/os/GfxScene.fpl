@@ -118,7 +118,7 @@ class GfxScene
         var slope1 : Float
         var slope2 : Float
         var slope3 : Float
-        var flags = if textured then 0 else 2
+        var flags = if textured then 64|128 else 2
 
         if y1 = y2
             # Flat top triangle - Make sure v1 is the left vertex and v2 is the right

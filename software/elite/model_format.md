@@ -40,6 +40,43 @@ Load the raw image into memory, load the palette into the selected
 These image files are separate from the mesh. Both `.bin` files are ignored
 by Git.
 
+For a 128×128 texture and matching UVs, keeping the 512×512 files intact:
+
+```powershell
+python .\export_model.py C:\Oolite\oolite.app\Resources\Models\cobra3_redux.dat --texture C:\Oolite\oolite.app\Resources\Textures\cobra3_redux.png --resize 128 128 -o cobra3_redux_128.bin
+```
+
+The image is resized with Lanczos filtering before quantization. The resulting
+mesh, `cobra3_redux_128.texture.bin` (16,384 bytes) and
+`cobra3_redux_128.palette.bin` must be used together. Set the texture stride to
+128 bytes; mesh array offsets remain unchanged for this model.
+
+### Optional 4×4 tiled texture
+
+Pass `--tiled` with `--texture` to rearrange the exported indices into 4×4
+tiles. For example:
+
+```powershell
+python .\export_model.py C:\Oolite\oolite.app\Resources\Models\cobra3_redux.dat --texture C:\Oolite\oolite.app\Resources\Textures\cobra3_redux.png --resize 128 128 --tiled -o cobra3_redux_128_tiled.bin
+```
+
+Width and height must both be multiples of four; no padding or header is added.
+Tiles are ordered left to right, then top to bottom. Within each 16-byte tile,
+pixels are ordered left to right, then top to bottom. For integer texel
+coordinates `(u, v)` and image width `W`, the byte offset is:
+
+```text
+((v / 4) * (W / 4) + (u / 4)) * 16 + (v % 4) * 4 + (u % 4)
+```
+
+The divisions above are integer divisions. The texture base address should be
+16-byte aligned to align each tile with an Iris cache line. For an address
+generator using the existing stride field as the logical image width in bytes,
+use `W` (128 for this example); one full row of tiles occupies `4 * W` bytes.
+UVs, mesh and palette are identical to the linear export at the same size.
+The FPGA must select its tiled addressing mode for these pixel data; existing
+linear bitmap rendering cannot interpret them. Linear export remains the default.
+
 ## Binary layout
 
 Three consecutive arrays, each starting with a little-endian U32 element count:

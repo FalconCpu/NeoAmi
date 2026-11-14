@@ -87,4 +87,6 @@ The FLAGS field is a 16-bit value that controls the behavior of the layer. The b
 | 3:2 | PALETTE       | For 8 bit indexed color mode, this selects which of 4 pallete banks to use (0-3)           |
 | 4   | RIGHT_EDGE    | For triangles, this indicates the middle vertex is the right edge (1) or left edge (0)     |
 | 5   | TRANSPARENCY  | treat color index 0 as transparent (1) or opaque (0)                                       |
-| 6   | ALPHA         | Use the B value as an alpha value for blending (1) or as a brightness value (0) |
+| 6   | CACHE         | Enable caching for this layer (1) or disable (0)                                           |
+| 7   | TILED         | Use tiled textures (1) or progressive textures (0)                                        |
+

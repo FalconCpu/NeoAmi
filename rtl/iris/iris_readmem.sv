@@ -99,7 +99,7 @@ logic [25:0]  sdram_queue_addr[0:7];
 logic [31:0]  sdram_data_valid;
 logic [31:0]  sdram_data[0:31];
 wire  [2:0]   sdram_queue_slots_free = sdram_queue_read_ptr - sdram_queue_write_ptr - 3'd1;
-wire          sdram_queue_nearly_full = (sdram_queue_slots_free <= 3'd3);
+wire          sdram_queue_nearly_full = (sdram_queue_slots_free <= 3'd6);
 
 // =================================================================
 // First pipeline stage - accept request and lookup in cache
@@ -137,6 +137,7 @@ logic [25:0] sdram_head_of_queue_addr;
 logic        sdram_queue_not_empty;
 
 wire [4:0]  out_mode = {p1_mode[4:2], p1_mode[7], p1_mode[0]}; 
+wire        cache_hit = p1_fetched_tag[14] && p1_fetched_tag[13:0] == p1_addr[25:12] && p1_mode[6];
 
 always_comb begin
     sdram_head_of_queue_addr = sdram_queue_addr[sdram_queue_write_ptr-3'd1];
@@ -149,7 +150,7 @@ always_comb begin
         fifo_write_enable = 1'b0;
         fifo_write_data   = 60'bx;
 
-    end else if (p1_fetched_tag[14] && p1_fetched_tag[13:0] == p1_addr[25:12] && p1_mode[4]) begin
+    end else if (cache_hit) begin
         // Cache hit - just add to FIFO
         send_sdram_request = 1'b0;
         fifo_write_enable = 1'b1;
@@ -171,7 +172,7 @@ end
 
 always_ff @(posedge clock) begin
     if (send_sdram_request) begin
-        sdram_queue_addr[sdram_queue_write_ptr] <= {p1_addr[25:2], p1_mode[4], 1'b0}; // Align address to start of cache line, and store cacheable bit in bit 1
+        sdram_queue_addr[sdram_queue_write_ptr] <= {p1_addr[25:2], p1_mode[6], 1'b0}; 
         sdram_queue_write_ptr <= sdram_queue_write_ptr + 3'd1;
     end
 

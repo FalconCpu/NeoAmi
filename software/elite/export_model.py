@@ -205,13 +205,15 @@ def offset_report(sections, total):
     return "\n".join(lines)
 
 
-def export_texture(path):
+def export_texture(path, size=None):
     try:
         from PIL import Image
     except ImportError as exc:
         raise ValueError("texture export requires Pillow (install with: python -m pip install Pillow)") from exc
     with Image.open(path) as source:
         image = source.convert("RGB")
+    if size is not None:
+        image = image.resize(size, Image.Resampling.LANCZOS)
     width, height = image.size
     indexed = image.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     colors = indexed.getpalette()
@@ -225,6 +227,19 @@ def export_texture(path):
     return width, height, pixels, palette
 
 
+def tile_texture(pixels, width, height):
+    if width <= 0 or height <= 0 or width % 4 or height % 4:
+        raise ValueError("tiled texture width and height must be positive multiples of 4")
+    if len(pixels) != width * height:
+        raise ValueError("texture pixel count does not match its dimensions")
+    return b"".join(
+        pixels[(tile_y + row) * width + tile_x:(tile_y + row) * width + tile_x + 4]
+        for tile_y in range(0, height, 4)
+        for tile_x in range(0, width, 4)
+        for row in range(4)
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path, help="triangle-only Oolite .dat model")
@@ -234,7 +249,17 @@ def main():
     texture_args.add_argument("--texture", type=Path, help="image to export as indexed pixels and palette (requires Pillow)")
     texture_args.add_argument("--texture-size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"),
                               help="dimensions of an existing indexed texture; export mesh only")
+    parser.add_argument("--resize", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"),
+                        help="resize the image before export (requires --texture)")
+    parser.add_argument("--tiled", action="store_true",
+                        help="store the image as row-major 4x4 tiles (requires --texture)")
     args = parser.parse_args()
+    if args.resize is not None and args.texture is None:
+        parser.error("--resize requires --texture")
+    if args.tiled and args.texture is None:
+        parser.error("--tiled requires --texture")
+    if args.resize is not None and not all(1 <= size <= 2048 for size in args.resize):
+        parser.error("resize dimensions must be in 1..2048 for Iris texel coordinates")
     output = args.output or Path(args.model.stem + ".bin")
     offsets = args.offsets or output.with_suffix(".offsets.txt")
     texture_output = output.with_name(output.stem + ".texture.bin")
@@ -248,8 +273,11 @@ def main():
         vertices, faces, textures = parse_dat(args.model)
         texture_result = None
         if args.texture is not None:
-            texture_result = export_texture(args.texture)
+            texture_result = export_texture(args.texture, tuple(args.resize) if args.resize else None)
             width, height, _, _ = texture_result
+            if args.tiled:
+                width, height, pixels, palette = texture_result
+                texture_result = (width, height, tile_texture(pixels, width, height), palette)
         else:
             width, height = args.texture_size
         if not (1 <= width <= 2048 and 1 <= height <= 2048):
