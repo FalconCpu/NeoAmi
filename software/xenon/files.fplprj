@@ -8,7 +8,7 @@
 ../stdlib/string.fpl
 ../os/kprintf.fpl
 ../os/IrisSprite.fpl
-../os/renderTriangle.fpl
+../os/GfxScene.fpl
 ../os/fileHandler.fpl
 ../os/keyboard.fpl
 ../os/kernel_main.fpl

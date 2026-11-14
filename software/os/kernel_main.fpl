@@ -21,12 +21,13 @@ fun kernelMain() -> Int
     initializeMemorySystem()
     initPageAllocator()
 
-    fileSystem = new FileSystem()
-    val init_result = fileSystem.initialize()
-    if  init_result!=Error.NONE
-        kprintf("Failed to initialize FAT32 file system: %s\n", init_result.description)
-        abort(0)
-    kprintf("FAT32 file system initialized successfully\n")
+    if hwregs.simulation=0
+        fileSystem = new FileSystem()
+        val init_result = fileSystem.initialize()
+        if  init_result!=Error.NONE
+            kprintf("Failed to initialize FAT32 file system: %s\n", init_result.description)
+            abort(0)
+        kprintf("FAT32 file system initialized successfully\n")
 
 
     main()

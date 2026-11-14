@@ -9,22 +9,22 @@ module blitter_addrgen(
     input logic reset,
 
     // Blitter walk interface signals
-    input  logic               bwk_valid,
-    output logic               bwk_ready,
-    input  logic signed [15:0] bwk_x,
-    input  logic signed [15:0] bwk_y,
-    input  logic        [3:0]  bwk_mode,
+    input  logic               walk_valid,
+    output logic               walk_ready,
+    input  logic signed [15:0] walk_x,
+    input  logic signed [15:0] walk_y,
+    input  logic        [3:0]  walk_mode,
 
-    input  logic signed [15:0] bc_clip_x1,
-    input  logic signed [15:0] bc_clip_y1,
-    input  logic signed [15:0] bc_clip_x2,
-    input  logic signed [15:0] bc_clip_y2,
+    input  logic signed [15:0] cmd_clip_x1,
+    input  logic signed [15:0] cmd_clip_y1,
+    input  logic signed [15:0] cmd_clip_x2,
+    input  logic signed [15:0] cmd_clip_y2,
 
-    input  logic        [25:0] bc_dest_addr,
-    input  logic        [15:0] bc_dest_stride,
-    input  logic        [25:0] bc_src_addr,
-    input  logic        [15:0] bc_src_stride,
-    input  logic        [15:0] bc_color,
+    input  logic        [25:0] cmd_dest_addr,
+    input  logic        [15:0] cmd_dest_stride,
+    input  logic        [25:0] cmd_src_addr,
+    input  logic        [15:0] cmd_src_stride,
+    input  logic        [15:0] cmd_color,
 
     // Address generator output signals
     output logic               ag_valid,
@@ -34,33 +34,39 @@ module blitter_addrgen(
     output logic [25:0]        ag_src_addr
 );
 
-logic               next_ag_valid;
-logic [25:0]        next_ag_dest_addr;
-logic [25:0]        next_ag_src_addr;
+logic               this_valid;
+logic signed [15:0] this_x;
+logic signed [15:0] this_y;
+logic        [3:0]  this_mode;
 
-assign bwk_ready = ag_ready || reset || !bwk_valid;
+assign walk_ready = ag_ready || reset || !this_valid;
 
 always_comb begin
-    next_ag_valid = bwk_valid && !reset;
-    next_ag_dest_addr = (bc_dest_addr + {{10{bwk_x[15]}}, bwk_x}) + (bwk_y * bc_dest_stride) ;
-    if (bwk_mode==4'h0) begin   
-        // Solid color mode
-        next_ag_src_addr = {10'b0, bc_color};
+    ag_valid = this_valid;
+    ag_dest_addr = (cmd_dest_addr + {{10{this_x[15]}}, this_x}) + (this_y * cmd_dest_stride) ;
+    ag_mode = this_mode;
+
+    if (this_mode==4'h0) begin   
+        // Solid color mode - encoded in the source address
+        ag_src_addr = {10'b0, cmd_color};
     end else begin
-        // Pattern or other modes can be handled here if needed
-        next_ag_src_addr = bc_src_addr + bwk_y * bc_src_stride + {{10{bwk_x[15]}}, bwk_x};
+        // Pattern or other modes - source address calculated from coordinates
+        ag_src_addr = (cmd_src_addr + {{10{this_x[15]}}, this_x}) + (this_y * cmd_src_stride);
     end
+
+    // Check for clipping against the command clip rectangle
+    if (this_x < cmd_clip_x1 || this_y < cmd_clip_y1 || this_x >= cmd_clip_x2 || this_y >= cmd_clip_y2) 
+        ag_valid = 1'b0;
 
 end
 
 
 always_ff @(posedge clock) begin
-    if (ag_ready) begin
-        ag_valid     <= next_ag_valid &&  bwk_x >= bc_clip_x1 && bwk_y >= bc_clip_y1 && 
-                     bwk_x < bc_clip_x2 && bwk_y < bc_clip_y2;
-        ag_dest_addr <= next_ag_dest_addr;
-        ag_src_addr  <= next_ag_src_addr;
-        ag_mode      <= bwk_mode;
+    if (walk_ready) begin
+        this_valid <= walk_valid && !reset;
+        this_x     <= walk_x;
+        this_y     <= walk_y;
+        this_mode  <= walk_mode;
     end
 end
 

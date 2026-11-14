@@ -324,9 +324,8 @@ fun waitMouseClick()
 fun main()
 
     first = true
-    hwregs.vga_num_fixed = 254   # Disable the auto-loading of VGA objects
-    waitForVBlank()
     val scene = new GfxScene()
+    scene.init()
 
     objectInstances = new List<ObjectInstance>()
     # Create cube mesh (shared geometry)

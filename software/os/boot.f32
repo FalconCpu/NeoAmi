@@ -418,7 +418,7 @@ ret
 
 .on_silicon:
 # Flash all LEDs to indicate halt
-#stw $1, $2[SEVENSEG]   # Output code to seven segment display for debugging
+stw $1, $2[SEVENSEG]   # Output code to seven segment display for debugging
 beq $1, 0, .led_ripple  # Show a different pattern if exit code is 0 (success)
 
 ld $7, 0xFF

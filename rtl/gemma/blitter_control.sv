@@ -17,23 +17,23 @@ module blitter_control (
     output logic [7:0]  blitter_free,
 
     // Signals to blitter pipeline
-    output logic [25:0] bc_dest_addr,
-    output logic [15:0] bc_dest_stride,
-    output logic [25:0] bc_src_addr,
-    output logic [15:0] bc_src_stride,
-    output logic [15:0] bc_clip_x1,
-    output logic [15:0] bc_clip_y1,
-    output logic [15:0] bc_clip_x2,
-    output logic [15:0] bc_clip_y2,
+    output logic [25:0] cmd_dest_addr,
+    output logic [15:0] cmd_dest_stride,
+    output logic [25:0] cmd_src_addr,
+    output logic [15:0] cmd_src_stride,
+    output logic [15:0] cmd_clip_x1,
+    output logic [15:0] cmd_clip_y1,
+    output logic [15:0] cmd_clip_x2,
+    output logic [15:0] cmd_clip_y2,
     
-    output logic        bc_valid,
-    input  logic        bc_ready,
-    output logic [3:0]  bc_mode,
-    output logic [15:0] bc_color,
-    output logic [15:0] bc_x,
-    output logic [15:0] bc_y,
-    output logic [15:0] bc_width,
-    output logic [15:0] bc_height
+    output logic        cmd_valid,
+    input  logic        cmd_ready,
+    output logic [3:0]  cmd_mode,
+    output logic [15:0] cmd_color,
+    output logic [15:0] cmd_x,
+    output logic [15:0] cmd_y,
+    output logic [15:0] cmd_width,
+    output logic [15:0] cmd_height
 );
 
 // ======================================================================
@@ -100,21 +100,21 @@ localparam STATE_WAIT = 4'he;
 localparam STATE_ERROR = 4'hf;
 
 always_comb begin
-    next_bc_dest_addr = bc_dest_addr;
-    next_bc_dest_stride = bc_dest_stride;
-    next_bc_src_addr = bc_src_addr;
-    next_bc_src_stride = bc_src_stride;
-    next_bc_clip_x1 = bc_clip_x1;
-    next_bc_clip_y1 = bc_clip_y1;
-    next_bc_clip_x2 = bc_clip_x2;
-    next_bc_clip_y2 = bc_clip_y2;
-    next_bc_color = bc_color;
-    next_bc_x = bc_x;
-    next_bc_y = bc_y;
-    next_bc_width = bc_width;
-    next_bc_height = bc_height;
+    next_bc_dest_addr = cmd_dest_addr;
+    next_bc_dest_stride = cmd_dest_stride;
+    next_bc_src_addr = cmd_src_addr;
+    next_bc_src_stride = cmd_src_stride;
+    next_bc_clip_x1 = cmd_clip_x1;
+    next_bc_clip_y1 = cmd_clip_y1;
+    next_bc_clip_x2 = cmd_clip_x2;
+    next_bc_clip_y2 = cmd_clip_y2;
+    next_bc_color = cmd_color;
+    next_bc_x = cmd_x;
+    next_bc_y = cmd_y;
+    next_bc_width = cmd_width;
+    next_bc_height = cmd_height;
     next_state = state;
-    next_bc_mode = bc_mode;
+    next_bc_mode = cmd_mode;
     advance = 1'b0;
         
     case(state) 
@@ -201,7 +201,7 @@ always_comb begin
     end
 
     STATE_WAIT: begin
-        if (bc_ready) 
+        if (cmd_ready) 
             next_state = STATE_IDLE;
     end
 
@@ -223,23 +223,23 @@ end
 
 
 always_ff @(posedge clock) begin
-    bc_dest_addr <= next_bc_dest_addr;
-    bc_dest_stride <= next_bc_dest_stride;
-    bc_src_addr <= next_bc_src_addr;
-    bc_src_stride <= next_bc_src_stride;
-    bc_clip_x1 <= next_bc_clip_x1;
-    bc_clip_y1 <= next_bc_clip_y1;
-    bc_clip_x2 <= next_bc_clip_x2;
-    bc_clip_y2 <= next_bc_clip_y2;
-    bc_mode <= next_bc_mode;
-    bc_color <= next_bc_color;
-    bc_x <= next_bc_x;
-    bc_y <= next_bc_y;
-    bc_width <= next_bc_width;
-    bc_height <= next_bc_height;
+    cmd_dest_addr <= next_bc_dest_addr;
+    cmd_dest_stride <= next_bc_dest_stride;
+    cmd_src_addr <= next_bc_src_addr;
+    cmd_src_stride <= next_bc_src_stride;
+    cmd_clip_x1 <= next_bc_clip_x1;
+    cmd_clip_y1 <= next_bc_clip_y1;
+    cmd_clip_x2 <= next_bc_clip_x2;
+    cmd_clip_y2 <= next_bc_clip_y2;
+    cmd_mode <= next_bc_mode;
+    cmd_color <= next_bc_color;
+    cmd_x <= next_bc_x;
+    cmd_y <= next_bc_y;
+    cmd_width <= next_bc_width;
+    cmd_height <= next_bc_height;
     state <= next_state;
 
-    bc_valid <= (next_state == STATE_WAIT);
+    cmd_valid <= (next_state == STATE_WAIT);
 end
 
 

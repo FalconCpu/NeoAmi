@@ -54,6 +54,7 @@ class Fat32FileSystem (val device : SDCardDevice )
         val init_result = try device.initialize()
 
         # Read sector 0 and check it for the signature 0x55AA at the end
+        kprintf("here5\n")
         device.read_sector(0, sectorBuffer, 512)
         val signature = get_u16(sectorBuffer, 510)
         if signature != 0xAA55 then return Error.IO_ERROR

@@ -52,9 +52,6 @@ class FreePageNode
 val pageAllocFreeLists : InlineArray<FreePageNode?>(NUM_FREE_LISTS)
 var pageMemFree = 0  # Total free memory in bytes (for debugging)
 
-fun pageIdToAddress(pageId: Int) -> Int
-    return pageId & PAGE_ADDRESS_MASK
-
 # Initialize the buddy allocator
 fun initPageAllocator()
     # Initialize all free lists to null

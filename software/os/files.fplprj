@@ -8,9 +8,9 @@ math.fpl
 ../stdlib/list.fpl
 kprintf.fpl
 IrisSprite.fpl
-renderTriangle.fpl
-spinningCube.fpl
+GfxScene.fpl
 kernel_main.fpl
 sdcardDevice.fpl
 Fat32FileSystem.fpl
 fileSystem.fpl
+main.fpl

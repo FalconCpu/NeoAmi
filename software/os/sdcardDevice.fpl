@@ -36,6 +36,8 @@ class SDCardDevice
         hwregs.sd_card_ctrl = 1    # Deassert CS for SD card
 
         sdcard_cmd(0xFFFFFFFFFFFFL)
+        sdcard_cmd(0xFFFFFFFFFFFFL)
+        sdcard_cmd(0xFFFFFFFFFFFFL)
         sdcard_cmd(0x400000000095L)
         val r1 = try read_sd_card_response_1()
         if r1 != 1 then return Error.IO_ERROR
@@ -61,7 +63,6 @@ class SDCardDevice
         for i in 0..100000
             val dummy = 1
         hwregs.sd_card_ctrl = 3    # Reassert with high speed clock
-
 
         return true
 

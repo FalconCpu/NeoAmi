@@ -177,7 +177,7 @@ fun main() -> Int!
     #         waitVsync()
 
     var time = 600
-    time=7000
+    time=500
 
     hwregs.ledr = 0
     kprintf("Keyboard: %x\n", keyboard)

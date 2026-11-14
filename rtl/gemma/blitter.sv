@@ -34,22 +34,23 @@ assign br_sdram_req = 0;
 //                       BLITTER CONTROL
 // =======================================================
 
-logic [25:0] bc_dest_addr;
-logic [15:0] bc_dest_stride;
-logic [25:0] bc_src_addr;
-logic [15:0] bc_src_stride;
-logic [15:0] bc_clip_x1;
-logic [15:0] bc_clip_y1;
-logic [15:0] bc_clip_x2;
-logic [15:0] bc_clip_y2;
-logic        bc_valid;
-logic        bc_ready;
-logic [3:0]  bc_mode;
-logic [15:0] bc_color;
-logic [15:0] bc_x;
-logic [15:0] bc_y;
-logic [15:0] bc_width;
-logic [15:0] bc_height;
+logic [25:0] cmd_dest_addr;
+logic [15:0] cmd_dest_stride;
+logic [25:0] cmd_src_addr;
+logic [15:0] cmd_src_stride;
+logic [15:0] cmd_clip_x1;
+logic [15:0] cmd_clip_y1;
+logic [15:0] cmd_clip_x2;
+logic [15:0] cmd_clip_y2;
+logic        cmd_valid;
+logic        cmd_ready;
+logic [3:0]  cmd_mode;
+logic [15:0] cmd_color;
+logic [15:0] cmd_x;
+logic [15:0] cmd_y;
+logic [15:0] cmd_width;
+logic [15:0] cmd_height;
+
 
 blitter_control  blitter_control_inst (
     .clock(clock),
@@ -57,51 +58,50 @@ blitter_control  blitter_control_inst (
     .blitter_cmd(blitter_cmd),
     .blitter_cmd_valid(blitter_cmd_valid),
     .blitter_free(blitter_free),
-    .bc_dest_addr(bc_dest_addr),
-    .bc_dest_stride(bc_dest_stride),
-    .bc_src_addr(bc_src_addr),
-    .bc_src_stride(bc_src_stride),
-    .bc_clip_x1(bc_clip_x1),
-    .bc_clip_y1(bc_clip_y1),
-    .bc_clip_x2(bc_clip_x2),
-    .bc_clip_y2(bc_clip_y2),
-    .bc_valid(bc_valid),
-    .bc_ready(bc_ready),
-    .bc_color(bc_color),
-    .bc_x(bc_x),
-    .bc_y(bc_y),
-    .bc_mode(bc_mode),
-    .bc_width(bc_width),
-    .bc_height(bc_height)
+    .cmd_dest_addr(cmd_dest_addr),
+    .cmd_dest_stride(cmd_dest_stride),
+    .cmd_src_addr(cmd_src_addr),
+    .cmd_src_stride(cmd_src_stride),
+    .cmd_clip_x1(cmd_clip_x1),
+    .cmd_clip_y1(cmd_clip_y1),
+    .cmd_clip_x2(cmd_clip_x2),
+    .cmd_clip_y2(cmd_clip_y2),
+    .cmd_valid(cmd_valid),
+    .cmd_ready(cmd_ready),
+    .cmd_mode(cmd_mode),
+    .cmd_color(cmd_color),
+    .cmd_x(cmd_x),
+    .cmd_y(cmd_y),
+    .cmd_width(cmd_width),
+    .cmd_height(cmd_height)
   );
 
 // ==========================================================
 //                       BLITTER WALK
 // ==========================================================
 
-logic        bwk_valid;
-logic        bwk_ready;
-logic [15:0] bwk_x;
-logic [15:0] bwk_y;
-logic [3:0]  bwk_mode;
+logic        walk_valid;
+logic        walk_ready;
+logic [15:0] walk_x;
+logic [15:0] walk_y;
+logic [3:0]  walk_mode;
 
 blitter_walk  blitter_walk_inst (
     .clock(clock),
     .reset(reset),
-    .bc_valid(bc_valid),
-    .bc_ready(bc_ready),
-    .bc_mode(bc_mode),
-    .bc_x(bc_x),
-    .bc_y(bc_y),
-    .bc_width(bc_width),
-    .bc_height(bc_height),
-    .bwk_valid(bwk_valid),
-    .bwk_ready(bwk_ready),
-    .bwk_x(bwk_x),
-    .bwk_y(bwk_y),
-    .bwk_mode(bwk_mode)
+    .cmd_valid(cmd_valid),
+    .cmd_ready(cmd_ready),
+    .cmd_mode(cmd_mode),
+    .cmd_x(cmd_x),
+    .cmd_y(cmd_y),
+    .cmd_width(cmd_width),
+    .cmd_height(cmd_height),
+    .walk_valid(walk_valid),
+    .walk_ready(walk_ready),
+    .walk_mode(walk_mode),
+    .walk_x(walk_x),
+    .walk_y(walk_y)
   );
-
 // ==========================================================
 //                       BLITTER ADDRESS GENERATOR
 // ==========================================================
@@ -115,27 +115,27 @@ logic [25:0] ag_src_addr;
 blitter_addrgen  blitter_addrgen_inst (
     .clock(clock),
     .reset(reset),
-    .bwk_valid(bwk_valid),
-    .bwk_ready(bwk_ready),
-    .bwk_x(bwk_x),
-    .bwk_y(bwk_y),
-    .bwk_mode(bwk_mode),
-    .bc_clip_x1(bc_clip_x1),
-    .bc_clip_y1(bc_clip_y1),
-    .bc_clip_x2(bc_clip_x2),
-    .bc_clip_y2(bc_clip_y2),
-    .bc_dest_addr(bc_dest_addr),
-    .bc_dest_stride(bc_dest_stride),
-    .bc_src_addr(bc_src_addr),
-    .bc_src_stride(bc_src_stride),
-    .bc_color(bc_color),
+    .walk_valid(walk_valid),
+    .walk_ready(walk_ready),
+    .walk_x(walk_x),
+    .walk_y(walk_y),
+    .walk_mode(walk_mode),
+    .cmd_clip_x1(cmd_clip_x1),
+    .cmd_clip_y1(cmd_clip_y1),
+    .cmd_clip_x2(cmd_clip_x2),
+    .cmd_clip_y2(cmd_clip_y2),
+    .cmd_dest_addr(cmd_dest_addr),
+    .cmd_dest_stride(cmd_dest_stride),
+    .cmd_src_addr(cmd_src_addr),
+    .cmd_src_stride(cmd_src_stride),
+    .cmd_color(cmd_color),
     .ag_valid(ag_valid),
     .ag_ready(ag_ready),
+    .ag_mode(ag_mode),
     .ag_dest_addr(ag_dest_addr),
-    .ag_src_addr(ag_src_addr),
-    .ag_mode(ag_mode)
+    .ag_src_addr(ag_src_addr)
   );
-
+  
 // ==========================================================
 //                       BLITTER WRITE COMBINE
 // ==========================================================

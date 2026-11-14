@@ -1,0 +1,70 @@
+
+var bitmap: Pointer<Char>
+
+
+fun initializePalette()
+    # Set palette for HUD
+    VGA_PALETTE[1] = 0xFF0000   # Color 1 = Red
+    VGA_PALETTE[2] = 0x00FF00   # Color 2 = Green
+    VGA_PALETTE[3] = 0x0000FF   # Color 3 = Blue
+    VGA_PALETTE[4] = 0xFFFFFF   # Color 4 = White
+
+fun setPoint(x: Int, y: Int, color: Int)
+    bitmap[y*640 + x] = color as Char
+
+
+fun delay(count: Int)
+    for i in 0..count
+        val dummy = 1
+
+fun waitVsync()
+    # hwregs.seven_seg = hwregs.vga_pos
+    # kprintf("\n")
+    # kprintf("VGA position: %d\n", hwregs.vga_pos)
+    while hwregs.vga_pos <=0
+        delay(1000)
+    while hwregs.vga_pos > 0
+        delay(1000)
+
+
+fun runBlitter()
+    hwregs.blitter_cmd = 0x00010000      # SET_DEST
+    hwregs.blitter_cmd = unsafe(bitmap as Int) #   Destination address
+    hwregs.blitter_cmd = 0x00000280      #   Destination stride (640)
+    hwregs.blitter_cmd = 0x00030000      # SET_CLIP
+    hwregs.blitter_cmd = 0x00000000      #   Top left corner (0,0)
+    hwregs.blitter_cmd = 0x01E00280      #   Bottom right corner (640,480)
+    hwregs.blitter_cmd = 0x00040002      # FILL_RECT with color 2
+    hwregs.blitter_cmd = 0x00100010      #   Top left corner (16,16)
+    hwregs.blitter_cmd = 0x00200030      #   Width and height (48,32)
+    hwregs.blitter_cmd = 0x00040003      # FILL_RECT with color 3
+    hwregs.blitter_cmd = 0x00300100     #   Top left corner (256,48)
+    hwregs.blitter_cmd = 0x00100050     #   Width and height (80,16)
+
+
+
+
+fun main()
+    val gfxScene = new GfxScene()
+    gfxScene.init()
+
+    val bitmapId = allocPage(640*480)
+    if bitmapId is Error
+        kprintf("ERROR: Failed to allocate bitmap: %s\n", bitmapId.description)
+        return
+    kprintf("Bitmap allocated at page ID: %08x\n", bitmapId)
+    bitmap = pageIDToAddress(bitmapId)
+
+    val sprite = gfxScene.newSprite()
+    sprite.setBitmap(bitmap,640,0)
+    sprite.setSizeAndPos(0,0,640,480)
+    gfxScene.addObject(sprite)
+    gfxScene.show()
+
+    initializePalette()
+    setPoint(10, 10, 1)  # Example: Set a point at (10, 10) with color 1 (Red)
+    setPoint(20, 20, 2)  # Example: Set a point at (20, 20) with color 2 (Green)
+    setPoint(30, 30, 3)  # Example: Set a point at (30, 30) with color 3 (Blue)
+    kprintf("Hello, World!")
+    runBlitter()
+    waitVsync()

@@ -25,3 +25,5 @@ software/xenon/export/tilemap.bin
 rtl/asm.dis
 software/os/asm.debug
 rtl/asm.dis
+rtl/gemma/sophie_word_fifo.sv
+software/elite/asm.debug
