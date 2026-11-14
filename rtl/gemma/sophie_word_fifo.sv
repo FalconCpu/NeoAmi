@@ -1,1 +1,0 @@
-../sophie/sophie_word_fifo.sv

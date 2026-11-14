@@ -17,7 +17,7 @@ class GfxScene
     var clipX2 = 640
     var clipY1 = 0
     var clipY2 = 480
-    var currentTexture : Array<Char>  = unsafe(0 as Array<Char>)
+    var currentTexture : Pointer<Char>  = unsafe(0 as Pointer<Char>)
     var currentTexStride = 0
 
     val spriteRow : InlineArray<IrisSprite?>(480)
@@ -118,7 +118,7 @@ class GfxScene
         var slope1 : Float
         var slope2 : Float
         var slope3 : Float
-        var flags = 2 #if textured then 0 else 2
+        var flags = if textured then 0 else 2
 
         if y1 = y2
             # Flat top triangle - Make sure v1 is the left vertex and v2 is the right

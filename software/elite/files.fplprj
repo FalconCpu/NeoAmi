@@ -16,4 +16,4 @@
 ../os/Fat32FileSystem.fpl
 ../os/fileSystem.fpl
 ../tracker/modtracker.fpl
-spinningCube.fpl
+renderObject.fpl

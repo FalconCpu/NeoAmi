@@ -1,0 +1,331 @@
+# Render a 3D object using Object3D and ObjectInstance classes
+
+const SCREEN_CENTER_X = 320
+const SCREEN_CENTER_Y = 240
+const Z_SCALE = 100.0    # Adjust so the 1/Z values fit well in the z-buffer range
+var frameNumber = 0
+
+struct Vec3d(x:Float, y:Float, z:Float)
+
+struct FaceColor(r:Float, g:Float, b:Float)
+
+# Represents a single triangle face with vertex indices and per-vertex colors
+struct Face(
+    virt1:Int,      # Index into Object3D's vertex list
+    virt2:Int,
+    virt3:Int,
+    u1:Float,
+    v1:Float,
+    u2:Float,
+    v2:Float,
+    u3:Float,
+    v3:Float)
+
+# Represents a 3D mesh object (geometry data)
+class Object3D(
+    val verticies: Array<Vec3d>, 
+    val normals: Array<Vec3d>, 
+    val faces: Array<Face>,
+    val texture: Pointer<Char>,
+    val textureStride:Int)
+
+# Represents an instance of an Object3D in the world
+class ObjectInstance
+    var object3D:Object3D
+    var x:Float         # Position
+    var y:Float
+    var z:Float
+    var angleX:Int      # Rotation angles
+    var angleY:Int
+    var angleZ:Int
+
+fun loadObject() -> Object3D
+    val data = loadFile("oolite/cobra3_redux.bin")
+    if data is Error
+        kprintf("Failed to load object file\n")
+        abort data
+    
+    val verticies = unsafe((data+4) as Array<Vec3d>)
+    val normals = unsafe((data+512) as Array<Vec3d>)
+    val faces = unsafe((data+1020) as Array<Face>)
+    val texture = loadFile("oolite/cobra3_redux.texture.bin")
+    if texture is Error
+        kprintf("Failed to load texture file\n")
+        abort texture
+
+    kprintf("Loaded object: %d vertices, %d normals, %d faces\n", verticies.length, normals.length, faces.length)
+
+    for face in faces
+        kprintf("face: v1=%d, v2=%d, v3=%d u1=%f v1=%f u2=%f v2=%f u3=%f v3=%f\n", face.virt1, face.virt2, face.virt3, face.u1, face.v1, face.u2, face.v2, face.u3, face.v3)
+
+
+    return new Object3D(verticies, normals, faces, texture, 512)
+
+fun loadPalette()
+    val data = loadFile("oolite/cobra3_redux.palette.bin")
+    if data is Error
+        kprintf("Failed to load palette file\n")
+        abort data
+    val palette = unsafe(data as Pointer<Int>)
+    for i in 0..255
+        VGA_PALETTE[i] = palette[i]
+    
+
+# Transform and project a 3D point to screen space with instance transform
+fun transformAndProject(v:Vec3d, instance:ObjectInstance, distance:Float) -> Vec3d
+    # Apply instance position offset (could be done before rotation for local space offset)
+    var x = v.x
+    var y = v.y
+    var z = v.z
+    
+    # Rotation around Y axis
+    val cosY = cosPhase(instance.angleY)
+    val sinY = sinPhase(instance.angleY)
+    val x1 = x * cosY - z * sinY
+    val z1 = x * sinY + z * cosY
+    x = x1
+    z = z1
+    
+    # Rotation around X axis
+    val cosX = cosPhase(instance.angleX)
+    val sinX = sinPhase(instance.angleX)
+    val y1 = y * cosX - z * sinX
+    val z2 = y * sinX + z * cosX
+    y = y1
+    z = z2
+    
+    # Rotation around Z axis
+    val cosZ = cosPhase(instance.angleZ)
+    val sinZ = sinPhase(instance.angleZ)
+    val x2 = x * cosZ - y * sinZ
+    val y2 = x * sinZ + y * cosZ
+    x = x2
+    y = y2
+    
+    # Apply instance world position
+    x = x + instance.x
+    y = y + instance.y
+    z = z + instance.z
+    
+    # Move away from camera
+    z = z + distance
+    
+    # Perspective projection
+    val scale = 500.0 / z  # Adjust 200.0 for FOV
+    val screenX = x * scale + SCREEN_CENTER_X
+    val screenY = y * scale + SCREEN_CENTER_Y
+    val depth = z * 0.25  # Normalize for z-buffer
+    # kprintf("Transformed vertex: world=(%f,%f,%f) screen=(%f,%f) depth=%f\n", x, y, z, screenX, screenY, depth)
+    return Vec3d(screenX, screenY, depth)
+
+# Transform a normal vector (rotation only, no translation or projection)
+fun transformNormal(n:Vec3d, instance:ObjectInstance) -> Vec3d
+    var x = n.x
+    var y = n.y
+    var z = n.z
+    
+    # Rotation around Y axis
+    val cosY = cosPhase(instance.angleY)
+    val sinY = sinPhase(instance.angleY)
+    val x1 = x * cosY - z * sinY
+    val z1 = x * sinY + z * cosY
+    x = x1
+    z = z1
+    
+    # Rotation around X axis
+    val cosX = cosPhase(instance.angleX)
+    val sinX = sinPhase(instance.angleX)
+    val y1 = y * cosX - z * sinX
+    val z2 = y * sinX + z * cosX
+    y = y1
+    z = z2
+    
+    # Rotation around Z axis
+    val cosZ = cosPhase(instance.angleZ)
+    val sinZ = sinPhase(instance.angleZ)
+    val x2 = x * cosZ - y * sinZ
+    val y2 = x * sinZ + y * cosZ
+    
+    return Vec3d(x2, y2, z2)
+
+# Calculate lighting intensity for a vertex
+# lightDir should be normalized, normal should be normalized
+# Returns a value between 0.0 and 1.0
+fun calculateLighting(normal:Vec3d, lightDir: Vec3d) -> Float
+    # Dot product between normal and light direction
+    val dotProduct = normal.x * lightDir.x + normal.y * lightDir.y + normal.z * lightDir.z
+    
+    # Clamp to 0..1 range (diffuse lighting)
+    val diffuse = if dotProduct < 0.0 then 0.0 else dotProduct
+    
+    # Add ambient lighting so things aren't completely black
+    val ambient = 0.3
+    val intensity = ambient + (1.0 - ambient) * diffuse
+    
+    return if intensity > 1.0 then 1.0 else intensity
+
+# Check if a triangle is back-facing (should be culled)
+# Uses the signed area test in screen space
+# Returns true if the triangle is facing away from the camera
+fun isBackFacing(v1:Vec3d, v2:Vec3d, v3:Vec3d) -> Bool
+    val edge1x = v2.x - v1.x
+    val edge1y = v2.y - v1.y
+    val edge2x = v3.x - v1.x
+    val edge2y = v3.y - v1.y
+    
+    val signedArea = edge1x * edge2y - edge1y * edge2x
+    
+    # Cull if signed area is negative or very close to zero (degenerate)
+    return if signedArea <= 0.01 then false else true
+
+# Render an ObjectInstance to the scene
+fun renderObjectInstance(scene:GfxScene, instance:ObjectInstance, 
+                         distance:Float,
+                         lightDir:Vec3d)
+    val obj = instance.object3D
+    # kprintf("Rendering obj = %x %x %x %x\n", obj, obj.verticies, obj.normals, obj.faces)
+    
+    # Transform all vertices to screen space and calculate lighting
+    val screenVerts = new Array<Vec3d>(obj.verticies.length)
+    val lightingValues = new Array<Float>(obj.verticies.length)
+    
+    for i in 0..<obj.verticies.length
+        val v = obj.verticies[i]
+        hwregs.ledr = 0x10 + i
+        # kprintf("Processing vertex %d: world=(%f,%f,%f)\n", i, v.x, v.y, v.z)
+        val n = obj.normals[i]
+        
+        # Transform normal and calculate lighting
+        val transformedNormal = transformNormal(n, instance)
+        lightingValues[i]=calculateLighting(transformedNormal, lightDir)
+        
+        # Transform vertex to screen space
+        val transformed = transformAndProject(v, instance, distance)
+        screenVerts[i]=transformed
+    
+    # Render all faces
+    scene.currentTexture = obj.texture
+    scene.currentTexStride = obj.textureStride
+
+    for face in obj.faces
+        # kprintf("Processing face: v1=%d, v2=%d, v3=%d\n", face.v1, face.v2, face.v3)
+        val v1 = screenVerts[face.virt1]
+        val v2 = screenVerts[face.virt2]
+        val v3 = screenVerts[face.virt3]
+        
+        # kprintf("Rendering face with vertices: %f %f %f, %f %f %f, %f %f %f\n", v1.x, v1.y, v1.z, v2.x, v2.y, v2.z, v3.x, v3.y, v3.z)
+
+        # Backface culling - skip triangles facing away from camera
+        if isBackFacing(v1, v2, v3)
+            continue
+        
+        # Get lighting values for each vertex
+        val light1 = lightingValues[face.virt1]
+        val light2 = lightingValues[face.virt2]
+        val light3 = lightingValues[face.virt3]
+
+        # Apply per-vertex lighting to base color (Gouraud shading)
+        val cv1:GfxVertex
+        val cv2:GfxVertex
+        val cv3:GfxVertex
+
+        val one_over_z1 = Z_SCALE / v1.z
+        val one_over_z2 = Z_SCALE / v2.z
+        val one_over_z3 = Z_SCALE / v3.z
+
+        cv1 = new GfxVertex(v1.x, v1.y, one_over_z1*256, 
+                            face.u1, face.v1,
+                            256 * light1)
+        cv2 = new GfxVertex(v2.x, v2.y, one_over_z2*256, 
+                            face.u2, face.v2,
+                            256 * light2)
+        cv3 = new GfxVertex(v3.x, v3.y, one_over_z3*256, 
+                            face.u3, face.v3,
+                            256 * light3)
+        # kprintf("Verticies: %f %f %f, %f %f %f, %f %f %f\n", cv1.x, cv1.y, cv1.z, cv2.x, cv2.y, cv2.z, cv3.x, cv3.y, cv3.z)
+        scene.addTriangle(true, cv1, cv2, cv3)
+        
+        free cv1
+        free cv2
+        free cv3
+    
+    # Cleanup
+    free screenVerts
+    free lightingValues
+
+# Scene state
+var objectInstances : List<ObjectInstance>
+
+fun renderScene(scene:GfxScene)
+    # Light direction (normalized vector pointing toward light)
+    # This rotates the light around the scene
+    val lightAngle = 0  # frameNumber * 10
+    val lightDir = Vec3d(cosPhase(lightAngle) * 0.7071, -0.5, sinPhase(lightAngle) * 0.7071)
+    
+    # Render all object instances in the scene
+    for instance in objectInstances
+        renderObjectInstance(scene, instance, 0.0, lightDir)
+
+fun updateScene()
+    # Update animation for all objects
+    for instance in objectInstances
+        instance.angleX = instance.angleX + 2
+        instance.angleY = instance.angleY + 3
+        instance.angleZ = instance.angleZ + 1
+        # kprintf("Updated instance angles: X=%d Y=%d Z=%d\n", instance.angleX, instance.angleY, instance.angleZ)
+
+fun waitMouseClick()
+    while hwregs.mouse_buttons = 0
+        dummy()
+    while hwregs.mouse_buttons != 0
+        dummy()
+
+fun main()
+
+    loadPalette()
+    first = true
+    val scene = new GfxScene()
+    scene.init()
+
+    objectInstances = new List<ObjectInstance>()
+    # Create cube mesh (shared geometry)
+    val cobraMesh = loadObject()
+    
+    # Create object instances
+    val cobra = new ObjectInstance()
+    cobra.object3D = cobraMesh
+    cobra.x = 0.0
+    cobra.y = 0.0
+    cobra.z = 150.0
+
+    cobra.angleX = 0
+    cobra.angleY = 0
+    cobra.angleZ = 0
+    objectInstances.add(cobra)    
+
+    frameNumber = 0
+    while true
+        frameNumber = frameNumber + 1
+        # kprintf("Frame %d\n", frameNumber)
+
+        updateScene()
+
+
+        renderScene(scene)
+
+        # val tex = cobraMesh.texture
+        # val sprite = scene.newSprite()
+        # sprite.setBitmap(tex,512,0)
+        # sprite.setSizeAndPos(0,0,512,512)
+        # scene.addObject(sprite)
+
+        scene.show()
+        # scene.dump()
+        hwregs.seven_seg = hwregs.vga_pos
+        # kprintf("Cube1 angles: X=%d Y=%d Z=%d\n", cobra.angleX, cobra.angleY, cobra.angleZ)
+        waitForVBlank()
+
+        # waitMouseClick()
+
+        #scene.clear()
+        first = false

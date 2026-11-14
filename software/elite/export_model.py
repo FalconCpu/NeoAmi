@@ -75,6 +75,7 @@ def parse_dat(path):
 
     section("FACES")
     faces = []
+    winding_reversed = []
     for _ in range(face_count):
         number, line = take()
         parts = fields(line)
@@ -102,29 +103,54 @@ def parse_dat(path):
         dot = sum(x * y for x, y in zip(cross, normal))
         if not math.isfinite(dot) or abs(dot) <= area * 1e-8:
             raise ValueError(f"line {number}: face normal is perpendicular to triangle")
-        if dot < 0:
+        reversed_winding = dot < 0
+        if reversed_winding:
             indices = (indices[0], indices[2], indices[1])
         faces.append((group, normal, indices, area))
+        winding_reversed.append(reversed_winding)
 
     number, line = take()
-    if line == "TEXTURES":
-        for _ in range(face_count):
-            take()
+    if line != "TEXTURES":
+        raise ValueError(f"line {number}: expected TEXTURES")
+    textures = []
+    texture_name = None
+    for reversed_winding in winding_reversed:
         number, line = take()
+        parts = fields(line)
+        try:
+            if len(parts) != 9:
+                raise ValueError
+            name = parts[0]
+            sx, sy = float(parts[1]), float(parts[2])
+            coordinates = tuple(float(part) for part in parts[3:])
+        except ValueError:
+            raise ValueError(f"line {number}: expected a texture name, two divisors and three UV pairs") from None
+        if not math.isfinite(sx) or not math.isfinite(sy) or sx <= 0 or sy <= 0:
+            raise ValueError(f"line {number}: texture divisors must be finite and positive")
+        if texture_name is not None and name != texture_name:
+            raise ValueError(f"line {number}: multiple textures are not supported")
+        texture_name = name
+        uv = [(coordinates[i] / sx, coordinates[i + 1] / sy) for i in (0, 2, 4)]
+        if any(not math.isfinite(value) or value < 0 or value > 1 for pair in uv for value in pair):
+            raise ValueError(f"line {number}: normalized texture coordinates must be finite and in 0..1")
+        if reversed_winding:
+            uv[1], uv[2] = uv[2], uv[1]
+        textures.append(uv)
+    number, line = take()
     if line != "END":
         raise ValueError(f"line {number}: expected TEXTURES or END (other DAT sections are unsupported)")
     if cursor != len(lines):
         raise ValueError(f"line {lines[cursor][0]}: unexpected data after END")
-    return vertices, faces
+    return vertices, faces, textures
 
 
-def build_mesh(vertices, faces):
+def build_mesh(vertices, faces, textures, width, height):
     # A vertex has one normal per smoothing group, so hard edges need copies.
     mapping = {}
     positions = []
     sums = []
     triangles = []
-    for group, normal, indices, area in faces:
+    for (group, normal, indices, area), uv in zip(faces, textures):
         triangle = []
         for original in indices:
             key = (original, group)
@@ -136,7 +162,9 @@ def build_mesh(vertices, faces):
             for axis in range(3):
                 sums[index][axis] += normal[axis] * area
             triangle.append(index)
-        triangles.append(tuple(triangle))
+        coordinates = tuple(value for u, v in uv
+                            for value in (min(u * width, width - 1), min(v * height, height - 1)))
+        triangles.append((*triangle, *coordinates))
     normals = [unit(vector, f"vertex {index} accumulated normal")
                for index, vector in enumerate(sums)]
     return positions, normals, triangles
@@ -147,7 +175,7 @@ def pack_mesh(positions, normals, triangles):
     sections = []
     for name, fmt, records in (("vertices", "<3f", positions),
                                ("normals", "<3f", normals),
-                               ("triangles", "<3I", triangles)):
+                               ("triangles", "<3I6f", triangles)):
         offset = len(data)
         data.extend(struct.pack("<I", len(records)))
         for record in records:
@@ -159,17 +187,42 @@ def pack_mesh(positions, normals, triangles):
 def offset_report(sections, total):
     lines = [
         "All offsets are byte offsets from the start of the file.",
-        "All values are little-endian. Each section is U32 count + count x 12-byte records.",
+        "All values are little-endian. Each section starts with a U32 element count.",
         "",
     ]
     for name, offset, count, size in sections:
-        fields = "U32 v1, v2, v3" if name == "triangles" else "float32 x, y, z"
+        if name == "triangles":
+            fields = "U32 v1, v2, v3; float32 u1, v1tex, u2, v2tex, u3, v3tex"
+            layout = "field offsets +0, +4, +8, +12, +16, +20, +24, +28, +32; stride 36"
+        else:
+            fields = "float32 x, y, z"
+            layout = "field offsets +0, +4, +8; stride 12"
         lines.append(f"{name}: count at 0x{offset:04X} ({offset}), "
                      f"data at 0x{offset + 4:04X} ({offset + 4}), "
                      f"count {count}, section size {size} bytes")
-        lines.append(f"  record: {fields}; field offsets +0, +4, +8; stride 12")
+        lines.append(f"  record: {fields}; {layout}")
     lines.extend(["", f"Total: {total} bytes (0x{total:X})", ""])
     return "\n".join(lines)
+
+
+def export_texture(path):
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise ValueError("texture export requires Pillow (install with: python -m pip install Pillow)") from exc
+    with Image.open(path) as source:
+        image = source.convert("RGB")
+    width, height = image.size
+    indexed = image.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    colors = indexed.getpalette()
+    if colors is None:
+        raise ValueError(f"{path}: quantized image has no palette")
+    colors.extend([0] * (255 * 3 - len(colors)))
+    palette = bytearray(struct.pack("<I", 0))
+    for i in range(255):
+        palette.extend(struct.pack("<I", (colors[3*i] << 16) | (colors[3*i+1] << 8) | colors[3*i+2]))
+    pixels = bytes(value + 1 for value in indexed.tobytes())
+    return width, height, pixels, palette
 
 
 def main():
@@ -177,21 +230,45 @@ def main():
     parser.add_argument("model", type=Path, help="triangle-only Oolite .dat model")
     parser.add_argument("-o", "--output", type=Path, help="binary output (default: model name .bin in current directory)")
     parser.add_argument("--offsets", type=Path, help="offset report (default: binary name .offsets.txt)")
+    texture_args = parser.add_mutually_exclusive_group(required=True)
+    texture_args.add_argument("--texture", type=Path, help="image to export as indexed pixels and palette (requires Pillow)")
+    texture_args.add_argument("--texture-size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"),
+                              help="dimensions of an existing indexed texture; export mesh only")
     args = parser.parse_args()
     output = args.output or Path(args.model.stem + ".bin")
     offsets = args.offsets or output.with_suffix(".offsets.txt")
-    if len({args.model.resolve(), output.resolve(), offsets.resolve()}) != 3:
-        parser.error("input, binary output and offset report must be different files")
+    texture_output = output.with_name(output.stem + ".texture.bin")
+    palette_output = output.with_name(output.stem + ".palette.bin")
     try:
-        vertices, faces = parse_dat(args.model)
-        data, sections = pack_mesh(*build_mesh(vertices, faces))
+        paths = [args.model, output, offsets]
+        if args.texture is not None:
+            paths.extend([args.texture, texture_output, palette_output])
+        if len({path.resolve() for path in paths}) != len(paths):
+            parser.error("input and output paths must all be different")
+        vertices, faces, textures = parse_dat(args.model)
+        texture_result = None
+        if args.texture is not None:
+            texture_result = export_texture(args.texture)
+            width, height, _, _ = texture_result
+        else:
+            width, height = args.texture_size
+        if not (1 <= width <= 2048 and 1 <= height <= 2048):
+            raise ValueError("texture dimensions must be in 1..2048 for Iris texel coordinates")
+        data, sections = pack_mesh(*build_mesh(vertices, faces, textures, width, height))
         report = offset_report(sections, len(data))
         output.write_bytes(data)
         offsets.write_text(report, encoding="utf-8")
+        if texture_result is not None:
+            width, height, pixels, palette = texture_result
+            texture_output.write_bytes(pixels)
+            palette_output.write_bytes(palette)
     except (OSError, UnicodeError, ValueError, OverflowError, struct.error) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(f"Wrote {output} ({len(data)} bytes) and {offsets}")
+    if texture_result is not None:
+        width, height, pixels, palette = texture_result
+        print(f"Wrote {texture_output} ({width}x{height}, {len(pixels)} bytes) and {palette_output} ({len(palette)} bytes)")
     return 0
 
 
