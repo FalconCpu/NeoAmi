@@ -40,29 +40,25 @@ class ObjectInstance
     var angleZ:Int
 
 fun loadObject() -> Object3D
-    val data = loadFile("oolite/cobra3_redux.bin")
+    val data = loadFile("oolite/oolite_cobra3.bin")
     if data is Error
         kprintf("Failed to load object file\n")
         abort data
     
     val verticies = unsafe((data+4) as Array<Vec3d>)
-    val normals = unsafe((data+512) as Array<Vec3d>)
-    val faces = unsafe((data+1020) as Array<Face>)
-    val texture = loadFile("oolite/cobra3_redux.texture.bin")
+    val normals = unsafe((data + 8 + verticies.length * 12) as Array<Vec3d>)
+    val faces = unsafe((data + 12 + (verticies.length + normals.length) * 12) as Array<Face>)
+    val texture = loadFile("oolite/oolite_cobra3.texture.bin")
     if texture is Error
         kprintf("Failed to load texture file\n")
         abort texture
 
     kprintf("Loaded object: %d vertices, %d normals, %d faces\n", verticies.length, normals.length, faces.length)
 
-    for face in faces
-        kprintf("face: v1=%d, v2=%d, v3=%d u1=%f v1=%f u2=%f v2=%f u3=%f v3=%f\n", face.virt1, face.virt2, face.virt3, face.u1, face.v1, face.u2, face.v2, face.u3, face.v3)
-
-
     return new Object3D(verticies, normals, faces, texture, 512)
 
 fun loadPalette()
-    val data = loadFile("oolite/cobra3_redux.palette.bin")
+    val data = loadFile("oolite/oolite_cobra3.palette.bin")
     if data is Error
         kprintf("Failed to load palette file\n")
         abort data

@@ -105,7 +105,7 @@ exception_handler:
 
     # Set up a stack pointer for the exception handler to use 
     # (we can't trust the current stack since it may be corrupted)
-    ld $31, 0x1F800   # Set stack pointer to a safe address in memory
+    ld $31, 0x40000   # Set stack pointer to a safe address in memory
     ld $29, 0x00100   # Setup kernels global variables pointer
 
     cfg $2, !ecause   # Get exception cause from !ecause
@@ -165,7 +165,7 @@ TASK_STRUCT_ADDR = 0x1000
 
 boot:
     # Initialize stack pointer
-    ld $31, 0x020000
+    ld $31, 0x040000
 
     # Initialize globals pointer
     ld $29, 0x00100

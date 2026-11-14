@@ -8,9 +8,9 @@
 # Memory map:
 # 0x000000 - 0x000100   Blank in case rougue code tries to write to null pointer
 # 0x000100 - 0x001000   Kernel global variables
-# 0x001000 - 0x01F000   Kernel heap (for malloc)
-# 0x01F000 - 0x020000   Kernel stack (64kB)
-# 0x020000 - 0x4000000  User programs (63MB)
+# 0x001000 - 0x03F000   Kernel heap (for malloc)
+# 0x03F000 - 0x040000   Kernel stack (64kB)
+# 0x040000 - 0x4000000  User programs (63MB)
 
 
 # ####################################################################
@@ -18,7 +18,7 @@
 # ####################################################################
 
 const HEAP_START = 0x01008
-const HEAP_END   = 0x1F000      # Allocate 120kB for the kernel heap
+const HEAP_END   = 0x3F000      # Allocate 256kB for the kernel heap
 extern fun memcpy(dest:Int, src:Int, size:Int)
 
 

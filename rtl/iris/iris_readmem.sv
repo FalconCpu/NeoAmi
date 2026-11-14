@@ -90,16 +90,15 @@ word_fifo  word_fifo_inst (
   );
 
 // =================================================================
-//                   SDRAM request queue
+//                   SDRAM response slots
 // =================================================================
 
-logic [2:0]   sdram_queue_write_ptr;
-logic [2:0]   sdram_queue_read_ptr;
-logic [25:0]  sdram_queue_addr[0:7];
+logic [2:0]   next_sdram_slot;
+logic         last_sdram_slot_valid;
+logic [25:0]  sdram_slot_addr[0:7];
 logic [31:0]  sdram_data_valid;
 logic [31:0]  sdram_data[0:31];
-wire  [2:0]   sdram_queue_slots_free = sdram_queue_read_ptr - sdram_queue_write_ptr - 3'd1;
-wire          sdram_queue_nearly_full = (sdram_queue_slots_free <= 3'd6);
+logic         send_sdram_request;
 
 // =================================================================
 // First pipeline stage - accept request and lookup in cache
@@ -113,7 +112,9 @@ logic [8:0]   p1_bright;
 logic [14:0]  p1_fetched_tag;
 logic [31:0]  p1_fetched_data;
 
-assign readmem_ready = !fifo_nearly_full && !sdram_queue_nearly_full;
+// A miss in p1 must stop the next pixel before the SDRAM request is registered.
+assign readmem_ready = !fifo_nearly_full && !send_sdram_request &&
+                       (!readmem_sdram_req || readmem_sdram_ready);
 
 always_ff @(posedge clock) begin
     p1_req  <= readmem_req && readmem_ready;
@@ -124,6 +125,8 @@ always_ff @(posedge clock) begin
     p1_bright <= readmem_bright;
     p1_fetched_tag <= cache_tag_ram[readmem_addr[12:4]];
     p1_fetched_data <= cache_ram[readmem_addr[12:2]];
+    if (reset)
+        p1_req <= 1'b0;
 end
 
 wire [7:0] p1_extracted_byte = p1_fetched_data[ (p1_addr[1:0]*8) +: 8 ];
@@ -132,18 +135,12 @@ wire [7:0] p1_extracted_byte = p1_fetched_data[ (p1_addr[1:0]*8) +: 8 ];
 // Second pipeline stage - check if cache hit, and if not issue SDRAM request
 // ===========================================================================
 
-logic send_sdram_request;
-logic [25:0] sdram_head_of_queue_addr;
-logic        sdram_queue_not_empty;
+wire [25:0] last_sdram_addr = sdram_slot_addr[next_sdram_slot-3'd1];
 
 wire [4:0]  out_mode = {p1_mode[4:2], p1_mode[7], p1_mode[0]}; 
 wire        cache_hit = p1_fetched_tag[14] && p1_fetched_tag[13:0] == p1_addr[25:12] && p1_mode[6];
 
 always_comb begin
-    sdram_head_of_queue_addr = sdram_queue_addr[sdram_queue_write_ptr-3'd1];
-    sdram_queue_not_empty = (sdram_queue_write_ptr != sdram_queue_read_ptr);
-
-
     if (p1_req==1'b0) begin
         // No request - do nothing
         send_sdram_request = 1'b0;
@@ -156,28 +153,30 @@ always_comb begin
         fifo_write_enable = 1'b1;
         fifo_write_data   = {3'bx, p1_extracted_byte, p1_bright, out_mode, p1_z, p1_x,1'b1};
 
-    end else if (p1_addr[25:4] == sdram_head_of_queue_addr[25:4] ) begin // && sdram_queue_not_empty
+    end else if (last_sdram_slot_valid && p1_addr[25:4] == last_sdram_addr[25:4]) begin
         // This address is currently being fetched from SDRAM - we can service the request once the data arrives
         send_sdram_request = 1'b0;
         fifo_write_enable = 1'b1;
-        fifo_write_data   = {4'bx, sdram_queue_write_ptr-3'd1, p1_addr[3:0], p1_bright, out_mode, p1_z, p1_x,1'b0};
+        fifo_write_data   = {4'bx, next_sdram_slot-3'd1, p1_addr[3:0], p1_bright, out_mode, p1_z, p1_x,1'b0};
     
     end else begin
         // Cache miss - need to issue SDRAM request
         send_sdram_request = 1'b1;
         fifo_write_enable = 1'b1;
-        fifo_write_data   = {4'bx, sdram_queue_write_ptr, p1_addr[3:0], p1_bright, out_mode, p1_z, p1_x,1'b0};
+        fifo_write_data   = {4'bx, next_sdram_slot, p1_addr[3:0], p1_bright, out_mode, p1_z, p1_x,1'b0};
     end
 end
 
 always_ff @(posedge clock) begin
     if (send_sdram_request) begin
-        sdram_queue_addr[sdram_queue_write_ptr] <= {p1_addr[25:2], p1_mode[6], 1'b0}; 
-        sdram_queue_write_ptr <= sdram_queue_write_ptr + 3'd1;
+        sdram_slot_addr[next_sdram_slot] <= {p1_addr[25:2], 2'b0};
+        next_sdram_slot <= next_sdram_slot + 3'd1;
+        last_sdram_slot_valid <= 1'b1;
     end
 
     if (reset) begin
-        sdram_queue_write_ptr <= 3'd0;
+        next_sdram_slot <= 3'd0;
+        last_sdram_slot_valid <= 1'b0;
     end
 end
 
@@ -186,28 +185,22 @@ end
 // ===========================================================================
 
 logic [25:0] sdram_read_addr;  // Address of data to be received from SDRAM
-wire [2:0]  sdram_read_index = readmem_sdram_rtag[2:0]; // Transactions index in queue
-wire [25:0] this_read_addr = readmem_sdram_rvalid==2'b01 ? sdram_queue_addr[sdram_read_index] : sdram_read_addr;
+wire [2:0]  sdram_read_index = readmem_sdram_rtag[2:0]; // Response slot
+wire [25:0] this_read_addr = readmem_sdram_rvalid==2'b01 ? sdram_slot_addr[sdram_read_index] : sdram_read_addr;
 
 always_ff @(posedge clock) begin
 
     // Send requests to SDRAM
-    if (readmem_sdram_req && !readmem_sdram_ready) begin
-        // Waiting for SDRAM to accept request - hold values steady
-
-    end else if (sdram_queue_not_empty) begin
+    if (send_sdram_request) begin
         readmem_sdram_req  <= 1'b1;
-        readmem_sdram_addr <= sdram_queue_addr[sdram_queue_read_ptr] & 26'h3FFFFFC; // Align to start of cache line
-        readmem_sdram_tag  <= {2'b0,sdram_queue_addr[sdram_queue_read_ptr][1], sdram_queue_read_ptr};
-        sdram_queue_read_ptr <= sdram_queue_read_ptr + 3'd1;
+        readmem_sdram_addr <= {p1_addr[25:2], 2'b0};
+        readmem_sdram_tag  <= {2'b0, p1_mode[6], next_sdram_slot};
         // synthesis translate_off
-        $fdisplay(log_file, "Time %t: SDRAM REQ addr=%06h tag=%h", $time, sdram_queue_addr[sdram_queue_read_ptr], {2'b0, sdram_queue_read_ptr});
+        $fdisplay(log_file, "Time %t: SDRAM REQ addr=%06h tag=%h", $time, p1_addr, {2'b0, p1_mode[6], next_sdram_slot});
         // synthesis translate_on
-    
-    end else begin
+
+    end else if (readmem_sdram_req && readmem_sdram_ready) begin
         readmem_sdram_req <= 1'b0;
-        readmem_sdram_addr <= 26'bx;
-        readmem_sdram_tag <= 6'bx;
     end
 
     // Handle incoming data from SDRAM
@@ -228,11 +221,11 @@ always_ff @(posedge clock) begin
 
     // Clear out SDRAM data valid bits when new write requests are sent
     if (send_sdram_request) begin
-        sdram_data_valid[sdram_queue_write_ptr*4 +: 4] <= 4'b0;
+        sdram_data_valid[next_sdram_slot*4 +: 4] <= 4'b0;
     end
 
     if (reset) begin
-        sdram_queue_read_ptr <= 3'd0;
+        readmem_sdram_req <= 1'b0;
         sdram_data_valid <= 32'b0;
     end
 end
@@ -294,7 +287,7 @@ end
 
 
 
-wire unused = &{sdram_head_of_queue_addr[3:0], this_read_addr[1:0], fifo_read_value[10:8], readmem_sdram_rtag[5:4],
+wire unused = &{last_sdram_addr[3:0], this_read_addr[1:0], fifo_read_value[10:8], readmem_sdram_rtag[5:4],
             readmem_mode[15:5], p1_mode};
 
 endmodule

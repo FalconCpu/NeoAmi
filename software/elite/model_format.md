@@ -12,9 +12,9 @@ paths. `--texture-size` supplies the width and height in texels of an existing
 texture. Alternatively, `--texture` obtains the dimensions from an image and
 exports it as described below. The repository ignores `*.bin`; force-add the
 binary if it needs to be committed. The converter supports Oolite DAT files
-with triangular faces and one texture shared by all faces. It ignores face RGB:
-the first face colour component is Oolite's smoothing-group ID. Non-triangular
-faces, missing or invalid texture data, multiple textures and unsupported
+with triangular faces, including named materials and per-vertex normals. It
+ignores face RGB: the first face colour component is Oolite's smoothing-group
+ID. Non-triangular faces, missing or invalid texture data and unsupported
 sections are rejected rather than silently discarded.
 
 ## Export an image and palette
@@ -50,6 +50,34 @@ The image is resized with Lanczos filtering before quantization. The resulting
 mesh, `cobra3_redux_128.texture.bin` (16,384 bytes) and
 `cobra3_redux_128.palette.bin` must be used together. Set the texture stride to
 128 bytes; mesh array offsets remain unchanged for this model.
+
+### Named material atlas
+
+For the larger `oolite_cobra3.dat`, combine the two diffuse materials into a
+single 512×512 tiled atlas:
+
+```powershell
+python .\export_model.py C:\Oolite\oolite.app\Resources\Models\oolite_cobra3.dat --atlas-size 512 512 --material Gun C:\Oolite\oolite.app\Resources\Textures\oolite_cobra3_subents.png 384 0 128 128 --material Hull C:\Oolite\oolite.app\Resources\Textures\oolite_cobra3_diffuse.png 0 0 384 384 --tiled -o oolite_cobra3.bin
+```
+
+Each `--material` specifies the DAT material name, image, and its atlas
+rectangle as `X Y WIDTH HEIGHT`. Every named material must be supplied once;
+rectangles must fit without overlapping. Images are resized to their rectangles
+before the atlas is quantized to one palette, and face UVs are remapped to
+their material's rectangle. The atlas ignores alpha, normal and emission maps.
+
+To bake in some of the hull's specular image, add:
+
+```powershell
+--specular Hull C:\Oolite\oolite.app\Resources\Textures\oolite_cobra3_specular.png 0.25
+```
+
+`--specular NAME IMAGE STRENGTH` may be repeated for different materials and
+also works with `--texture` for a single-material model. Strength is between
+0 and 1; each output RGB channel is `min(255, diffuse + strength * specular)`
+after resizing. Without this option, diffuse images are unchanged. This is a
+static approximation, not view-dependent specular lighting; image alpha is
+ignored.
 
 ### Optional 4×4 tiled texture
 
@@ -104,16 +132,18 @@ Array lengths count records, not bytes; vertices and normals have the same
 length. The triangle indices address both arrays. All offsets are relative to
 the beginning of the file.
 
-Positions retain the DAT model's coordinates and scale. The converter normalizes
-the supplied face normals, averages them weighted by triangle area within each
-smoothing group, and duplicates vertices where groups meet. It reverses a face
-whose winding disagrees with its supplied normal, so its geometric normal points
-outwards; the corresponding UV pairs follow their vertices when reversed.
-Normals are unit vectors suitable for the existing lighting code.
+Positions retain the DAT model's coordinates and scale. When vertex normals are
+present, the converter normalizes and uses them. Otherwise it normalizes face
+normals and averages them weighted by triangle area within each smoothing group.
+Vertices are duplicated where groups meet. A face is reversed if its winding
+disagrees with its face normal, or with the average vertex normal when no face
+normal is supplied; the UV pairs follow their vertices. Normals are unit vectors
+suitable for the existing lighting code.
 
 ## Loading into Object3D
 
 The offset report gives the count and data offsets for the array views used by
-the current loader. For this Cobra, the face count is at byte 1016 and face
-data starts at byte 1020. Each `Array<Face>` element must use the 36-byte field
-order above; keep the loaded buffer alive while its array views are in use.
+the current loader. Array offsets depend on the exported model; the loader
+calculates them from the preceding array lengths. Each `Array<Face>` element
+must use the 36-byte field order above; keep the loaded buffer alive while its
+array views are in use.

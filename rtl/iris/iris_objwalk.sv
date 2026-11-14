@@ -385,12 +385,12 @@ always_comb begin
     8: begin
         // Load the B value into the span output
         next_span_b = mac_out[23:0];
-        next_span_valid = 1'b1;
+        next_span_valid = span_x1 < span_x2;
     end
 
     9: begin
         // Wait for the span to be accepted
-        if (span_ready) begin
+        if (span_ready || !span_valid) begin
             next_span_valid = 1'b0;
             next_obj_index = obj_index + 9'd1;
             if(obj_index == 9'd511) 

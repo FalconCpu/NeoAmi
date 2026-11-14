@@ -43,7 +43,7 @@ class ExportModelTests(unittest.TestCase):
         self.path.write_text(MODEL, encoding="utf-8")
 
     def test_smoothing_groups_area_weights_and_winding(self):
-        vertices, faces, textures = export_model.parse_dat(self.path)
+        vertices, faces, textures, _, _ = export_model.parse_dat(self.path)
         positions, normals, triangles = export_model.build_mesh(vertices, faces, textures, 8, 16)
         self.assertEqual(len(positions), 7)
         self.assertEqual([face[:3] for face in triangles], [(0, 1, 2), (0, 3, 1), (4, 5, 6)])
@@ -76,6 +76,77 @@ class ExportModelTests(unittest.TestCase):
         self.assertIn("triangles: count at 0x00B0 (176)", report)
         self.assertIn("stride 36", report)
         self.assertIn("Total: 288 bytes", report)
+
+    def test_named_materials_vertex_normals_and_tiled_atlas(self):
+        if Image is None:
+            self.skipTest("Pillow is required for texture export")
+        self.path.write_text("""\
+NVERTS 4
+NFACES 2
+VERTEX
+0 0 0
+1 0 0
+0 1 0
+1 1 0
+FACES
+0 0 0 0 0 0 3 0 2 1
+0 0 0 0 0 0 3 1 3 2
+TEXTURES
+0 1 1 0 0 0 1 1 0
+1 1 1 0 0 1 0 0 1
+NAMES 2
+Gun
+Hull
+NORMALS
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+END
+""", encoding="utf-8")
+        gun = Path(self.temp.name) / "gun.png"
+        hull = Path(self.temp.name) / "hull.png"
+        Image.new("RGB", (4, 4), (255, 0, 0)).save(gun)
+        Image.new("RGB", (4, 4), (0, 255, 0)).save(hull)
+        output = Path(self.temp.name) / "mesh.bin"
+        command = [sys.executable, str(Path(export_model.__file__)), str(self.path),
+                   "-o", str(output), "--atlas-size", "8", "4", "--tiled",
+                   "--material", "Gun", str(gun), "0", "0", "4", "4",
+                   "--material", "Hull", str(hull), "4", "0", "4", "4"]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = output.read_bytes()
+        self.assertEqual(struct.unpack_from("<I", data, 0), (4,))
+        self.assertEqual(struct.unpack_from("<3f", data, 56), (0, 0, 1))
+        self.assertEqual(struct.unpack_from("<3I6f", data, 108),
+                         (0, 1, 2, 0, 0, 3, 0, 0, 3))
+        self.assertEqual(struct.unpack_from("<3I6f", data, 144),
+                         (1, 3, 2, 4, 0, 7, 0, 4, 3))
+        pixels = output.with_name("mesh.texture.bin").read_bytes()
+        palette = output.with_name("mesh.palette.bin").read_bytes()
+        self.assertEqual(len(pixels), 32)
+        self.assertEqual(struct.unpack_from("<I", palette, pixels[0] * 4)[0], 0xff0000)
+        self.assertEqual(struct.unpack_from("<I", palette, pixels[16] * 4)[0], 0x00ff00)
+
+        specular = Path(self.temp.name) / "specular.png"
+        Image.new("RGB", (2, 2), (64, 64, 64)).save(specular)
+        result = subprocess.run(command + ["--specular", "Hull", str(specular), "0.5"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output.read_bytes(), data)
+        pixels = output.with_name("mesh.texture.bin").read_bytes()
+        palette = output.with_name("mesh.palette.bin").read_bytes()
+        self.assertEqual(struct.unpack_from("<I", palette, pixels[0] * 4)[0], 0xff0000)
+        self.assertEqual(struct.unpack_from("<I", palette, pixels[16] * 4)[0], 0x20ff20)
+
+        missing = subprocess.run(command[:-7], capture_output=True, text=True)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("missing", missing.stderr)
+        overlap = command.copy()
+        overlap[-4] = "2"
+        result = subprocess.run(overlap, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("overlaps", result.stderr)
 
     def test_rejects_bad_indices_and_nontriangles(self):
         for old, new, message in (
@@ -117,6 +188,64 @@ class ExportModelTests(unittest.TestCase):
             color = struct.unpack_from("<I", palette, index * 4)[0]
             decoded.append(((color >> 16) & 255, (color >> 8) & 255, color & 255))
         self.assertEqual(decoded, colors)
+
+    def test_specular_blending_and_validation(self):
+        if Image is None:
+            self.skipTest("Pillow is required for texture export")
+        diffuse = Path(self.temp.name) / "diffuse.png"
+        specular = Path(self.temp.name) / "specular.png"
+        image = Image.new("RGB", (2, 2))
+        image.putdata([(100, 10, 250), (0, 0, 0), (10, 20, 30), (200, 150, 100)])
+        image.save(diffuse)
+        Image.new("RGB", (1, 1), (100, 20, 20)).save(specular)
+        output = Path(self.temp.name) / "mesh.bin"
+        command = [sys.executable, str(Path(export_model.__file__)), str(self.path),
+                   "-o", str(output), "--texture", str(diffuse)]
+
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        mesh = output.read_bytes()
+        texture_path = output.with_name("mesh.texture.bin")
+        palette_path = output.with_name("mesh.palette.bin")
+        original = (texture_path.read_bytes(), palette_path.read_bytes())
+
+        result = subprocess.run(command + ["--specular", "image.png", str(specular), "0"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((texture_path.read_bytes(), palette_path.read_bytes()), original)
+
+        result = subprocess.run(command + ["--specular", "image.png", str(specular), "0.5"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output.read_bytes(), mesh)
+        pixels = texture_path.read_bytes()
+        palette = palette_path.read_bytes()
+        colors = [struct.unpack_from("<I", palette, index * 4)[0] for index in pixels]
+        self.assertEqual(colors, [0x9614ff, 0x320a0a, 0x3c1e28, 0xfaa06e])
+
+        for options in (["--specular", "image.png", str(specular), "nan"],
+                        ["--specular", "image.png", str(specular), "-0.1"],
+                        ["--specular", "image.png", str(specular), "1.1"],
+                        ["--specular", "unknown", str(specular), "0.5"],
+                        ["--specular", "image.png", str(specular), "0.5",
+                         "--specular", "image.png", str(specular), "0.5"]):
+            with self.subTest(options=options):
+                result = subprocess.run(command + options, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(texture_path.read_bytes(), pixels)
+                self.assertEqual(palette_path.read_bytes(), palette)
+
+        specular_data = specular.read_bytes()
+        result = subprocess.run(command + ["-o", str(specular), "--specular", "image.png", str(specular), "0.5"],
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(specular.read_bytes(), specular_data)
+        result = subprocess.run(
+            [sys.executable, str(Path(export_model.__file__)), str(self.path),
+             "--texture-size", "2", "2", "--specular", "image.png", str(specular), "0.5"],
+            capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--specular requires", result.stderr)
 
     def test_texture_option_matches_explicit_dimensions(self):
         if Image is None:
