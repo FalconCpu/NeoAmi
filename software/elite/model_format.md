@@ -107,13 +107,25 @@ linear bitmap rendering cannot interpret them. Linear export remains the default
 
 ## Binary layout
 
-Three consecutive arrays, each starting with a little-endian U32 element count:
+The file begins with 12 zero padding bytes, followed by two arrays, each
+starting with a little-endian U32 element count:
 
 | Array | Record (little-endian) |
 |---|---|
-| vertices | 12 bytes: three IEEE-754 float32 values, x, y, z |
-| normals | 12 bytes: three IEEE-754 float32 values, x, y, z |
-| triangles | 36 bytes: three U32 vertex indices v1, v2, v3, then six float32 values u1, v1tex, u2, v2tex, u3, v3tex |
+| vertices | 16 bytes: float32 x, y, z, then U32 kind (0 = normal, 1 = position) |
+| triangles | 48 bytes: three corners, each consisting of U32 position index, U32 normal index, float32 u, float32 v |
+
+Both indices refer to the combined vertices array. Positions come first, followed
+by normals; the `kind` field distinguishes them. Only referenced positions are
+exported. Equal normals are deduplicated by their exact float32 encoding, with
+no approximate merging. A position may have different normal indices in
+different faces, including at a smoothing-group boundary.
+
+The vertex count is at byte 12 and vertex data starts at byte 16. Thus each
+16-byte vertex fits in one cache line **if the file is loaded at a 16-byte
+aligned address**. The face count is at `16 + 16 * vertex_count`, immediately
+followed by face records. The leading padding is part of the file, not part of
+either array.
 
 Each UV pair belongs to the corresponding triangle corner. The exporter
 divides DAT coordinates by their per-face divisors, multiplies by image width
@@ -123,27 +135,30 @@ follows the image's top-to-bottom row order. The selected dimensions must be
 1–2048 for Iris's signed 12-bit texel coordinates. Image boundaries are not
 enforced by Iris during interpolation.
 
-The face format is **incompatible with the old 12-byte face records**; update
-the FPL `Face` struct and regenerate the blob together. The count and start
-offset of the faces array are unchanged if the geometry is unchanged.
-No pointers, padding, colours, texture pixels or extra file header are stored.
-The offset report gives the precise count and data offsets for each export.
-Array lengths count records, not bytes; vertices and normals have the same
-length. The triangle indices address both arrays. All offsets are relative to
-the beginning of the file.
+This format is **incompatible with previous exports**: update the FPL `Vertex`
+and `Face` structs and loader and regenerate the blob together. Other than the
+12-byte leading padding, no pointers, padding, colours, texture pixels or
+extra file header are stored. The offset report gives the precise count and
+data offsets for each export. Array lengths count records, not bytes. All
+offsets are relative to the beginning of the file.
 
 Positions retain the DAT model's coordinates and scale. When vertex normals are
 present, the converter normalizes and uses them. Otherwise it normalizes face
 normals and averages them weighted by triangle area within each smoothing group.
-Vertices are duplicated where groups meet. A face is reversed if its winding
+A face is reversed if its winding
 disagrees with its face normal, or with the average vertex normal when no face
 normal is supplied; the UV pairs follow their vertices. Normals are unit vectors
 suitable for the existing lighting code.
 
 ## Loading into Object3D
 
-The offset report gives the count and data offsets for the array views used by
-the current loader. Array offsets depend on the exported model; the loader
-calculates them from the preceding array lengths. Each `Array<Face>` element
-must use the 36-byte field order above; keep the loaded buffer alive while its
-array views are in use.
+With a 16-byte-aligned `data` pointer from `loadFile`, the array views are:
+
+```fpl
+val vertices = unsafe((data + 16) as Array<Vertex>)
+val faces = unsafe((data + 20 + vertices.length * 16) as Array<Face>)
+```
+
+Each array pointer addresses the first record; its U32 count is immediately
+before it. `Array<Face>` must use the 48-byte field order above. Keep the loaded
+buffer alive while its array views are in use.

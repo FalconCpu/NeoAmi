@@ -189,45 +189,57 @@ def parse_dat(path):
 
 
 def build_mesh(vertices, faces, textures, width, height, vertex_normals=None, regions=None, texture_names=None):
-    # A vertex has one normal per smoothing group, so hard edges need copies.
-    mapping = {}
+    position_indices = {}
     positions = []
-    sums = []
+    sums = {}
     triangles = []
     for (group, normal, indices, area), uv in zip(faces, textures):
         triangle = []
         for original in indices:
-            key = (original, group)
-            if key not in mapping:
-                mapping[key] = len(positions)
+            if original not in position_indices:
+                position_indices[original] = len(positions)
                 positions.append(vertices[original])
-                sums.append([0.0, 0.0, 0.0])
-            index = mapping[key]
+            key = (original, group)
             if vertex_normals is None:
+                total = sums.setdefault(key, [0.0, 0.0, 0.0])
                 for axis in range(3):
-                    sums[index][axis] += normal[axis] * area
+                    total[axis] += normal[axis] * area
             else:
-                sums[index] = vertex_normals[original]
-            triangle.append(index)
+                sums[key] = vertex_normals[original]
+            triangle.append((position_indices[original], key))
         if regions is None:
             x, y, region_width, region_height = 0, 0, width, height
         else:
             x, y, region_width, region_height = regions[texture_names[len(triangles)]]
-        coordinates = tuple(value for u, v in uv
-                            for value in (x + min(u * region_width, region_width - 1),
-                                          y + min(v * region_height, region_height - 1)))
-        triangles.append((*triangle, *coordinates))
-    normals = [unit(vector, f"vertex {index} accumulated normal")
-               for index, vector in enumerate(sums)]
-    return positions, normals, triangles
+        coordinates = [(x + min(u * region_width, region_width - 1),
+                        y + min(v * region_height, region_height - 1)) for u, v in uv]
+        triangles.append((triangle, coordinates))
+
+    records = [(*position, 1) for position in positions]
+    normal_indices = {}
+    unique_normals = {}
+    for key, vector in sums.items():
+        normal = unit(vector, f"vertex {key[0]} accumulated normal")
+        encoded = struct.pack("<3f", *normal)
+        if encoded not in unique_normals:
+            unique_normals[encoded] = len(records)
+            records.append((*normal, 0))
+        normal_indices[key] = unique_normals[encoded]
+
+    packed_triangles = [
+        tuple(value for (position, key), (u, v) in zip(triangle, coordinates)
+              for value in (position, normal_indices[key], u, v))
+        for triangle, coordinates in triangles
+    ]
+    return records, packed_triangles
 
 
-def pack_mesh(positions, normals, triangles):
-    data = bytearray()
+def pack_mesh(vertices, triangles):
+    # A 12-byte prefix places the first record on a 16-byte boundary when loaded aligned.
+    data = bytearray(12)
     sections = []
-    for name, fmt, records in (("vertices", "<3f", positions),
-                               ("normals", "<3f", normals),
-                               ("triangles", "<3I6f", triangles)):
+    for name, fmt, records in (("vertices", "<3fI", vertices),
+                               ("triangles", "<IIffIIffIIff", triangles)):
         offset = len(data)
         data.extend(struct.pack("<I", len(records)))
         for record in records:
@@ -240,15 +252,16 @@ def offset_report(sections, total):
     lines = [
         "All offsets are byte offsets from the start of the file.",
         "All values are little-endian. Each section starts with a U32 element count.",
+        "Bytes 0..11 are padding; vertex data is 16-byte aligned if the file base is aligned.",
         "",
     ]
     for name, offset, count, size in sections:
         if name == "triangles":
-            fields = "U32 v1, v2, v3; float32 u1, v1tex, u2, v2tex, u3, v3tex"
-            layout = "field offsets +0, +4, +8, +12, +16, +20, +24, +28, +32; stride 36"
+            fields = "three corners: U32 vertex, normal; float32 u, v"
+            layout = "corner offsets +0, +16, +32; field offsets +0, +4, +8, +12; stride 48"
         else:
-            fields = "float32 x, y, z"
-            layout = "field offsets +0, +4, +8; stride 12"
+            fields = "float32 x, y, z; U32 kind (0=normal, 1=position)"
+            layout = "field offsets +0, +4, +8, +12; stride 16"
         lines.append(f"{name}: count at 0x{offset:04X} ({offset}), "
                      f"data at 0x{offset + 4:04X} ({offset + 4}), "
                      f"count {count}, section size {size} bytes")

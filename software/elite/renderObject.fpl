@@ -5,26 +5,37 @@ const SCREEN_CENTER_Y = 240
 const Z_SCALE = 100.0    # Adjust so the 1/Z values fit well in the z-buffer range
 var frameNumber = 0
 
+struct Vertex(
+    x:Float,
+    y:Float,
+    z:Float,
+    kind:Int)      # 0=Normal 1=Vertex
+
+
+
 struct Vec3d(x:Float, y:Float, z:Float)
 
 struct FaceColor(r:Float, g:Float, b:Float)
 
 # Represents a single triangle face with vertex indices and per-vertex colors
+# vertex and normals index into the Object3D's vertex list
 struct Face(
-    virt1:Int,      # Index into Object3D's vertex list
-    virt2:Int,
-    virt3:Int,
+    virt1:Int,
+    norm1:Int,
     u1:Float,
     v1:Float,
+    virt2:Int,
+    norm2:Int,
     u2:Float,
     v2:Float,
+    virt3:Int,
+    norm3:Int,
     u3:Float,
     v3:Float)
 
 # Represents a 3D mesh object (geometry data)
 class Object3D(
-    val verticies: Array<Vec3d>, 
-    val normals: Array<Vec3d>, 
+    val verticies: Array<Vertex>, 
     val faces: Array<Face>,
     val texture: Pointer<Char>,
     val textureStride:Int)
@@ -45,17 +56,16 @@ fun loadObject() -> Object3D
         kprintf("Failed to load object file\n")
         abort data
     
-    val verticies = unsafe((data+4) as Array<Vec3d>)
-    val normals = unsafe((data + 8 + verticies.length * 12) as Array<Vec3d>)
-    val faces = unsafe((data + 12 + (verticies.length + normals.length) * 12) as Array<Face>)
+    val verticies = unsafe((data+16) as Array<Vertex>)
+    val faces = unsafe((data + 20 + (verticies.length  * 16)) as Array<Face>)
     val texture = loadFile("oolite/oolite_cobra3.texture.bin")
     if texture is Error
         kprintf("Failed to load texture file\n")
         abort texture
 
-    kprintf("Loaded object: %d vertices, %d normals, %d faces\n", verticies.length, normals.length, faces.length)
+    kprintf("Loaded object: %d vertices, %d faces\n", verticies.length, faces.length)
 
-    return new Object3D(verticies, normals, faces, texture, 512)
+    return new Object3D(verticies, faces, texture, 512)
 
 fun loadPalette()
     val data = loadFile("oolite/oolite_cobra3.palette.bin")
@@ -66,6 +76,85 @@ fun loadPalette()
     for i in 0..255
         VGA_PALETTE[i] = palette[i]
     
+
+struct TransformMatrix(
+    rotLocal : InlineArray<Float>(9),   # 3x3 rotation matrix in row-major order
+    translate: InlineArray<Float>(3),   # Translation vector (x, y, z)
+    rotWorld : InlineArray<Float>(9) )  # 3x3 rotation matrix for world transform
+
+# Transform a vertex from object local space to world space 
+fun transformVertex(v:Vertex, transform:TransformMatrix) -> Vertex
+    # Apply local rotation
+    val x1 = transform.rotLocal[0]*v.x + transform.rotLocal[1]*v.y + transform.rotLocal[2]*v.z
+    val y1 = transform.rotLocal[3]*v.x + transform.rotLocal[4]*v.y + transform.rotLocal[5]*v.z
+    val z1 = transform.rotLocal[6]*v.x + transform.rotLocal[7]*v.y + transform.rotLocal[8]*v.z
+
+    # Apply translation (but don't translate normals)
+    val x2 = x1 + (if v.kind=0 then 0.0 else transform.translate[0])
+    val y2 = y1 + (if v.kind=0 then 0.0 else transform.translate[1])
+    val z2 = z1 + (if v.kind=0 then 0.0 else transform.translate[2])
+
+    # Apply world rotation
+    val rw = transform.rotWorld
+    val x3 = transform.rotWorld[0]*x2 + transform.rotWorld[1]*y2 + transform.rotWorld[2]*z2
+    val y3 = transform.rotWorld[3]*x2 + transform.rotWorld[4]*y2 + transform.rotWorld[5]*z2
+    val z3 = transform.rotWorld[6]*x2 + transform.rotWorld[7]*y2 + transform.rotWorld[8]*z2
+
+    return Vertex(x3, y3, z3, v.kind)
+
+fun transformVertexArray(vertices:Array<Vertex>, transform:TransformMatrix, dest:Array<Vertex>)
+    for i in 0..vertices.length-1
+        dest[i] = transformVertex(vertices[i], transform)
+
+fun buildTransformMatrix(instance:ObjectInstance) -> TransformMatrix
+    val cosY = cosPhase(instance.angleY)
+    val sinY = sinPhase(instance.angleY)
+    val cosX = cosPhase(instance.angleX)
+    val sinX = sinPhase(instance.angleX)
+    val cosZ = cosPhase(instance.angleZ)
+    val sinZ = sinPhase(instance.angleZ)
+
+    val rotLocal = InlineArray<Float>(9)
+    rotLocal[0] = cosY * cosZ
+    rotLocal[1] = -cosY * sinZ
+    rotLocal[2] = sinY
+    rotLocal[3] = sinX * sinY * cosZ + cosX * sinZ
+    rotLocal[4] = -sinX * sinY * sinZ + cosX * cosZ
+    rotLocal[5] = -sinX * cosY
+    rotLocal[6] = -cosX * sinY * cosZ + sinX * sinZ
+    rotLocal[7] = cosX * sinY * sinZ + sinX * cosZ
+    rotLocal[8] = cosX * cosY
+
+    val translate = InlineArray<Float>(3)
+    translate[0] = instance.x
+    translate[1] = instance.y
+    translate[2] = instance.z
+
+    val rotWorld = InlineArray<Float>(9)
+    rotWorld[0] = 1.0
+    rotWorld[1] = 0.0
+    rotWorld[2] = 0.0
+    rotWorld[3] = 0.0
+    rotWorld[4] = 1.0
+    rotWorld[5] = 0.0
+    rotWorld[6] = 0.0
+    rotWorld[7] = 0.0
+    rotWorld[8] = 1.0
+
+    return TransformMatrix(rotLocal, translate, rotWorld)
+
+fun projectVertex(v:Vertex) -> Vertex
+    var x = v.x
+    var y = v.y
+    var z = v.z
+
+    # Perspective projection
+    val scale = 500.0 / z  # Adjust 200.0 for FOV
+    val screenX = x * scale + SCREEN_CENTER_X
+    val screenY = y * scale + SCREEN_CENTER_Y
+    val depth = z * 0.25  # Normalize for z-buffer
+    return Vertex(screenX, screenY, depth, v.kind)
+
 
 # Transform and project a 3D point to screen space with instance transform
 fun transformAndProject(v:Vec3d, instance:ObjectInstance, distance:Float) -> Vec3d
@@ -147,7 +236,7 @@ fun transformNormal(n:Vec3d, instance:ObjectInstance) -> Vec3d
 # Calculate lighting intensity for a vertex
 # lightDir should be normalized, normal should be normalized
 # Returns a value between 0.0 and 1.0
-fun calculateLighting(normal:Vec3d, lightDir: Vec3d) -> Float
+fun calculateLighting(normal:Vertex, lightDir: Vec3d) -> Float
     # Dot product between normal and light direction
     val dotProduct = normal.x * lightDir.x + normal.y * lightDir.y + normal.z * lightDir.z
     
@@ -163,7 +252,7 @@ fun calculateLighting(normal:Vec3d, lightDir: Vec3d) -> Float
 # Check if a triangle is back-facing (should be culled)
 # Uses the signed area test in screen space
 # Returns true if the triangle is facing away from the camera
-fun isBackFacing(v1:Vec3d, v2:Vec3d, v3:Vec3d) -> Bool
+fun isBackFacing(v1:Vertex, v2:Vertex, v3:Vertex) -> Bool
     val edge1x = v2.x - v1.x
     val edge1y = v2.y - v1.y
     val edge2x = v3.x - v1.x
@@ -181,44 +270,51 @@ fun renderObjectInstance(scene:GfxScene, instance:ObjectInstance,
     val obj = instance.object3D
     # kprintf("Rendering obj = %x %x %x %x\n", obj, obj.verticies, obj.normals, obj.faces)
     
-    # Transform all vertices to screen space and calculate lighting
-    val screenVerts = new Array<Vec3d>(obj.verticies.length)
-    val lightingValues = new Array<Float>(obj.verticies.length)
+    # Transform all vertices to world space
+    val transform = buildTransformMatrix(instance)
+    val worldVerts = new Array<Vertex>(obj.verticies.length)
+    transformVertexArray(obj.verticies, transform, worldVerts)
     
-    for i in 0..<obj.verticies.length
-        val v = obj.verticies[i]
-        hwregs.ledr = 0x10 + i
-        # kprintf("Processing vertex %d: world=(%f,%f,%f)\n", i, v.x, v.y, v.z)
-        val n = obj.normals[i]
+    # for i in 0..<obj.verticies.length
+    #     val v = obj.verticies[i]
+    #     hwregs.ledr = 0x10 + i
+    #     # kprintf("Processing vertex %d: world=(%f,%f,%f)\n", i, v.x, v.y, v.z)
+    #     val n = obj.normals[i]
         
-        # Transform normal and calculate lighting
-        val transformedNormal = transformNormal(n, instance)
-        lightingValues[i]=calculateLighting(transformedNormal, lightDir)
+    #     # Transform normal and calculate lighting
+    #     val transformedNormal = transformNormal(n, instance)
+    #     lightingValues[i]=calculateLighting(transformedNormal, lightDir)
         
-        # Transform vertex to screen space
-        val transformed = transformAndProject(v, instance, distance)
-        screenVerts[i]=transformed
+    #     # Transform vertex to screen space
+    #     val transformed = transformAndProject(v, instance, distance)
+    #     screenVerts[i]=transformed
     
     # Render all faces
     scene.currentTexture = obj.texture
     scene.currentTexStride = obj.textureStride
 
     for face in obj.faces
+        # check for clipping the near plane
+        if worldVerts[face.virt1].z <= 0.01 or worldVerts[face.virt2].z <= 0.01 or worldVerts[face.virt3].z <= 0.01
+            continue
+
+        # Backface culling - skip triangles facing away from camera
+        if isBackFacing(worldVerts[face.virt1], worldVerts[face.virt2], worldVerts[face.virt3])
+            continue
+
         # kprintf("Processing face: v1=%d, v2=%d, v3=%d\n", face.v1, face.v2, face.v3)
-        val v1 = screenVerts[face.virt1]
-        val v2 = screenVerts[face.virt2]
-        val v3 = screenVerts[face.virt3]
+
+        val v1 = projectVertex(worldVerts[face.virt1])
+        val v2 = projectVertex(worldVerts[face.virt2])
+        val v3 = projectVertex(worldVerts[face.virt3])
         
         # kprintf("Rendering face with vertices: %f %f %f, %f %f %f, %f %f %f\n", v1.x, v1.y, v1.z, v2.x, v2.y, v2.z, v3.x, v3.y, v3.z)
 
-        # Backface culling - skip triangles facing away from camera
-        if isBackFacing(v1, v2, v3)
-            continue
         
         # Get lighting values for each vertex
-        val light1 = lightingValues[face.virt1]
-        val light2 = lightingValues[face.virt2]
-        val light3 = lightingValues[face.virt3]
+        val light1 = calculateLighting(worldVerts[face.norm1], lightDir)
+        val light2 = calculateLighting(worldVerts[face.norm2], lightDir)
+        val light3 = calculateLighting(worldVerts[face.norm3], lightDir)
 
         # Apply per-vertex lighting to base color (Gouraud shading)
         val cv1:GfxVertex
@@ -246,8 +342,7 @@ fun renderObjectInstance(scene:GfxScene, instance:ObjectInstance,
         free cv3
     
     # Cleanup
-    free screenVerts
-    free lightingValues
+    free worldVerts
 
 # Scene state
 var objectInstances : List<ObjectInstance>

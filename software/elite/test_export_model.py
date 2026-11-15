@@ -44,16 +44,34 @@ class ExportModelTests(unittest.TestCase):
 
     def test_smoothing_groups_area_weights_and_winding(self):
         vertices, faces, textures, _, _ = export_model.parse_dat(self.path)
-        positions, normals, triangles = export_model.build_mesh(vertices, faces, textures, 8, 16)
-        self.assertEqual(len(positions), 7)
-        self.assertEqual([face[:3] for face in triangles], [(0, 1, 2), (0, 3, 1), (4, 5, 6)])
-        self.assertEqual(triangles[0][3:], (0, 0, 4, 0, 0, 15))
-        self.assertEqual(triangles[2][3:], (2, 8, 6, 15, 4, 12))
-        self.assertEqual([positions[i] for i in triangles[2][:3]],
+        records, triangles = export_model.build_mesh(vertices, faces, textures, 8, 16)
+        self.assertEqual(len(records), 7)
+        self.assertEqual([tuple(face[i] for i in (0, 4, 8)) for face in triangles],
+                         [(0, 1, 2), (0, 3, 1), (0, 1, 2)])
+        self.assertEqual([triangles[0][i:i+4] for i in (0, 4, 8)],
+                         [(0, 4, 0, 0), (1, 4, 4, 0), (2, 5, 0, 15)])
+        self.assertEqual([triangles[2][i:i+4] for i in (0, 4, 8)],
+                         [(0, 5, 2, 8), (1, 5, 6, 15), (2, 5, 4, 12)])
+        self.assertEqual([records[triangles[2][i]][:3] for i in (0, 4, 8)],
                          [vertices[0], vertices[1], vertices[2]])
-        for actual, expected in zip(normals[0], (0, 2 / math.sqrt(5), 1 / math.sqrt(5))):
+        for actual, expected in zip(records[4][:3], (0, 2 / math.sqrt(5), 1 / math.sqrt(5))):
             self.assertAlmostEqual(actual, expected)
-        self.assertEqual(normals[4], (0, 0, 1))
+        self.assertEqual(records[5], (0, 0, 1, 0))
+        self.assertNotEqual(triangles[0][1], triangles[2][1])
+
+    def test_normal_deduplication_uses_exported_float32_values(self):
+        vertices = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0)]
+        faces = [(0, (0, 0, 1), (0, 1, 2), 1),
+                 (0, (0, 0, 1), (1, 3, 2), 1)]
+        uv = [[(0, 0)] * 3] * 2
+        normals = [(0.6, 0.8, 0), (0.600000001, 0.8, 0),
+                   (0.6001, 0.8, 0), (0.6, 0.8, 0)]
+        records, triangles = export_model.build_mesh(vertices, faces, uv, 1, 1, normals)
+        self.assertEqual(len(records), 6)
+        self.assertEqual(triangles[0][1], triangles[0][5])
+        self.assertEqual(triangles[0][1], triangles[1][5])
+        self.assertNotEqual(triangles[0][1], triangles[0][9])
+        self.assertEqual(triangles[0][9], triangles[1][9])
 
     def test_binary_and_offset_report(self):
         output = Path(self.temp.name) / "mesh.bin"
@@ -64,18 +82,20 @@ class ExportModelTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         data = output.read_bytes()
-        self.assertEqual(len(data), 288)
-        self.assertEqual(struct.unpack_from("<I", data, 0), (7,))
-        self.assertEqual(struct.unpack_from("<3f", data, 4), (0, 0, 0))
-        self.assertEqual(struct.unpack_from("<I", data, 88), (7,))
-        self.assertAlmostEqual(struct.unpack_from("<3f", data, 92)[1], 2 / math.sqrt(5))
-        self.assertEqual(struct.unpack_from("<I", data, 176), (3,))
-        self.assertEqual(struct.unpack_from("<3I6f", data, 252), (4, 5, 6, 2, 8, 6, 15, 4, 12))
+        self.assertEqual(len(data), 276)
+        self.assertEqual(data[:12], bytes(12))
+        self.assertEqual(struct.unpack_from("<I", data, 12), (7,))
+        self.assertEqual(struct.unpack_from("<3fI", data, 16), (0, 0, 0, 1))
+        self.assertAlmostEqual(struct.unpack_from("<3fI", data, 80)[1], 2 / math.sqrt(5))
+        self.assertEqual(struct.unpack_from("<3fI", data, 96), (0, 0, 1, 0))
+        self.assertEqual(struct.unpack_from("<I", data, 128), (3,))
+        self.assertEqual(struct.unpack_from("<IIffIIffIIff", data, 228),
+                         (0, 5, 2, 8, 1, 5, 6, 15, 2, 5, 4, 12))
         report = output.with_suffix(".offsets.txt").read_text(encoding="utf-8")
-        self.assertIn("normals: count at 0x0058 (88)", report)
-        self.assertIn("triangles: count at 0x00B0 (176)", report)
-        self.assertIn("stride 36", report)
-        self.assertIn("Total: 288 bytes", report)
+        self.assertIn("vertices: count at 0x000C (12), data at 0x0010 (16)", report)
+        self.assertIn("triangles: count at 0x0080 (128), data at 0x0084 (132)", report)
+        self.assertIn("stride 48", report)
+        self.assertIn("Total: 276 bytes", report)
 
     def test_named_materials_vertex_normals_and_tiled_atlas(self):
         if Image is None:
@@ -116,12 +136,12 @@ END
         result = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         data = output.read_bytes()
-        self.assertEqual(struct.unpack_from("<I", data, 0), (4,))
-        self.assertEqual(struct.unpack_from("<3f", data, 56), (0, 0, 1))
-        self.assertEqual(struct.unpack_from("<3I6f", data, 108),
-                         (0, 1, 2, 0, 0, 3, 0, 0, 3))
-        self.assertEqual(struct.unpack_from("<3I6f", data, 144),
-                         (1, 3, 2, 4, 0, 7, 0, 4, 3))
+        self.assertEqual(struct.unpack_from("<I", data, 12), (5,))
+        self.assertEqual(struct.unpack_from("<3fI", data, 80), (0, 0, 1, 0))
+        self.assertEqual(struct.unpack_from("<IIffIIffIIff", data, 100),
+                         (0, 4, 0, 0, 1, 4, 3, 0, 2, 4, 0, 3))
+        self.assertEqual(struct.unpack_from("<IIffIIffIIff", data, 148),
+                         (1, 4, 4, 0, 3, 4, 7, 0, 2, 4, 4, 3))
         pixels = output.with_name("mesh.texture.bin").read_bytes()
         palette = output.with_name("mesh.palette.bin").read_bytes()
         self.assertEqual(len(pixels), 32)
@@ -287,8 +307,8 @@ END
             decoded.append(((color >> 16) & 255, (color >> 8) & 255, color & 255))
         expected = image.resize((2, 2), Image.Resampling.LANCZOS)
         self.assertEqual(decoded, list(expected.getdata()))
-        face = struct.unpack_from("<3I6f", output.read_bytes(), 180)
-        self.assertEqual(face, (0, 1, 2, 0, 0, 1, 0, 0, 1))
+        face = struct.unpack_from("<IIffIIffIIff", output.read_bytes(), 132)
+        self.assertEqual(face, (0, 4, 0, 0, 1, 4, 1, 0, 2, 5, 0, 1))
 
     def test_resize_rejects_missing_image_or_invalid_dimensions(self):
         output = Path(self.temp.name) / "small.bin"
