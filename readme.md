@@ -12,16 +12,15 @@ So this design is loosely based on Hombre - but adapted as I see fit for my own 
 ## Display hardware and Sprites
 
 In particular, we see in the earliest Hombre design documents the plan was to support a 16 sprites, then in later documents this was cut down to 8 sprites, and in the final version just
-a single sprite (for the mouse pointer)
+a single sprite (for the mouse pointer). In an interview, Ed Hepler said he noted that programs either want lots of sprites, or very few, but rarely an intermediate number. And since Hombre couldn't afford supporting a huge number of sprites it was decided to save on sprite hardware. 
 
-In an interview, Ed Hepler said it was noted that programs either want lots of sprites, or very few, but rarely an intermediate number - Hombre made the decision to cut back on sprite hardware and concentrate on the enhancing the Blitter instead. 
+My view is that a more interesting approach is to go the other way. The Amiga was pretty
+much defined by its advanced graphics and multimedia capabilities, particularly its use of sprites and the blitter for fast graphics operations. To me, reading the Hombre design documents, it feels rather underwhelming in comparison, deliberately scaling back the very features that made the Amiga unique.
 
-My view is that a more interesting approach is to go the other way. Hombre already planned to use
-a scanline buffer to decouple raster fetch from scanout - this was to allow more flexibility in
-supporting different graphics resolutions on fixed scanrate monitors. But as a side benefit - it also allows for graphics elements to be rendered in an arbitary order - rather than having being
-subject to the exacting timing constraints of the raster scan.
+Hombre already planned to use a scanline buffer to decouple raster fetch from scanout - this was to allow more flexibility in supporting different graphics resolutions on fixed scanrate monitors. But as a side benefit - it also allows for graphics elements to be rendered in an arbitary order - rather than having being subject to the exacting timing constraints of the raster scan.
 
-I make use of this by implemnting a display list type structure - where an almost unlimited number of graphics elements (subject to memory bandwidth) can be composited onto a scanline buffer before being output to the display.
+So I make use of this by implemnting a display list type structure - where an almost unlimited number of graphics elements (subject to memory bandwidth) can be composited onto a scanline buffer before being output to the display. This is basically taking the Amiga's Copperlist and 
+taking it to the next level - which to me feels more Amiga-esque than Hombre's plan to have 4 fixed playfields. 
 
 ## Gatecount
 
@@ -33,7 +32,7 @@ For comparison, the OCS chip set (Agnus, Denise, Paula, Gary and the 68000 CPU) 
 
 The desgign constraints are very different between custom silicon and an FPGA - implementation details will differ greatly, but total hardware resources should be similar. 
 
-All this is to say, something that can be implemented on a CycloneV FPGA,  would be have been implementable around 1993 as a custom silicon chipset.
+All this is to say, in my viwe, something that can be implemented on a CycloneV FPGA, would likely have been implementable around 1993 as a custom silicon chipset.
 
 ## Alternate history
 
