@@ -1,8 +1,27 @@
 # NeoAmi
 
-In this project I seek to imagine what a next generation Amiga might have looked like by the mid 1990's, and then trying to build such a system from scratch using a modern FPGA.
+This is my attempt to imagine what a next generation Amiga might have looked like in the mid 1990's, and build it, from scratch, on an  FPGA.
+
+There are documents from Commodore availible of Dave Haynie's site which give some insights into 
+Commodore's engineer's plans for the future of the Amiga platform. There was the AAA chipset, and a slighly further ahead there was the Hombre chipset, which only got as far as feasibility studies and early design concepts.
+
+So this design is loosely based on Hombre - but adapted as I see fit for my own NeoAmi vision.
 
 > My interest is more to design and build a complete computer system from scratch, rather than being truly authentic. So while the design is inspired by the Amiga, I'm going to completely ignoring all backwards compatability issues. 
+
+## Display hardware and Sprites
+
+In particular, we see in the earliest Hombre design documents the plan was to support a 16 sprites, then in later documents this was cut down to 8 sprites, and in the final version just
+a single sprite (for the mouse pointer)
+
+In an interview, Ed Hepler said it was noted that programs either want lots of sprites, or very few, but rarely an intermediate number - Hombre made the decision to cut back on sprite hardware and concentrate on the enhancing the Blitter instead. 
+
+My view is that a more interesting approach is to go the other way. Hombre already planned to use
+a scanline buffer to decouple raster fetch from scanout - this was to allow more flexibility in
+supporting different graphics resolutions on fixed scanrate monitors. But as a side benefit - it also allows for graphics elements to be rendered in an arbitary order - rather than having being
+subject to the exacting timing constraints of the raster scan.
+
+I make use of this by implemnting a display list type structure - where an almost unlimited number of graphics elements (subject to memory bandwidth) can be composited onto a scanline buffer before being output to the display.
 
 ## Gatecount
 
@@ -19,8 +38,6 @@ All this is to say, something that can be implemented on a CycloneV FPGA,  would
 ## Alternate history
 
 So lets imagine an alternative history, where Commodore had prioritized R&D throughout the Amiga's life cycle. So the chipset revisions would have come at 2 year intervals. OCS in 1985, ECS in 1987, AGA in 1989 and AAA in 1991. Thus around 1993 we would be looking at a next generation Amiga chipset - which I've called the NeoAmi.
-
-> I'm ignoring the Hombre chipset - it really doesn't fit with the Amiga's design philosophy, and is more of a 3D graphics accelerator than a general purpose computer system.
 
 In the real timeline, Commodore started working on the AAA chipset, then drastically scaled back to produce AGA. So in this alternate history, lets assume AGA was planned from the start as a stop-gap measure, and AAA was the real next generation Amiga chipset.
 
@@ -49,9 +66,9 @@ Bitmaps are stored in chunky format rather than planar format.
 
 ## The CPU
 
-It is clear that Commodore were planning to move away from the 68k CPU architecture, and towards a RISC based CPU. In the real timeline, Commodore were planning to use the PowerPC architecture, but in this alternate history, I've assumed they used a "F32" CPU.
+It is clear that Commodore were planning to move away from the 68k CPU architecture, and towards a RISC based CPU. We know within Commodore there were competing proposals, with one proposing the use of the PowerPC architecture and another PA-RISC.
 
-> I've based this F32 CPU loosely on RISC-V. Obviously RISC-V itself did not exist in 1993, but there were many competing RISC CPUs around at the time. Since this is my project, I can take liberties and assume someone at the time had implemented a nice clean RISC architecture, that happens to fit the Amiga nicely and that Commodore were able to license it.
+However my own personal project prior to this was to design a CPU from scratch. And so I've decided to use that design here (my project my rules).
 
 The F32 is a 32-bit RISC CPU, with a 32-bit instruction set, 32-bit registers and a 32-bit data bus. It has a 4 stage pipeline (fetch, decode, execute, writeback), and uses a scoreboard based in-order issue, out-of-order completion.
 
