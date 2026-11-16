@@ -51,14 +51,14 @@ class ObjectInstance
     var angleZ:Int
 
 fun loadObject() -> Object3D
-    val data = loadFile("oolite/sidewinder.bin")
+    val data = loadFile("oolite/cobra3.bin")
     if data is Error
         kprintf("Failed to load object file\n")
         abort data
     
     val verticies = unsafe((data+16) as Array<Vertex>)
     val faces = unsafe((data + 20 + (verticies.length  * 16)) as Array<Face>)
-    val texture = loadFile("oolite/sidewinder.texture.bin")
+    val texture = loadFile("oolite/cobra3.texture.bin")
     if texture is Error
         kprintf("Failed to load texture file\n")
         abort texture
@@ -68,7 +68,7 @@ fun loadObject() -> Object3D
     return new Object3D(verticies, faces, texture, 512)
 
 fun loadPalette()
-    val data = loadFile("oolite/sidewinder.palette.bin")
+    val data = loadFile("oolite/cobra3.palette.bin")
     if data is Error
         kprintf("Failed to load palette file\n")
         abort data
@@ -296,7 +296,7 @@ fun main()
     cobra.object3D = cobraMesh
     cobra.x = 0.0
     cobra.y = 0.0
-    cobra.z = 200.0
+    cobra.z = 150.0
 
     cobra.angleX = 0
     cobra.angleY = 0
