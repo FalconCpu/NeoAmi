@@ -35,13 +35,20 @@ class SDCardDevice
         hwregs.sd_card_ctrl = 0    # Assert CS for SD card
         hwregs.sd_card_ctrl = 1    # Deassert CS for SD card
 
-        sdcard_cmd(0xFFFFFFFFFFFFL)
-        sdcard_cmd(0xFFFFFFFFFFFFL)
-        sdcard_cmd(0xFFFFFFFFFFFFL)
-        sdcard_cmd(0x400000000095L)
-        val r1 = try read_sd_card_response_1()
+
+        var retry = 0
+        var r1 : Int! = 0
+        while retry < 10
+            kprintf("SDCARD 0\n")
+            sdcard_cmd(0xFFFFFFFFFFFFL)
+            sdcard_cmd(0x400000000095L)
+            r1 = read_sd_card_response_1()
+            if not (r1 is Error) then break
+            retry = retry + 1
+        if r1 is Error then return r1
         if r1 != 1 then return Error.IO_ERROR
 
+        kprintf("SDCARD 1\n")
         sdcard_cmd(0x48000001AA87L)   # Send CMD8 to SD card
         val r2 = try read_sd_card_response_5()
         if r2!=0x01000001 then return Error.IO_ERROR
@@ -49,6 +56,7 @@ class SDCardDevice
         # Send CMD55 / ACMD41 to initialize the SD card
         # Repeat until the SD card is initialized
         repeat
+            kprintf("SDCARD ACMD41\n")
             sdcard_cmd(0x770000000065L)
             val r3 = try read_sd_card_response_1()
             if r3 != 1 then return Error.IO_ERROR

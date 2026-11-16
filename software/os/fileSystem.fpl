@@ -55,7 +55,7 @@ class FileSystem
         while remainingLength > 0
             val (element, elementLength) = getPathElement(currentPath, remainingLength)
             if elementLength = remainingLength then return currentCluster
-            val entry = fat32.scanDirectory(currentCluster, element, elementLength)
+            val entry = try fat32.scanDirectory(currentCluster, element, elementLength)
             if entry = null then return Error.FILE_NOT_FOUND
             val attr =fat32.get_u8(entry, 11)
             if attr & 0x10 = 0 then return Error.NOT_A_DIRECTORY

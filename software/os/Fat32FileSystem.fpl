@@ -33,7 +33,7 @@ class Fat32FileSystem (val device : SDCardDevice )
     fun read_fat_entry(cluster: Int) -> Int!
         val sector = cluster lsr 7
         if fat_cache_sector != sector
-            device.read_sector(fat_start + sector, fat_cache, 512)
+            val result = try device.read_sector(fat_start + sector, fat_cache, 512)
             fat_cache_sector = sector
         return get_u32(fat_cache, 4*(cluster & 0x7F)) & 0x0FFFFFFF
 
@@ -131,15 +131,18 @@ class Fat32FileSystem (val device : SDCardDevice )
         val read_root_result = try read_sdcard_cluster(dirCluster, clusterBuffer, sectors_per_cluster * 512)
         return true
 
-    fun walkDirectory() -> Pointer<Char>?
+    fun walkDirectory() -> Pointer<Char>?!
         hasLongFileName = false
         fileNameLength = 0
         while true
             dirOffset += 32
             if dirOffset >= sectors_per_cluster * 512
-                # Reached the end of the current cluster
-                # TODO - move onto the next cluster
-                return null
+                val nextCluster = try read_fat_entry(dirCluster)
+                if nextCluster >= 0x0FFFFFF8 then return null
+                val read_result = try read_sdcard_cluster(nextCluster, clusterBuffer, sectors_per_cluster * 512)
+                dirCluster = nextCluster
+                dirOffset = 0
+
             val entry = unsafe( ((clusterBuffer as Int) + dirOffset) as Pointer<Char>)
             if get_u8(entry, 0) = 0
                 # End of directory entries
@@ -191,10 +194,10 @@ class Fat32FileSystem (val device : SDCardDevice )
 
     # Scans a directory for a specific file by name - returns a pointer to the directory entry if found,
     # otherwise null
-    fun scanDirectory(clusterId:Int, file_name:Pointer<Char>, length: Int) -> Pointer<Char>?
-        startWalkDirectory(clusterId)
+    fun scanDirectory(clusterId:Int, file_name:Pointer<Char>, length: Int) -> Pointer<Char>?!
+        val start = try startWalkDirectory(clusterId)
         while true
-            val entry = walkDirectory()
+            val entry = try walkDirectory()
             if entry = null then return null
             if matchName(file_name, length) then return entry
 
@@ -202,11 +205,12 @@ class Fat32FileSystem (val device : SDCardDevice )
     fun listDirectory(clusterId:Int) -> List<DirectoryEntry>!
 
         # Read the root directory sector
-        startWalkDirectory(clusterId)
+        val start = try startWalkDirectory(clusterId)
         val ret = new List<DirectoryEntry>()
 
         while true
-            val entry = walkDirectory()
+            val nextEntry = try walkDirectory()
+            val entry = nextEntry
             if entry = null
                 return ret
             val attr = get_u8(entry, 11)
@@ -217,7 +221,7 @@ class Fat32FileSystem (val device : SDCardDevice )
 
     # List a sub-directory given its parent directory cluster ID and the sub-directory name
     fun listSubDirectory(parentClusterId:Int, subDirName:Pointer<Char>, length: Int) -> List<DirectoryEntry>!
-        val entry = scanDirectory(parentClusterId, subDirName, length)
+        val entry = try scanDirectory(parentClusterId, subDirName, length)
         if entry = null then return Error.FILE_NOT_FOUND
         val attr = get_u8(entry, 11)
         if attr & 0x10 = 0 then return Error.NOT_A_DIRECTORY
@@ -231,7 +235,7 @@ class Fat32FileSystem (val device : SDCardDevice )
     # Opens a file by its name in the specified directory cluster. Returns a Fat32File object if successful, 
     # otherwise an error.
     fun openFile(clusterId:Int, file_name:Pointer<Char>, length: Int) -> Fat32File!
-        val entry = scanDirectory(clusterId, file_name, length)
+        val entry = try scanDirectory(clusterId, file_name, length)
         if entry = null
             return Error.FILE_NOT_FOUND
         val attr = get_u8(entry, 11)

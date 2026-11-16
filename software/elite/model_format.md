@@ -17,6 +17,21 @@ ignores face RGB: the first face colour component is Oolite's smoothing-group
 ID. Non-triangular faces, missing or invalid texture data and unsupported
 sections are rejected rather than silently discarded.
 
+### Batch export the installed Oolite models
+
+Run `.\gen_exports.ps1` to export the `oolite_` models listed in the script
+to `.\export`, using 512×512 tiled atlases and 25% specular where a specular
+map is configured. Existing output files with the same names are overwritten.
+Use `-OoliteResources` or `-OutputDirectory` to choose different paths.
+Each model receives its own palette; displaying several models simultaneously
+requires suitable palette-bank management or a shared palette.
+
+The list includes station and other subentity meshes as separate exports; it
+does not assemble them into their parent models. Three models in the supplied
+Oolite installation contain UV coordinates slightly outside 0..1. Their
+entries use `--clamp-uv`, which clips those coordinates and reports how many
+were clamped. Without this option, out-of-range coordinates remain an error.
+
 ## Export an image and palette
 
 Install Pillow (`python -m pip install Pillow`) for image export, then run:

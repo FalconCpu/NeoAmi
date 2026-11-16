@@ -386,6 +386,29 @@ END
                 with self.assertRaisesRegex(ValueError, message):
                     export_model.parse_dat(self.path)
 
+    def test_literal_and_indexed_texture_names_with_names_section(self):
+        model = MODEL.replace("image.png", "0", 1).replace("END\n", "NAMES 1\nimage.png\nEND\n")
+        self.path.write_text(model, encoding="utf-8")
+        self.assertEqual(export_model.parse_dat(self.path)[3], ["image.png"] * 3)
+        self.path.write_text(model.replace("0 2 4  0 0", "1 2 4  0 0", 1), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "invalid material index"):
+            export_model.parse_dat(self.path)
+
+    def test_clamping_out_of_range_uv_is_opt_in_and_warns(self):
+        self.path.write_text(MODEL.replace("image.png 2 4  0 0", "image.png 2 4  -0.01 4.01", 1),
+                             encoding="utf-8")
+        output = Path(self.temp.name) / "mesh.bin"
+        command = [sys.executable, str(Path(export_model.__file__)), str(self.path),
+                   "-o", str(output), "--texture-size", "8", "16"]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(output.exists())
+        result = subprocess.run(command + ["--clamp-uv"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("clamped 2 texture coordinates", result.stderr)
+        face = struct.unpack_from("<IIffIIffIIff", output.read_bytes(), 132)
+        self.assertEqual(face[2:4], (0, 15))
+
     def test_requires_texture_dimensions(self):
         result = subprocess.run(
             [sys.executable, str(Path(export_model.__file__)), str(self.path)],

@@ -18,7 +18,7 @@ def unit(vector, description):
     return tuple(value / length for value in vector)
 
 
-def parse_dat(path):
+def parse_dat(path, clamp_uv=False):
     lines = []
     for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         line = line.split("//", 1)[0].strip()
@@ -109,6 +109,7 @@ def parse_dat(path):
         raise ValueError(f"line {number}: expected TEXTURES")
     textures = []
     texture_names = []
+    clamped_coordinates = 0
     for _ in range(face_count):
         number, line = take()
         parts = fields(line)
@@ -124,8 +125,13 @@ def parse_dat(path):
             raise ValueError(f"line {number}: texture divisors must be finite and positive")
         texture_names.append(name)
         uv = [(coordinates[i] / sx, coordinates[i + 1] / sy) for i in (0, 2, 4)]
-        if any(not math.isfinite(value) or value < 0 or value > 1 for pair in uv for value in pair):
+        if any(not math.isfinite(value) for pair in uv for value in pair):
             raise ValueError(f"line {number}: normalized texture coordinates must be finite and in 0..1")
+        if any(value < 0 or value > 1 for pair in uv for value in pair):
+            if not clamp_uv:
+                raise ValueError(f"line {number}: normalized texture coordinates must be finite and in 0..1")
+            clamped_coordinates += sum(value < 0 or value > 1 for pair in uv for value in pair)
+            uv = [(max(0.0, min(u, 1.0)), max(0.0, min(v, 1.0))) for u, v in uv]
         textures.append(uv)
     number, line = take()
     names = None
@@ -141,6 +147,8 @@ def parse_dat(path):
         if len(set(names)) != len(names):
             raise ValueError("duplicate material names")
         for i, name in enumerate(texture_names):
+            if not re.fullmatch(r"[+-]?\d+", name):
+                continue
             try:
                 index = int(name)
                 if index < 0 or index >= len(names):
@@ -185,6 +193,9 @@ def parse_dat(path):
             indices = (indices[0], indices[2], indices[1])
             textures[i][1], textures[i][2] = textures[i][2], textures[i][1]
         oriented_faces.append((group, normal, indices, area))
+    if clamped_coordinates:
+        print(f"warning: clamped {clamped_coordinates} texture coordinates to 0..1 in {path}",
+              file=sys.stderr)
     return vertices, oriented_faces, textures, texture_names, vertex_normals
 
 
@@ -366,6 +377,8 @@ def main():
                         help="resize the image before export (requires --texture)")
     parser.add_argument("--tiled", action="store_true",
                         help="store the image as row-major 4x4 tiles (requires --texture or --material)")
+    parser.add_argument("--clamp-uv", action="store_true",
+                        help="clamp out-of-range normalized texture coordinates to 0..1")
     args = parser.parse_args()
     if args.resize is not None and args.texture is None:
         parser.error("--resize requires --texture")
@@ -405,7 +418,7 @@ def main():
         output_paths = [path.resolve() for path in outputs]
         if len(set(output_paths)) != len(output_paths) or set(output_paths) & {path.resolve() for path in inputs}:
             parser.error("input and output paths must all be different")
-        vertices, faces, textures, texture_names, vertex_normals = parse_dat(args.model)
+        vertices, faces, textures, texture_names, vertex_normals = parse_dat(args.model, args.clamp_uv)
         unknown_specular = set(specular_maps) - set(texture_names)
         if unknown_specular:
             raise ValueError(f"specular materials not used by the model: {sorted(unknown_specular)}")

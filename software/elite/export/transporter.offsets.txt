@@ -1,0 +1,10 @@
+All offsets are byte offsets from the start of the file.
+All values are little-endian. Each section starts with a U32 element count.
+Bytes 0..11 are padding; vertex data is 16-byte aligned if the file base is aligned.
+
+vertices: count at 0x000C (12), data at 0x0010 (16), count 1269, section size 20308 bytes
+  record: float32 x, y, z; U32 kind (0=normal, 1=position); field offsets +0, +4, +8, +12; stride 16
+triangles: count at 0x4F60 (20320), data at 0x4F64 (20324), count 606, section size 29092 bytes
+  record: three corners: U32 vertex, normal; float32 u, v; corner offsets +0, +16, +32; field offsets +0, +4, +8, +12; stride 48
+
+Total: 49412 bytes (0xC104)

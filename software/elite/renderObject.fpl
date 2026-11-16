@@ -51,14 +51,14 @@ class ObjectInstance
     var angleZ:Int
 
 fun loadObject() -> Object3D
-    val data = loadFile("oolite/oolite_cobra3.bin")
+    val data = loadFile("oolite/sidewinder.bin")
     if data is Error
         kprintf("Failed to load object file\n")
         abort data
     
     val verticies = unsafe((data+16) as Array<Vertex>)
     val faces = unsafe((data + 20 + (verticies.length  * 16)) as Array<Face>)
-    val texture = loadFile("oolite/oolite_cobra3.texture.bin")
+    val texture = loadFile("oolite/sidewinder.texture.bin")
     if texture is Error
         kprintf("Failed to load texture file\n")
         abort texture
@@ -68,7 +68,7 @@ fun loadObject() -> Object3D
     return new Object3D(verticies, faces, texture, 512)
 
 fun loadPalette()
-    val data = loadFile("oolite/oolite_cobra3.palette.bin")
+    val data = loadFile("oolite/sidewinder.palette.bin")
     if data is Error
         kprintf("Failed to load palette file\n")
         abort data
@@ -155,99 +155,22 @@ fun projectVertex(v:Vertex) -> Vertex
     val depth = z * 0.25  # Normalize for z-buffer
     return Vertex(screenX, screenY, depth, v.kind)
 
-
-# Transform and project a 3D point to screen space with instance transform
-fun transformAndProject(v:Vec3d, instance:ObjectInstance, distance:Float) -> Vec3d
-    # Apply instance position offset (could be done before rotation for local space offset)
-    var x = v.x
-    var y = v.y
-    var z = v.z
-    
-    # Rotation around Y axis
-    val cosY = cosPhase(instance.angleY)
-    val sinY = sinPhase(instance.angleY)
-    val x1 = x * cosY - z * sinY
-    val z1 = x * sinY + z * cosY
-    x = x1
-    z = z1
-    
-    # Rotation around X axis
-    val cosX = cosPhase(instance.angleX)
-    val sinX = sinPhase(instance.angleX)
-    val y1 = y * cosX - z * sinX
-    val z2 = y * sinX + z * cosX
-    y = y1
-    z = z2
-    
-    # Rotation around Z axis
-    val cosZ = cosPhase(instance.angleZ)
-    val sinZ = sinPhase(instance.angleZ)
-    val x2 = x * cosZ - y * sinZ
-    val y2 = x * sinZ + y * cosZ
-    x = x2
-    y = y2
-    
-    # Apply instance world position
-    x = x + instance.x
-    y = y + instance.y
-    z = z + instance.z
-    
-    # Move away from camera
-    z = z + distance
-    
-    # Perspective projection
-    val scale = 500.0 / z  # Adjust 200.0 for FOV
-    val screenX = x * scale + SCREEN_CENTER_X
-    val screenY = y * scale + SCREEN_CENTER_Y
-    val depth = z * 0.25  # Normalize for z-buffer
-    # kprintf("Transformed vertex: world=(%f,%f,%f) screen=(%f,%f) depth=%f\n", x, y, z, screenX, screenY, depth)
-    return Vec3d(screenX, screenY, depth)
-
-# Transform a normal vector (rotation only, no translation or projection)
-fun transformNormal(n:Vec3d, instance:ObjectInstance) -> Vec3d
-    var x = n.x
-    var y = n.y
-    var z = n.z
-    
-    # Rotation around Y axis
-    val cosY = cosPhase(instance.angleY)
-    val sinY = sinPhase(instance.angleY)
-    val x1 = x * cosY - z * sinY
-    val z1 = x * sinY + z * cosY
-    x = x1
-    z = z1
-    
-    # Rotation around X axis
-    val cosX = cosPhase(instance.angleX)
-    val sinX = sinPhase(instance.angleX)
-    val y1 = y * cosX - z * sinX
-    val z2 = y * sinX + z * cosX
-    y = y1
-    z = z2
-    
-    # Rotation around Z axis
-    val cosZ = cosPhase(instance.angleZ)
-    val sinZ = sinPhase(instance.angleZ)
-    val x2 = x * cosZ - y * sinZ
-    val y2 = x * sinZ + y * cosZ
-    
-    return Vec3d(x2, y2, z2)
-
 # Calculate lighting intensity for a vertex
 # lightDir should be normalized, normal should be normalized
 # Returns a value between 0.0 and 1.0
 fun calculateLighting(normal:Vertex, lightDir: Vec3d) -> Float
     # Dot product between normal and light direction
     val dotProduct = normal.x * lightDir.x + normal.y * lightDir.y + normal.z * lightDir.z
-    
+    val clampedDot = if dotProduct < 0.0 then 0.0 else dotProduct
+
     # Clamp to 0..1 range (diffuse lighting)
-    val diffuse = if dotProduct < 0.0 then 0.0 else dotProduct
     
     # Add ambient lighting so things aren't completely black
     val ambient = 0.3
-    val intensity = ambient + (1.0 - ambient) * diffuse
-    
-    return if intensity > 1.0 then 1.0 else intensity
+    val specular = 1.0
+    val intensity = ambient + (1.0 - ambient) * clampedDot + specular*(clampedDot*clampedDot*clampedDot)
+
+    return if intensity > 2.0 then 2.0 else intensity
 
 # Check if a triangle is back-facing (should be culled)
 # Uses the signed area test in screen space
@@ -274,21 +197,7 @@ fun renderObjectInstance(scene:GfxScene, instance:ObjectInstance,
     val transform = buildTransformMatrix(instance)
     val worldVerts = new Array<Vertex>(obj.verticies.length)
     transformVertexArray(obj.verticies, transform, worldVerts)
-    
-    # for i in 0..<obj.verticies.length
-    #     val v = obj.verticies[i]
-    #     hwregs.ledr = 0x10 + i
-    #     # kprintf("Processing vertex %d: world=(%f,%f,%f)\n", i, v.x, v.y, v.z)
-    #     val n = obj.normals[i]
         
-    #     # Transform normal and calculate lighting
-    #     val transformedNormal = transformNormal(n, instance)
-    #     lightingValues[i]=calculateLighting(transformedNormal, lightDir)
-        
-    #     # Transform vertex to screen space
-    #     val transformed = transformAndProject(v, instance, distance)
-    #     screenVerts[i]=transformed
-    
     # Render all faces
     scene.currentTexture = obj.texture
     scene.currentTexStride = obj.textureStride
@@ -360,9 +269,9 @@ fun renderScene(scene:GfxScene)
 fun updateScene()
     # Update animation for all objects
     for instance in objectInstances
-        instance.angleX = instance.angleX + 2
-        instance.angleY = instance.angleY + 3
-        instance.angleZ = instance.angleZ + 1
+        instance.angleX = instance.angleX + 5
+        instance.angleY = instance.angleY + 8
+        instance.angleZ = instance.angleZ + 3
         # kprintf("Updated instance angles: X=%d Y=%d Z=%d\n", instance.angleX, instance.angleY, instance.angleZ)
 
 fun waitMouseClick()
@@ -387,7 +296,7 @@ fun main()
     cobra.object3D = cobraMesh
     cobra.x = 0.0
     cobra.y = 0.0
-    cobra.z = 150.0
+    cobra.z = 200.0
 
     cobra.angleX = 0
     cobra.angleY = 0
