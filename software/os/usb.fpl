@@ -1,0 +1,210 @@
+
+# USB Protocol Constants
+const USB_SYNC = 0x80  # SYNC byte (00000001 after bit destuffing)
+
+# USB PID (Packet ID) types
+const USB_PID_TOKEN_OUT = 0xE1   # Token: OUT
+const USB_PID_TOKEN_IN = 0x69    # Token: IN  
+const USB_PID_TOKEN_SETUP = 0x2D # Token: SETUP
+const USB_PID_DATA0 = 0xC3       # Data: DATA0
+const USB_PID_DATA1 = 0x4B       # Data: DATA1
+const USB_PID_ACK = 0xD2         # Handshake: ACK
+const USB_PID_NAK = 0x5A         # Handshake: NAK
+const USB_PID_SOF = 0xA5         # Token: SOF (Start of Frame)
+const USB_EOP = 0x100            # End of Packet (EOP) indicator
+
+# USB Request Types (for SETUP packets)
+const USB_REQ_GET_DESCRIPTOR = 0x06
+const USB_DESC_DEVICE = 0x01
+
+fun usb_crc5(addr: Int, endpoint: Int) -> Int
+    # Calculate CRC5 for token packets
+    # Polynomial: x^5 + x^2 + 1 (0x05)
+    # Initial value: 0x1F
+    # Reflected input/output and final XOR 0x1F
+    
+    # Build 11-bit token: ADDR[6:0] || ENDP[3:0]
+    var token = (addr & 0x7F) | ((endpoint & 0x0F) lsl 7)
+    
+    # Bit-reflect the input (11 bits)
+    var reflected_in = 0
+    for i in 0..10
+        reflected_in = (reflected_in lsl 1) | ((token lsr i) & 1)
+    
+    var crc = 0x1F
+    
+    # Process 11 bits from MSB (now LSB due to reflection)
+    for i in 0..10
+        val bit = (reflected_in lsr (10 - i)) & 1
+        val crc_msb = (crc lsr 4) & 1
+        val fb = bit ^ crc_msb
+        
+        crc = (crc lsl 1) & 0x1F
+        if fb != 0
+            crc = crc ^ 0x05
+    
+    # Bit-reflect the output (5 bits)
+    var reflected_out = 0
+    for i in 0..4
+        reflected_out = (reflected_out lsl 1) | ((crc lsr i) & 1)
+    
+    # Final XOR
+    reflected_out = (reflected_out ^ 0x1F) & 0x1F    
+    return reflected_out
+
+fun usb_crc16(data: Pointer<Char>, length: Int) -> Int
+    # Calculate CRC16-CCITT (USB) for data packets
+    # Polynomial: 0xA001 (reflected x^16 + x^15 + x^2 + 1)
+    # Initial value: 0xFFFF
+    # Input and output reflected
+    
+    var crc = 0xFFFF
+    
+    for i in 0..length-1
+        val byte_val = (data[i] as Int) & 0xFF
+        
+        # Process each bit
+        for bit_num in 0..7
+            val bit = (byte_val lsr bit_num) & 1
+            val crc_lsb = crc & 1
+            val feedback = bit ^ crc_lsb
+            
+            crc = (crc lsr 1) & 0x7FFF
+            if feedback != 0
+                crc = crc ^ 0xA001
+    
+    # Final XOR with 0xFFFF (reflected)
+    crc = crc ^ 0xFFFF
+    return crc & 0xFFFF
+
+fun usb_wait_fifo_space()
+    # Wait until there's space in the TX FIFO
+    var free_space = -1
+    repeat
+        free_space = hwregs.usb_tx
+    until free_space > 0
+
+fun usb_send_byte(byte: Int)
+    hwregs.usb_tx = byte
+
+fun usb_send_packet_header(pid: Int, addr: Int, endpoint: Int)
+
+    # Send token bytes: ADDR (7 bits) + ENDP (4 bits) = 11 bits = 2 bytes with CRC5
+    # Byte 1: AAAAAAE (7 bits address + 1 bit endpoint low)
+    # Byte 2: EEECRCRC (3 bits endpoint + 5 bits CRC5)
+    
+    val crc5 = usb_crc5(addr, endpoint)
+    
+    # Token byte 1: address (bits 0-6) + endpoint bit 0 (bit 7)
+    val endp_lo = endpoint & 1
+    val token_byte1 = (addr & 0x7F) | (endp_lo lsl 7)
+    
+    # Token byte 2: endpoint bits 1-3 (bits 0-2) + CRC5 bits 0-4 (bits 3-7)
+    val endp_hi = (endpoint lsr 1) & 7
+    val token_byte2 = endp_hi | ((crc5 & 0x1F) lsl 3)
+    
+    kprintf("Token: PID=%02x ADDR=%02x EP=%x -> bytes: %02x %02x\n", pid, addr, endpoint, token_byte1, token_byte2)
+    
+    usb_send_byte(USB_SYNC)
+    usb_send_byte(pid)
+    usb_send_byte(token_byte1)
+    usb_send_byte(token_byte2)
+    usb_send_byte(USB_EOP)
+
+fun usb_send_data_packet(pid: Int, data: Pointer<Char>, length: Int)
+
+    # Calculate CRC16
+    val crc16 = usb_crc16(data, length)
+
+    # Send Data packet with SYNC byte
+    usb_send_byte(USB_SYNC)
+    
+    # Send PID byte
+    usb_send_byte(pid)
+    
+    # Send data bytes
+    for i in 0..length-1
+        usb_send_byte((data[i] as Int) & 0xFF)
+    
+    # CRC16 is sent LSB first
+    usb_send_byte(crc16 & 0xFF)        # CRC16 low byte
+    usb_send_byte((crc16 lsr 8) & 0xFF)  # CRC16 high byte
+    usb_send_byte(USB_EOP)
+    
+    kprintf("Data packet sent: PID=%02x length=%d crc16=%04x\n", pid, length, crc16)
+
+fun usb_send_handshake(pid: Int)
+    # Send SYNC byte
+    usb_send_byte(USB_SYNC)
+    
+    # Send PID byte
+    usb_send_byte(pid)
+    usb_send_byte(USB_EOP)
+
+fun usb_read_byte() -> Int
+    return hwregs.usb_rx
+
+fun usb_recv_packet()
+    # Read incoming USB packet
+    # For now, just try to read available bytes and store them
+    # This is a placeholder for receiving packets
+    var byte = usb_read_byte()
+    while byte != -1
+        kprintf("USB RX: %02x\n", byte)
+        byte = usb_read_byte()
+
+# USB Host control structures
+class USBDeviceRequest
+    var request_type : Int  # 0 = Host-to-Device, 1 = Device-to-Host
+    var request : Int
+    var value_hi : Int
+    var value_lo : Int
+    var index_hi : Int
+    var index_lo : Int
+    var length_hi : Int
+    var length_lo : Int
+
+fun usb_send_setup_packet(device_addr: Int, endpoint: Int, request: Pointer<Char>)
+    # Send SETUP token
+    usb_send_packet_header(USB_PID_TOKEN_SETUP, device_addr, endpoint)
+    # Send DATA0 packet with 8 bytes of setup data
+    usb_send_data_packet(USB_PID_DATA0, request, 8)    
+
+fun usb_send_in_token(device_addr: Int, endpoint: Int)
+    # Send IN token to request data from device
+    usb_send_packet_header(USB_PID_TOKEN_IN, device_addr, endpoint)
+
+fun usb_send_out_token(device_addr: Int, endpoint: Int, data: Pointer<Char>, length: Int)
+    # Send OUT token followed by DATA0 packet
+    usb_send_packet_header(USB_PID_TOKEN_OUT, device_addr, endpoint)
+    usb_send_data_packet(USB_PID_DATA0, data, length)
+
+fun usb_send_sof()   
+    # Frame number is 11 bits (like address + endpoint in token packets)
+    # For testing, use frame number 0
+    val frame_num = 0
+    val crc5 = usb_crc5(frame_num, 0)
+    
+    # Byte 2: Frame number low (bits 0-6) + frame bit 7 (bit 7)
+    val sof_byte1 = frame_num & 0x7F
+    
+    # Byte 3: Frame number bits 8-10 (bits 0-2) + CRC5 (bits 3-7)
+    val frame_hi = (frame_num lsr 7) & 7
+    val sof_byte2 = frame_hi | ((crc5 & 0x1F) * 8)
+    
+    usb_send_byte(USB_SYNC)
+    usb_send_byte(USB_PID_SOF)
+    usb_send_byte(sof_byte1)
+    usb_send_byte(sof_byte2)
+    usb_send_byte(USB_EOP)
+    kprintf("USB SOF packet sent (frame=%d, crc5=%02x)\n", frame_num, crc5)
+
+fun usb_bus_reset()
+    # For testing: send multiple SOF packets which should trigger device enumeration
+    kprintf("USB Bus Reset initiated\n")
+    for i in 0..5
+        usb_send_sof()
+        # Small delay between packets
+        for j in 0..1000
+            val dummy = j
+

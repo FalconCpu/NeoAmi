@@ -30,6 +30,8 @@
 // E0000054  COPPERLIST_ADDR  R/W  Base address of the copper list for the VGA rasterizer
 // E0000058  BLITTER_CMD      W    Sends a command to the blitter
 //                            R    Reads the number of slots free in the blitter command fifo
+// E000005C  USB_TX           W    Write a byte to the USB transmit FIFO
+// E0000060  USB_RX           R    Read a byte from the USB receive FIFO, -1 if no data available
 // E0000400  AUDIO            R/W  16 audio channels - 16 registers per channel
 // E00007FC  AUDIO            R/W  Last register of the audio block
 
@@ -38,6 +40,7 @@
 
 module sophie_hwregs (
     input  logic clock,
+    input  logic usb_clock,                 // 96MHz USB clock
     input  logic reset,
 
     // Connection to the CPU bus
@@ -71,6 +74,12 @@ module sophie_hwregs (
     output              SD_SCLK,
     output              SD_MOSI,
     input               SD_MISO,
+
+    output logic        usb_out_p,
+    output logic        usb_out_n,
+    output logic        usb_out_en,
+    input  logic        usb_in_p,
+    input  logic        usb_in_n,
 
     output logic [31:0] blitter_cmd,
     output logic        blitter_cmd_valid,
@@ -118,11 +127,26 @@ logic        sdcard_rx_valid;
 logic [7:0]  sdcard_rx;
 logic [31:0] sdcard_rx_data;
 
+logic        usb_tx_strobe;    // Indicate we have consumed a byte of transmit data
+logic        usb_tx_empty;     // Transmit data valid
+logic [8:0]  usb_tx_data;      // Transmit data
+logic        usb_rx_strobe;   // Receive data valid
+logic [8:0]  usb_rx_data;      // Receive data
+
+logic        usb_fifo_tx_strobe;   // Indicate we have consumed a byte of transmit data
+logic [8:0]  usb_fifo_tx_data;     // Transmit data
+logic        usb_fifo_rx_strobe;   // Receive data valid
+logic        usb_fifo_rx_empty;   // Receive FIFO empty indicator
+logic [8:0]  usb_fifo_rx_data;     // Receive data
+
+
 
 always_ff @(posedge clock) begin
     aux_hwregs_rdata <= 32'b0;
     i2c_start <= 1'b0;
     blitter_cmd_valid <= 1'b0;
+    usb_fifo_tx_strobe <= 1'b0;
+    usb_fifo_rx_strobe <= 1'b0;
     latched_fifo_overflow <= fifo_overflow | latched_fifo_overflow;
 
     // Increment the millisecond timer
@@ -198,8 +222,9 @@ always_ff @(posedge clock) begin
                 blitter_cmd <= aux_hwregs_wdata;
                 blitter_cmd_valid <= 1'b1;
             end
-            16'h0060: begin
-                // Read-only status register, do nothing on write
+            16'h005C: begin
+                usb_fifo_tx_strobe <= 1'b1;
+                usb_fifo_tx_data <= aux_hwregs_wdata[8:0];
             end
             default: begin end
         endcase
@@ -240,6 +265,9 @@ always_ff @(posedge clock) begin
                       end
             16'h0054: aux_hwregs_rdata <= {6'b0, copperlist_addr};
             16'h0058: aux_hwregs_rdata <= {24'b0, blitter_free};
+            16'h0060: begin
+                aux_hwregs_rdata <= usb_fifo_rx_empty ? 32'hffffffff : {23'b0, usb_fifo_rx_data};
+            end
             default:  aux_hwregs_rdata <= 32'b0;
         endcase
     end
@@ -376,6 +404,45 @@ spi_master  spi_master_inst (
     .SD_SCLK(SD_SCLK),
     .SD_MOSI(SD_MOSI),
     .SD_MISO(SD_MISO)
+  );
+
+async_fifo usb_tx_fifo (
+    .wr_clk(clock),
+    .rd_clk(usb_clock),
+    .rst_n(!reset),
+    .wr_en(usb_fifo_tx_strobe),
+    .din(usb_fifo_tx_data),
+    .full(),
+    .rd_en(usb_tx_strobe),
+    .dout(usb_tx_data),
+    .empty(usb_tx_empty)
+  );
+
+async_fifo usb_rx_fifo (
+    .wr_clk(usb_clock),
+    .rd_clk(clock),
+    .rst_n(!reset),
+    .wr_en(usb_rx_strobe),
+    .din(usb_rx_data),
+    .full(),
+    .rd_en(usb_fifo_rx_strobe),
+    .dout(usb_fifo_rx_data),
+    .empty(usb_fifo_rx_empty)
+  );
+
+usb_phy  usb_phy_inst (
+    .clock(usb_clock),
+    .reset(reset),
+    .usb_out_p(usb_out_p),
+    .usb_out_n(usb_out_n),
+    .usb_out_en(usb_out_en),
+    .usb_in_p(usb_in_p),
+    .usb_in_n(usb_in_n),
+    .usb_tx_strobe(usb_tx_strobe),
+    .usb_tx_valid(!usb_tx_empty),
+    .usb_tx_data(usb_tx_data),
+    .usb_rx_strobe(usb_rx_strobe),
+    .usb_rx_data(usb_rx_data)
   );
 
 wire unused = &{cpu_pc[31:24]};

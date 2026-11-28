@@ -17,6 +17,7 @@ asm.f32
 binutils/build/
 hardware/vga_output.txt
 fpga/
+build/
 
 software/os/IrisSprite.fpl
 software/xenon/out/
@@ -32,3 +33,4 @@ rtl/iris/readme.md
 software/elite/cobra3_redux_512_tiled.offsets.txt
 software/elite/cobra3_redux_128.offsets.txt
 software/elite/dbg
+build/CMakeFiles/cmake.check_cache

@@ -54,13 +54,13 @@ So for the next generation Amiga, I've assumed we lean heavily on the scanline b
 
 We merge the Amiga concept of bitplanes and sprites into a single graphics system. Now each scanline of the output frame is composed of up to 256 objects, where each object can be a rectangular or triangular shape, and can be filled with either a bitmap or Gouraud shadeding. 
 
-Bitmaps can be either 8-bit color indexed, or RGB565 true color. Bitmap graphics can be scaled and rotated on the fly.  A hardware texture mapping system is also included, with bilinear filtering. 
+Bitmaps can be either 8-bit color indexed, or RGB565 true color. Bitmap graphics can be scaled and rotated on the fly (affine transforms)
 
 Depth ordering of the objects is handled in hardware, by means of a scanline Z buffer. Each object can be assigned a Z value (or gradient), and the IRIS chip will automatically handle the depth ordering of pixels. 
 
 Bitmaps are stored in chunky format rather than planar format. 
 
-> Any real Amiga at the time would have had to support planar graphics for backwards compatability. But I'm not going to bother with backwards compatability, and will use chunky graphics throughout. 
+> Any real Amiga at the time would have had to support planar graphics for backwards compatability. But I'm not going to bother with backwards compatability, and will use chunky graphics throughout.  Even Commodore's Hombre chipset was designed with chunky graphics in mind.
 
 
 ## The CPU
@@ -83,22 +83,21 @@ My FPGA board has 64MB of SDRAM, which is more than enough for a 1993 system.  R
 
 ## GEMMA (GEometry and Matrix Manipulation Accelerator)
 
-Still in the graphics domain, Commodore were planning to include a 3D graphics accelerator in the AAA chipset. I'm still sketching out the details of this, but it will be a geometry and matrix manipulation accelerator, that can perform 3D transformations on vertices, perform lighting calculations, 3D clipping and perspective division, and then output the transformed vertices in a format that can be used by the IRIS graphics system.
+I'm in two minds about whether an Amiga system of this era would have benefited from a dedicated geometry and matrix manipulation accelerator. On one hand, the CPU could handle these calculations, but on the other hand, offloading them to a dedicated accelerator could free up the CPU for other tasks and improve overall system performance- and given the way the Amiga handled custom chips for graphics and audio, it seems in line with the system's design philosophy.
+
+Currently in this design I have a chip called GEMMA (GEometry and Matrix Manipulation Accelerator) - but currently it only contains an Amiga style blitter - but now enhanced to support Affine transformations (scaling, rotation and translation) and clipping regions on bitmaps.
 
 ## The Audio system
 
-The AAA chipset was also planned to include a more advanced audio system, with 8 channels of PCM audio, with sample rates up to 48kHz. Each channel can be independently panned and volume controlled, and can be looped or played once.
-
-I plan to implement this audio system, but it is still a work in progress.
+Commodore specced Hombre to have 12 channels of PCM audio (basically 3X Paula), plus 2 channel direct from the CDROM drive, and 2 channels from an optional Video codec. For now I've just implemented 16 channels of PCM audio.
 
 ## Blitter and Copper
 
 A system isn't a true Amiga without a blitter and copper. We know AAA was planning a significant overhaul of the blitter, moving away from the Amiga's word oriented blitter, to a more pixel oriented blitter. 
 
-I'm still sketching out the details of this, but it will be a 2D graphics blitter, that can perform bit block transfers (BitBlt), affine transformations (scaling, rotation and translation), and text rendering.
+This section is still work in progress. Currently the implemented blitter (part of the Gemma chip) supports rectangular fills only. It will eventually be enhanced to support more complex operations such as bit block transfers (BitBlt), affine transformations (scaling, rotation and translation), and text rendering.
 
-A copper will also be included, to allow for the same kind of display effects that were possible on the original Amiga, but probably with more flexibility, multiple channels, and more advanced effects.
-
+The Copper is similar to the classic amiga, but now 32-bit rather than  16-bit. It is implemented as part of the SOPHIE chip. 
 
 
 ## Project architecture
@@ -139,18 +138,18 @@ The project is split into several sub-projects, each of which is more or less in
     * Z-ordering of layers in hardware
     * Cliping to a user defined rectangular region
 
-* SOPHIE (System Organision and Peripheral Hardware IntEgration)
-    * Glue logic "custom chip" 
+* SOPHIE (SOund and Peripheral Hardware IntEgration)
     * responsible for arbitrating access to the memory bus, decoding the memory addresses and interfacing with the peripherals.
+    * 16-channel PCM audio output
+    * Copper co-processor for handling display effects and synchronization with the video output
     * Handles UART, PS/2 keyboard and mouse, and other peripherals.
-    >  Note: My FPGA board does not natively support any accessible persistent storage. So we will emulate a simple block device over the UART serial port, and use a host computer to provide persistent storage. 
-
-* GEMMA (GEometry and Matrix Manipulation Accelerator)
-    * Still very much a work in progress
+    * SDCard interface for external storage (an actual Amiga would have had IDE hard disk drive - but I'm using and SDCard instead)
+    
+* GEMMA (GEometry and Matrix Manipulation Accelerator) (Under consideration)
+    * Under consiStill very much a work in progress
     * 3D graphics accelerator
     * Performs 3D transformations on vertices, including lighting calculations, 3D clipping and perspective division
     * Outputs transformed vertices in a format that can be used by the IRIS graphics system
-
 
 * Compiler - my own FPL (Falcon Programming Language), with a Kotlin like syntax over C like semantics. 
     * Strong static typed, with type inference and path dependent type refinement

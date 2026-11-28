@@ -119,6 +119,34 @@ always_ff @(posedge clock)
 	reset <= ~locked || !KEY[0];
 
 //=======================================================
+//  USB
+//=======================================================
+
+logic usb_out_p;
+logic usb_out_n;
+logic usb_out_en;
+logic usb_in_p;
+logic usb_in_n;
+
+assign GPIO_0[10] = usb_out_en ? usb_out_n : 1'bz;
+assign GPIO_0[12] = usb_out_en ? usb_out_p : 1'bz;
+assign usb_in_n = GPIO_0[10];
+assign usb_in_p = GPIO_0[12];
+
+
+logic usb_clock;
+logic unused_usb_locked;
+
+pll_usb  pll_usb_inst (
+    .refclk(CLOCK_50),
+    .rst(1'b0),
+    .outclk_0(usb_clock),
+    .locked(unused_usb_locked)
+  );
+
+
+
+//=======================================================
 //  CPU
 //=======================================================
 logic [31:0] cpu_pc;
@@ -288,7 +316,6 @@ logic [9:0] mouse_y;
 logic [25:0] vga_obj_list;
 logic [7:0]  vga_obj_num_fixed;
 
-
 sophie  sophie_inst (
     .clock(clock),
     .reset(reset),
@@ -356,7 +383,13 @@ sophie  sophie_inst (
     .vga_obj_list(vga_obj_list),
     .xpos(xpos),
     .start_of_frame(start_of_frame),
-    .vga_obj_num_fixed(vga_obj_num_fixed)
+    .vga_obj_num_fixed(vga_obj_num_fixed),
+    .usb_clock(usb_clock),
+    .usb_out_p(usb_out_p),
+    .usb_out_n(usb_out_n),
+    .usb_out_en(usb_out_en),
+    .usb_in_p(usb_in_p),
+    .usb_in_n(usb_in_n)
   );
 
 // =======================================================

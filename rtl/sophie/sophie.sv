@@ -69,6 +69,14 @@ module sophie (
     output logic        SD_MOSI,
     input  logic        SD_MISO,
 
+    // USB interface
+    input  logic      usb_clock,
+    output logic      usb_out_p,       // USB D+ line
+    output logic      usb_out_n,       // USB D- line
+    output logic      usb_out_en,      // USB output enable
+    input logic       usb_in_p,        // USB D+ line input
+    input logic       usb_in_n,        // USB D- line input
+
     // Audio codec
     output logic        AUD_XCK,
     output logic        AUD_BCLK,
@@ -255,7 +263,13 @@ sophie_hwregs  sophie_hwregs_inst (
     .cpu_pc(cpu_pc),
     .copperlist_addr(copperlist_addr),
     .vga_obj_list(vga_obj_list),
-    .vga_obj_num_fixed(vga_obj_num_fixed)
+    .vga_obj_num_fixed(vga_obj_num_fixed),
+    .usb_out_p(usb_out_p),
+    .usb_out_n(usb_out_n),
+    .usb_out_en(usb_out_en),
+    .usb_in_p(usb_in_p),
+    .usb_in_n(usb_in_n),
+    .usb_clock(usb_clock)
   );
 
 // ================================================================

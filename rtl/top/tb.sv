@@ -1,3 +1,4 @@
+`timescale 1ns/1ns
 
 module tb;
 
@@ -102,6 +103,10 @@ module tb;
 
 assign GPIO_0[20] = 1'b0;   // Fake MOSI data
 
+// USB interface termination
+pullup  (GPIO_0[12]);   // Pullup on GPIO_0[12]
+pulldown(GPIO_0[10]);   // Pulldown on GPIO_0[10]
+
 micron_sdram  micron_sdram_inst (
     .Clk(DRAM_CLK),
     .Cke(DRAM_CKE),
@@ -128,9 +133,9 @@ initial begin
     $dumpfile("falcon_tb.vcd");
     // $dumpvars(0, tb);
     $dumpvars(2, tb);
-    // $dumpvars(0, tb.neoami_inst.cpu_inst);
-    $dumpvars(0, tb.neoami_inst.iris_inst);
-    // $dumpvars(0, tb.neoami_inst.sophie_inst);
+    $dumpvars(0, tb.neoami_inst.cpu_inst);
+    // $dumpvars(0, tb.neoami_inst.iris_inst);
+    $dumpvars(0, tb.neoami_inst.sophie_inst);
     // $dumpvars(0, tb.neoami_inst.sdram_inst);
     // $dumpvars(0, tb.neoami_inst.gemma_inst);
     // Initialize inputs

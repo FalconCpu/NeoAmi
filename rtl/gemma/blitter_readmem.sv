@@ -81,16 +81,7 @@ word_fifo  word_fifo_inst (
 // ===================================================================
 
 logic [25:0]  current_addr, next_current_addr;
-logic [7:0]   
-
-always_comb begin
-    if ()
-
-always_ff @(posedge clock) begin
-    current_addr <= next_current_addr;
-end
-
-
+logic [7:0]   current_rdata, next_current_rdata;
 
 
 endmodule

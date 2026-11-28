@@ -13,4 +13,5 @@ kernel_main.fpl
 sdcardDevice.fpl
 Fat32FileSystem.fpl
 fileSystem.fpl
+usb.fpl
 main.fpl

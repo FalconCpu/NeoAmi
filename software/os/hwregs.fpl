@@ -21,9 +21,11 @@ class HwRegs
     var sd_card_cmd_hi : Int  # Upper 16 bits of the SD card command
     var sd_card_cmd_lo : Int  # Lower 32 bits of the SD card command - reads as -1 once the command has been accepted
     var sd_card_rx     : Int  # Data received from the SD card over SPI - reads as -1 if no data is available
-    var copperlist_addr : Int # Base address of the copper list for the VGA rasterizer
+    var copperlist_addr: Int  # Base address of the copper list for the VGA rasterizer
     var blitter_cmd    : Int  # Write : Sends a command to the blitter 
                               # Read : Number of slots free in the blitter command fifo
+    var usb_tx         : Int  # Write = byte of data to transmit, read = number of slots free in fifo
+    var usb_rx         : Int  # 1 byte of data from the USB, -1 if no data
 
 const hwregs = unsafe(0xE0000000 as HwRegs)
 
