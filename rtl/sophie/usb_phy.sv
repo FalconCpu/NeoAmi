@@ -67,10 +67,10 @@ logic [9:0]    tx_data;         // [9] = Data valid
 always_ff @(posedge clock) begin
     usb_tx_strobe <= 1'b0;
 
-    tx_clkdiv <= tx_clkdiv + 1;     // Divide by 8 to generate the bit clock for full-speed USB
+    tx_clkdiv <= tx_clkdiv + 3'b1;     // Divide by 8 to generate the bit clock for full-speed USB
 
     if (tx_clkdiv==3'h0) begin
-        tx_bitdiv <= tx_bitdiv + 1;
+        tx_bitdiv <= tx_bitdiv + 3'b1;
 
         // Load the next word once we have transmitted all bits of the current word
         if (tx_bitdiv == 3'h7 && tx_prev_bits!=6'b111111) begin
@@ -84,7 +84,6 @@ always_ff @(posedge clock) begin
             usb_out_n  <= 1'b0;
             usb_out_en <= 1'b1;
             tx_prev_bits <= 6'b0;
-            tx_prev_bits <= 6'b0;
 
         end else if (tx_prev_bits==6'b111111) begin
             // Bit stuffing: insert a 0 after six consecutive 1s
@@ -92,6 +91,7 @@ always_ff @(posedge clock) begin
             usb_out_n  <=  usb_out_p;
             usb_out_en <= 1'b1;
             tx_prev_bits <= 6'b0;
+            tx_bitdiv <= tx_bitdiv; // Don't increment bit divider during bit stuffing
 
         end else if (tx_data[9]==1'b0) begin
             // Idle state - tri-state the outputs

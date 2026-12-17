@@ -453,5 +453,18 @@ gemma  gemma_inst (
     .gemma_sdram_rdata(gemma_sdram_rdata)
   );
 
+// Temporary USB RX instantiation for testing
+
+usb_rx  usb_rx_inst (
+    .usb_clock(usb_clock),
+    .usb_dp(usb_in_p),
+    .usb_dn(usb_in_n),
+    // .usb_dp(GPIO_1[1]),
+    // .usb_dn(GPIO_1[0]),
+    .reset(reset),
+    .data(GPIO_1[15:8]),
+    .data_valid(GPIO_1[7]),
+    .eop(GPIO_1[6])
+  );
 
 endmodule

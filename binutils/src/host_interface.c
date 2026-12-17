@@ -9,7 +9,7 @@
 
 typedef const char* string;
 
-#define COM_PORT "COM3"
+#define COM_PORT "COM6"
 #define BAUD_RATE 2000000
 
 static HANDLE hSerial = INVALID_HANDLE_VALUE;

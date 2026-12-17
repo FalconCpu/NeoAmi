@@ -82,34 +82,39 @@ fun main()
 
     # Test 1: Send SOF packets to maintain SOF
     kprintf("\nTest 1: Sending SOF tokens (maintain bus)\n")
-    for i in 0..2
-        usb_send_sof()
+    for i in 0..100
+        usb_send_sof(0x5D0 + i)
+        for delay_i in 0..5000
+            val dummy = delay_i
         
+    hwregs.ledr = 0xFFF  # Turn on all LEDs to indicate SOF packets sent
+    usb_send_sof(0x5D0 + 101)
+
     # Test 3: Send a simple SETUP packet with GET_DESCRIPTOR request
     kprintf("\nTest 3: Sending SETUP token for GET_DESCRIPTOR\n")
     # Create a simple GET_DESCRIPTOR request for device descriptor
     # bmRequestType | bRequest | wValue | wIndex | wLength
     # 0x80 | 0x06 | 0x0100 | 0x0000 | 0x0040
+
     val setup_data = new Array<Char>(8)
     setup_data[0] = 0x80 as Char  # bmRequestType: Device-to-Host, Standard, Device
     setup_data[1] = 0x06 as Char  # bRequest: GET_DESCRIPTOR
     setup_data[2] = 0x00 as Char  # wValue low (descriptor index)
-    setup_data[3] = 0x01 as Char  # wValue high (device descriptor)
+    setup_data[3] = 0x01 as Char  # wValue high (device descriptor type)
     setup_data[4] = 0x00 as Char  # wIndex low
     setup_data[5] = 0x00 as Char  # wIndex high
-    setup_data[6] = 0x08 as Char  # wLength low (8 bytes)
+    setup_data[6] = 0x40 as Char  # wLength low (64 bytes - request full descriptor)
     setup_data[7] = 0x00 as Char  # wLength high
     
     usb_send_setup_packet(0, 0, setup_data)
-    
-    # Add delay between SETUP and IN
-    # for delay_i in 0..1000
-    #     val dummy = delay_i
-    
+
+    kprintf("\nTest 2: send packet again\n")
+    usb_send_setup_packet(0, 0, setup_data)
+
+
     # Test 2: Send a simple IN token to device address 0, endpoint 0
     kprintf("\nTest 2: Sending IN token to addr 0, ep 0\n")
     usb_send_in_token(0, 0)
-
 
     # Test 4: Wait and try to read any responses
     # kprintf("\nTest 4: Listening for responses...\n")

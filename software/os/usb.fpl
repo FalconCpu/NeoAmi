@@ -131,8 +131,6 @@ fun usb_send_data_packet(pid: Int, data: Pointer<Char>, length: Int)
     usb_send_byte((crc16 lsr 8) & 0xFF)  # CRC16 high byte
     usb_send_byte(USB_EOP)
     
-    kprintf("Data packet sent: PID=%02x length=%d crc16=%04x\n", pid, length, crc16)
-
 fun usb_send_handshake(pid: Int)
     # Send SYNC byte
     usb_send_byte(USB_SYNC)
@@ -167,8 +165,8 @@ class USBDeviceRequest
 fun usb_send_setup_packet(device_addr: Int, endpoint: Int, request: Pointer<Char>)
     # Send SETUP token
     usb_send_packet_header(USB_PID_TOKEN_SETUP, device_addr, endpoint)
-    # Send DATA0 packet with 8 bytes of setup data
     usb_send_data_packet(USB_PID_DATA0, request, 8)    
+    kprintf("SETUP packet complete\n")
 
 fun usb_send_in_token(device_addr: Int, endpoint: Int)
     # Send IN token to request data from device
@@ -179,17 +177,16 @@ fun usb_send_out_token(device_addr: Int, endpoint: Int, data: Pointer<Char>, len
     usb_send_packet_header(USB_PID_TOKEN_OUT, device_addr, endpoint)
     usb_send_data_packet(USB_PID_DATA0, data, length)
 
-fun usb_send_sof()   
+fun usb_send_sof(n:Int)   
     # Frame number is 11 bits (like address + endpoint in token packets)
-    # For testing, use frame number 0
-    val frame_num = 0
-    val crc5 = usb_crc5(frame_num, 0)
+    val frame_num = n
+    val crc5 = usb_crc5(frame_num & 0x7f, (frame_num lsr 7) & 0x7f)
     
     # Byte 2: Frame number low (bits 0-6) + frame bit 7 (bit 7)
-    val sof_byte1 = frame_num & 0x7F
+    val sof_byte1 = frame_num & 0xFF
     
     # Byte 3: Frame number bits 8-10 (bits 0-2) + CRC5 (bits 3-7)
-    val frame_hi = (frame_num lsr 7) & 7
+    val frame_hi = (frame_num lsr 8) & 7
     val sof_byte2 = frame_hi | ((crc5 & 0x1F) * 8)
     
     usb_send_byte(USB_SYNC)
@@ -203,7 +200,7 @@ fun usb_bus_reset()
     # For testing: send multiple SOF packets which should trigger device enumeration
     kprintf("USB Bus Reset initiated\n")
     for i in 0..5
-        usb_send_sof()
+        usb_send_sof(i)
         # Small delay between packets
         for j in 0..1000
             val dummy = j
