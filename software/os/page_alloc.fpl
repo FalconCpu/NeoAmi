@@ -43,7 +43,7 @@ const PAGE_FLAG_RX = PAGE_FLAG_R | PAGE_FLAG_X
 const PAGE_ADDRESS_MASK = 0xFFFFF000  # Mask to get base address from page ID
 
 # Number of free lists: log2(16MB) - log2(4KB) + 1 = 24 - 12 + 1 = 13
-const NUM_FREE_LISTS = 13
+const NUM_FREE_LISTS = 14
 
 # Free list node: each free block has header with pointer to next free block
 class FreePageNode
@@ -61,12 +61,12 @@ fun initPageAllocator()
     # Create initial free blocks covering the entire user memory region
     # Since there is a chunk taken out for the kernel, we start with a 128kB chunk at USER_MEM_START
     # and add one block of each size, until we reach 16M, then 2 more 16M blocks to cover the rest of the space
-    for sz in 9..12    # 128KB to 16MB      # Should be 5
+    for sz in 9..13    # 128KB to 16MB      # Should be 5
         val blockAddr = MIN_PAGE_SIZE lsl sz
         addFreePage(blockAddr + sz)
-    for i in 2..3      # Add two more 16MB blocks to cover the rest of the space
-        val blockAddr = 16*1024*1024 * i  # 16MB blocks with log2=12
-        addFreePage(blockAddr + 12)  # Size log2=12 for 16MB
+    # for i in 2..3      # Add two more 16MB blocks to cover the rest of the space
+    #     val blockAddr = 16*1024*1024 * i  # 16MB blocks with log2=12
+    #     addFreePage(blockAddr + 12)  # Size log2=12 for 16MB
     kprintf("Page allocator initialized: %d MB user memory\n", (USER_MEM_END - USER_MEM_START) lsr 20)
 
 fun addFreePage(blockId : Int)
@@ -96,9 +96,10 @@ fun getLogPageSize(sizeInBytes: Int) -> Int
 # Allocate a page of given log2Size (e.g. 1 for 8KB) 
 # Returns the page ID (address + flags)
 fun allocPage(sizeInBytes: Int) -> Int!
+    kprintf("Allocating page of size %d bytes\n", sizeInBytes)
     val sizeLog2 = getLogPageSize(sizeInBytes)
-    if sizeLog2 < 0 or sizeLog2 > 12
-        kprintf("ERROR: Invalid page size log2=%d (must be %d..%d)\n")
+    if sizeLog2 < 0 or sizeLog2 > 13
+        kprintf("ERROR: Invalid page size log2=%d (must be %d..%d)\n", sizeLog2, 0, 12)
         return Error.INVALID_ARGUMENT
                 
     # If we have a free block of exactly the right size, use it

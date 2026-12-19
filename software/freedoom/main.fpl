@@ -1,0 +1,172 @@
+
+class Vertex(val x: Int, val y: Int)
+
+class LineDef(
+    val v1: Int,
+    val v2: Int,
+    val flags: Int,
+    val special: Int,
+    val tag: Int,
+    val sideFront: Int,
+    val sideBack: Int)
+
+class SideDef(
+    val textureOffsetX: Int,
+    val textureOffsetY: Int,
+    val upperTexture: Long,
+    val lowerTexture: Long,
+    val middleTexture: Long,
+    val sector: Int)
+
+class Sector(
+    val floorHeight: Int,
+    val ceilingHeight: Int,
+    val floorTexture: Long,
+    val ceilingTexture: Long,
+    val lightLevel: Int,
+    val special: Int,
+    val tag: Int)
+
+
+fun readInt16(ptr: Pointer<Char>) -> Int
+    val low = ptr[0] as Int
+    val high = ptr[1] as Int   # Note FPL's Char is signed - so this does the sign extension
+    return (low & 0xFF) | (high lsl 8)  
+
+fun readInt32(ptr: Pointer<Char>) -> Int
+    val b0 = ptr[0] as Int
+    val b1 = ptr[1] as Int
+    val b2 = ptr[2] as Int
+    val b3 = ptr[3] as Int
+    return (b0 & 0xFF) | ((b1 & 0xFF) lsl 8) | ((b2 & 0xFF) lsl 16) | (b3 lsl 24)
+
+fun readInt64(ptr: Pointer<Char>) -> Long
+    val b0 = ((ptr[0] as Int) & 0xFF) as Long
+    val b1 = ((ptr[1] as Int) & 0xFF) as Long
+    val b2 = ((ptr[2] as Int) & 0xFF) as Long
+    val b3 = ((ptr[3] as Int) & 0xFF) as Long
+    val b4 = ((ptr[4] as Int) & 0xFF) as Long
+    val b5 = ((ptr[5] as Int) & 0xFF) as Long
+    val b6 = ((ptr[6] as Int) & 0xFF) as Long
+    val b7 = ((ptr[7] as Int) & 0xFF) as Long
+    return b0 | (b1 lsl 8) | (b2 lsl 16) | (b3 lsl 24) |
+           (b4 lsl 32) | (b5 lsl 40) | (b6 lsl 48) | (b7 lsl 56)
+
+fun matchString(ptr: Pointer<Char>, s: String) -> Bool
+    for i in 0 ..< s.length
+        if ptr[i] != s[i]
+            return false
+    return true
+
+fun printWadName(ptr: Pointer<Char>)
+    # Print the WAD name stored as an int array (4 chars per int)
+    for i in 0 ..< 8
+        kprintf("%c", ptr[i])
+    kprintf("\n")
+
+
+
+fun loadWad(filename: String) -> Pointer<Char>
+    val wad = loadFile(filename)
+    if wad is Error
+        kprintf("Error loading WAD file - %s", wad.description)
+        abort wad
+    kprintf("WAD file loaded successfully\n")
+    return wad
+
+fun listWadLumps(wad: Pointer<Char>)
+    val id = readInt32(wad)
+    if id!=0x44415750
+        kprintf("ERROR: Invalid WAD ID: %08x\n", id)
+        abort(1)
+
+    val numLumps = readInt32(wad + 4)
+    val dirOffset = readInt32(wad + 8)
+    for lumpIndex in 0 ..< numLumps
+        val lumpOffset = dirOffset + lumpIndex * 16  # Each lump directory entry is 16 bytes: offset, size, name
+        val lumpDataOffset = readInt32(wad + lumpOffset)
+        val lumpSize = readInt32(wad + lumpOffset + 4)
+        kprintf("Lump %d: offset=%08x size=%d name=", lumpIndex, lumpDataOffset, lumpSize)
+        printWadName(unsafe((wad + lumpOffset + 8) as Pointer<Char>))
+
+fun findLump(wad: Pointer<Char>, name: String) -> (Pointer<Char>,Int)
+    val numLumps = readInt32(wad + 4)
+    val dirOffset = readInt32(wad + 8)
+    for lumpIndex in 0 ..< numLumps
+        val lumpOffset = dirOffset + lumpIndex * 16
+        if matchString(unsafe((wad + lumpOffset + 8) as Pointer<Char>), name)
+            val lumpDataOffset = readInt32(wad + lumpOffset)
+            val lumpSize = readInt32(wad + lumpOffset + 4)
+            return (wad + lumpDataOffset, lumpSize)
+    kprintf("Lump not found: %s\n", name)
+    abort Error.INVALID_ARGUMENT
+
+fun readVertexLump(ptr: Pointer<Char>, size: Int) -> List<Vertex>
+    val numVertices = size / 4  # Each vertex is 4 bytes: 2 bytes for x and 2 bytes for y
+    val vertices = new List<Vertex>()
+    for i in 0 ..< numVertices
+        val offset = i * 4
+        val x = readInt16(ptr + offset)
+        val y = readInt16(ptr + offset + 2)
+        vertices.add(new Vertex(x, y))
+    return vertices
+
+fun readLineDefLump(ptr: Pointer<Char>, size: Int) -> List<LineDef>
+    val numLineDefs = size / 14  # Each linedef is 14 bytes
+    val lineDefs = new List<LineDef>()
+    for i in 0 ..< numLineDefs
+        val offset = i * 14
+        val v1 = readInt16(ptr + offset)
+        val v2 = readInt16(ptr + offset + 2)
+        val flags = readInt16(ptr + offset + 4)
+        val special = readInt16(ptr + offset + 6)
+        val tag = readInt16(ptr + offset + 8)
+        val sideFront = readInt16(ptr + offset + 10)
+        val sideBack = readInt16(ptr + offset + 12)
+        lineDefs.add(new LineDef(v1, v2, flags, special, tag, sideFront, sideBack))
+    return lineDefs
+
+fun readSectorLump(ptr: Pointer<Char>, size: Int) -> List<Sector>
+    val numSectors = size / 26  # Each sector is 26 bytes
+    val sectors = new List<Sector>()
+    for i in 0 ..< numSectors
+        val offset = i * 26
+        val floorHeight = readInt16(ptr + offset)
+        val ceilingHeight = readInt16(ptr + offset + 2)
+        val floorTexture = readInt64(ptr + offset + 4)
+        val ceilingTexture = readInt64(ptr + offset + 12)
+        val lightLevel = readInt16(ptr + offset + 20)
+        val special = readInt16(ptr + offset + 22)
+        val tag = readInt16(ptr + offset + 24)
+        sectors.add(new Sector(floorHeight, ceilingHeight, floorTexture, ceilingTexture, lightLevel, special, tag))
+    return sectors
+
+fun main() 
+    val wad = loadWad("freedoom/MADNESS.WAD")
+    listWadLumps(wad)
+
+    val (vertexLump, vertexLumpSize) = findLump(wad, "VERTEXES")
+    kprintf("Vertex lump found at: %x size=%d\n", vertexLump, vertexLumpSize)
+
+    val vertices = readVertexLump(vertexLump, vertexLumpSize)
+    for vertexIndex in 0 ..< vertices.length
+        val vertex = vertices[vertexIndex]
+        kprintf("Vertex %d: x=%d y=%d\n", vertexIndex, vertex.x, vertex.y)
+
+    val (lineDefLump, lineDefLumpSize) = findLump(wad, "LINEDEFS")
+    kprintf("LineDef lump found at: %x size=%d\n", lineDefLump, lineDefLumpSize)
+
+    val lineDefs = readLineDefLump(lineDefLump, lineDefLumpSize)
+    for lineDefIndex in 0 ..< lineDefs.length
+        val lineDef = lineDefs[lineDefIndex]
+        kprintf("LineDef %d: v1=%d v2=%d flags=%d special=%d tag=%d sideFront=%d sideBack=%d\n",
+            lineDefIndex, lineDef.v1, lineDef.v2, lineDef.flags, lineDef.special, lineDef.tag, lineDef.sideFront, lineDef.sideBack)
+
+    val (sectorLump, sectorLumpSize) = findLump(wad, "SECTORS")
+    kprintf("Sector lump found at: %x size=%d\n", sectorLump, sectorLumpSize)
+
+    val sectors = readSectorLump(sectorLump, sectorLumpSize)
+    for sectorIndex in 0 ..< sectors.length
+        val sector = sectors[sectorIndex]
+        kprintf("Sector %d: floorHeight=%d ceilingHeight=%d lightLevel=%d special=%d tag=%d\n",
+            sectorIndex, sector.floorHeight, sector.ceilingHeight, sector.lightLevel, sector.special, sector.tag)

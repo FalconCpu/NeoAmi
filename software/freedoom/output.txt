@@ -1,0 +1,1285 @@
+Vertex 0: x=-128 y=-48
+Vertex 1: x=-1408 y=-288
+Vertex 2: x=-128 y=560
+Vertex 3: x=-80 y=-80
+Vertex 4: x=-80 y=-432
+Vertex 5: x=-160 y=-432
+Vertex 6: x=-144 y=-80
+Vertex 7: x=-144 y=224
+Vertex 8: x=-576 y=352
+Vertex 9: x=-384 y=256
+Vertex 10: x=-160 y=256
+Vertex 11: x=-160 y=544
+Vertex 12: x=-240 y=544
+Vertex 13: x=320 y=-64
+Vertex 14: x=-144 y=0
+Vertex 15: x=-128 y=0
+Vertex 16: x=-128 y=160
+Vertex 17: x=-144 y=160
+Vertex 18: x=-224 y=-64
+Vertex 19: x=-192 y=-64
+Vertex 20: x=-192 y=-32
+Vertex 21: x=-224 y=-32
+Vertex 22: x=-224 y=96
+Vertex 23: x=-192 y=96
+Vertex 24: x=-192 y=128
+Vertex 25: x=-224 y=128
+Vertex 26: x=-512 y=128
+Vertex 27: x=-512 y=96
+Vertex 28: x=-480 y=128
+Vertex 29: x=-480 y=96
+Vertex 30: x=-576 y=-160
+Vertex 31: x=-160 y=-176
+Vertex 32: x=-560 y=-176
+Vertex 33: x=-512 y=-64
+Vertex 34: x=-480 y=-64
+Vertex 35: x=-480 y=-32
+Vertex 36: x=-512 y=-32
+Vertex 37: x=-448 y=-128
+Vertex 38: x=-256 y=-128
+Vertex 39: x=-256 y=192
+Vertex 40: x=-448 y=192
+Vertex 41: x=-592 y=192
+Vertex 42: x=-608 y=208
+Vertex 43: x=-1152 y=208
+Vertex 44: x=-1152 y=-448
+Vertex 45: x=-176 y=-448
+Vertex 46: x=-176 y=-192
+Vertex 47: x=-576 y=-192
+Vertex 48: x=-592 y=-176
+Vertex 49: x=-1088 y=-640
+Vertex 50: x=-960 y=-640
+Vertex 51: x=-960 y=-480
+Vertex 52: x=-1088 y=-480
+Vertex 53: x=-1088 y=-464
+Vertex 54: x=-960 y=-464
+Vertex 55: x=-944 y=-448
+Vertex 56: x=-1104 y=-448
+Vertex 57: x=-1056 y=-672
+Vertex 58: x=-992 y=-672
+Vertex 59: x=-992 y=-640
+Vertex 60: x=-1056 y=-640
+Vertex 61: x=-592 y=-128
+Vertex 62: x=-576 y=-128
+Vertex 63: x=-576 y=32
+Vertex 64: x=-592 y=32
+Vertex 65: x=-496 y=-176
+Vertex 66: x=-240 y=-192
+Vertex 67: x=-240 y=-176
+Vertex 68: x=-496 y=-192
+Vertex 69: x=-176 y=-176
+Vertex 70: x=-144 y=-64
+Vertex 71: x=-584 y=64
+Vertex 72: x=-576 y=64
+Vertex 73: x=-576 y=192
+Vertex 74: x=-584 y=192
+Vertex 75: x=-944 y=208
+Vertex 76: x=-816 y=208
+Vertex 77: x=-816 y=272
+Vertex 78: x=-944 y=272
+Vertex 79: x=-800 y=224
+Vertex 80: x=-592 y=224
+Vertex 81: x=-592 y=352
+Vertex 82: x=-800 y=352
+Vertex 83: x=-768 y=208
+Vertex 84: x=-624 y=208
+Vertex 85: x=-624 y=224
+Vertex 86: x=-768 y=224
+Vertex 87: x=-384 y=0
+Vertex 88: x=-320 y=0
+Vertex 89: x=-320 y=64
+Vertex 90: x=-384 y=64
+Vertex 91: x=-1408 y=-256
+Vertex 92: x=-1792 y=-08
+Vertex 93: x=320 y=576
+Vertex 94: x=-176 y=-368
+Vertex 95: x=-160 y=-368
+Vertex 96: x=-160 y=-240
+Vertex 97: x=-176 y=-240
+Vertex 98: x=-288 y=768
+Vertex 99: x=-416 y=768
+Vertex 100: x=-416 y=928
+Vertex 101: x=-288 y=928
+Vertex 102: x=-864 y=-864
+Vertex 103: x=-512 y=-896
+Vertex 104: x=-288 y=-576
+Vertex 105: x=-864 y=-512
+Vertex 106: x=-448 y=-480
+Vertex 107: x=-320 y=-480
+Vertex 108: x=-320 y=-448
+Vertex 109: x=-448 y=-448
+Vertex 110: x=-576 y=-384
+Vertex 111: x=-256 y=-384
+Vertex 112: x=-256 y=-256
+Vertex 113: x=-576 y=-256
+Vertex 114: x=-168 y=-472
+Vertex 115: x=-96 y=-504
+Vertex 116: x=-192 y=-504
+Vertex 117: x=-112 y=-544
+Vertex 118: x=-215 y=-530
+Vertex 119: x=-126 y=-582
+Vertex 120: x=-240 y=-560
+Vertex 121: x=-264 y=-584
+Vertex 122: x=-288 y=-608
+Vertex 123: x=-196 y=-712
+Vertex 124: x=-320 y=-632
+Vertex 125: x=-232 y=-768
+Vertex 126: x=-288 y=-808
+Vertex 127: x=-344 y=-640
+Vertex 128: x=-376 y=-640
+Vertex 129: x=-352 y=-832
+Vertex 130: x=-416 y=-832
+Vertex 131: x=-416 y=-640
+Vertex 132: x=-464 y=-832
+Vertex 133: x=-464 y=-640
+Vertex 134: x=-512 y=-832
+Vertex 135: x=-80 y=-448
+Vertex 136: x=-160 y=-448
+Vertex 137: x=-512 y=-640
+Vertex 138: x=-832 y=-832
+Vertex 139: x=-576 y=-832
+Vertex 140: x=-576 y=-576
+Vertex 141: x=-832 y=-576
+Vertex 142: x=-336 y=224
+Vertex 143: x=-208 y=224
+Vertex 144: x=-208 y=240
+Vertex 145: x=-336 y=240
+Vertex 146: x=-208 y=256
+Vertex 147: x=-336 y=256
+Vertex 148: x=-160 y=304
+Vertex 149: x=-128 y=304
+Vertex 150: x=-128 y=368
+Vertex 151: x=-160 y=368
+Vertex 152: x=-128 y=496
+Vertex 153: x=-160 y=432
+Vertex 154: x=-128 y=432
+Vertex 155: x=-160 y=496
+Vertex 156: x=-320 y=320
+Vertex 157: x=-224 y=320
+Vertex 158: x=-224 y=480
+Vertex 159: x=-320 y=480
+Vertex 160: x=-240 y=560
+Vertex 161: x=-176 y=560
+Vertex 162: x=-176 y=544
+Vertex 163: x=-384 y=544
+Vertex 164: x=-416 y=224
+Vertex 165: x=-416 y=368
+Vertex 166: x=-584 y=224
+Vertex 167: x=-576 y=224
+Vertex 168: x=-584 y=352
+Vertex 169: x=-448 y=896
+Vertex 170: x=-544 y=1120
+Vertex 171: x=-1296 y=1120
+Vertex 172: x=-1312 y=896
+Vertex 173: x=-1312 y=672
+Vertex 174: x=-1088 y=608
+Vertex 175: x=-672 y=608
+Vertex 176: x=-448 y=670
+Vertex 177: x=-944 y=288
+Vertex 178: x=-816 y=288
+Vertex 179: x=-816 y=336
+Vertex 180: x=-944 y=336
+Vertex 181: x=-816 y=384
+Vertex 182: x=-944 y=384
+Vertex 183: x=-816 y=432
+Vertex 184: x=-944 y=432
+Vertex 185: x=-816 y=480
+Vertex 186: x=-944 y=480
+Vertex 187: x=-816 y=528
+Vertex 188: x=-944 y=528
+Vertex 189: x=-1088 y=576
+Vertex 190: x=-672 y=576
+Vertex 191: x=-944 y=544
+Vertex 192: x=-816 y=544
+Vertex 193: x=-464 y=896
+Vertex 194: x=-1296 y=896
+Vertex 195: x=-832 y=1120
+Vertex 196: x=-616 y=624
+Vertex 197: x=-472 y=664
+Vertex 198: x=-672 y=1120
+Vertex 199: x=-592 y=512
+Vertex 200: x=-448 y=512
+Vertex 201: x=-432 y=651
+Vertex 202: x=-608 y=610
+Vertex 203: x=-463 y=651
+Vertex 204: x=-584 y=464
+Vertex 205: x=-464 y=464
+Vertex 206: x=-464 y=512
+Vertex 207: x=-576 y=512
+Vertex 208: x=-584 y=408
+Vertex 209: x=-448 y=416
+Vertex 210: x=-1024 y=640
+Vertex 211: x=-736 y=640
+Vertex 212: x=-416 y=528
+Vertex 213: x=-416 y=640
+Vertex 214: x=-408 y=584
+Vertex 215: x=-608 y=528
+Vertex 216: x=-416 y=352
+Vertex 217: x=-1088 y=-96
+Vertex 218: x=-896 y=-96
+Vertex 219: x=-896 y=160
+Vertex 220: x=-1088 y=160
+Vertex 221: x=-896 y=-160
+Vertex 222: x=-896 y=-384
+Vertex 223: x=-1088 y=-160
+Vertex 224: x=-1088 y=-384
+Vertex 225: x=-832 y=-384
+Vertex 226: x=-640 y=-384
+Vertex 227: x=-640 y=-160
+Vertex 228: x=-832 y=-160
+Vertex 229: x=-640 y=160
+Vertex 230: x=-640 y=-96
+Vertex 231: x=-832 y=160
+Vertex 232: x=-832 y=-96
+Vertex 233: x=-136 y=368
+Vertex 234: x=-136 y=304
+Vertex 235: x=-136 y=432
+Vertex 236: x=-136 y=496
+Vertex 237: x=-448 y=800
+Vertex 238: x=-416 y=800
+Vertex 239: x=-416 y=896
+Vertex 240: x=-1008 y=1568
+Vertex 241: x=-1120 y=1568
+Vertex 242: x=-1296 y=1536
+Vertex 243: x=-1296 y=1312
+Vertex 244: x=-560 y=1248
+Vertex 245: x=-848 y=1568
+Vertex 246: x=-688 y=1152
+Vertex 247: x=-848 y=1152
+Vertex 248: x=-704 y=1184
+Vertex 249: x=-864 y=1184
+Vertex 250: x=-1296 y=1136
+Vertex 251: x=-912 y=1136
+Vertex 252: x=-912 y=1184
+Vertex 253: x=-1264 y=1120
+Vertex 254: x=-1136 y=1120
+Vertex 255: x=-1136 y=1136
+Vertex 256: x=-1264 y=1136
+Vertex 257: x=-944 y=1120
+Vertex 258: x=-1072 y=1120
+Vertex 259: x=-1072 y=1136
+Vertex 260: x=-944 y=1136
+Vertex 261: x=-544 y=1104
+Vertex 262: x=-1296 y=1104
+Vertex 263: x=-1280 y=1120
+Vertex 264: x=-560 y=1120
+Vertex 265: x=-816 y=320
+Vertex 266: x=-944 y=320
+Vertex 267: x=-656 y=1120
+Vertex 268: x=-848 y=1120
+Vertex 269: x=-1232 y=1248
+Vertex 270: x=-1184 y=1216
+Vertex 271: x=-1136 y=1200
+Vertex 272: x=-1056 y=1184
+Vertex 273: x=-1824 y=-208
+Vertex 274: x=-1408 y=32
+Vertex 275: x=-1440 y=-288
+Vertex 276: x=-1504 y=64
+Vertex 277: x=-1664 y=64
+Vertex 278: x=-1440 y=32
+Vertex 279: x=-1440 y=-256
+Vertex 280: x=-1824 y=-48
+Vertex 281: x=-1440 y=0
+Vertex 282: x=-1504 y=32
+Vertex 283: x=-1776 y=32
+Vertex 284: x=-1664 y=32
+Vertex 285: x=-1504 y=-320
+Vertex 286: x=-1504 y=-288
+Vertex 287: x=-1664 y=-320
+Vertex 288: x=-1664 y=-288
+Vertex 289: x=-1792 y=-48
+Vertex 290: x=-1760 y=0
+Vertex 291: x=-1776 y=-288
+Vertex 292: x=-1760 y=-256
+Vertex 293: x=-1408 y=-192
+Vertex 294: x=-1696 y=-192
+Vertex 295: x=-1696 y=-64
+Vertex 296: x=-1280 y=-80
+Vertex 297: x=-1328 y=-176
+Vertex 298: x=-1328 y=-80
+Vertex 299: x=-1376 y=-80
+Vertex 300: x=-1376 y=-176
+Vertex 301: x=-1424 y=-176
+Vertex 302: x=-1424 y=-80
+Vertex 303: x=-1472 y=-80
+Vertex 304: x=-1472 y=-176
+Vertex 305: x=-1520 y=-80
+Vertex 306: x=-1520 y=-176
+Vertex 307: x=-1568 y=-176
+Vertex 308: x=-1616 y=-176
+Vertex 309: x=-1664 y=-96
+Vertex 310: x=-1664 y=-160
+Vertex 311: x=-1568 y=-80
+Vertex 312: x=-1616 y=-80
+Vertex 313: x=-1680 y=-96
+Vertex 314: x=-1680 y=-160
+Vertex 315: x=-1664 y=-176
+Vertex 316: x=-1664 y=-80
+Vertex 317: x=-1632 y=-176
+Vertex 318: x=-1632 y=-80
+Vertex 319: x=-1696 y=-96
+Vertex 320: x=-1696 y=-160
+Vertex 321: x=-1280 y=-176
+Vertex 322: x=-1472 y=-192
+Vertex 323: x=-1632 y=-192
+Vertex 324: x=-1472 y=-64
+Vertex 325: x=-1632 y=-64
+Vertex 326: x=-1376 y=-256
+Vertex 327: x=-1152 y=-256
+Vertex 328: x=-1376 y=-192
+Vertex 329: x=-1152 y=0
+Vertex 330: x=-1264 y=-192
+Vertex 331: x=-1264 y=-64
+Vertex 332: x=-1168 y=0
+Vertex 333: x=-1168 y=-256
+Vertex 334: x=-1248 y=16
+Vertex 335: x=-1312 y=-272
+Vertex 336: x=-1312 y=16
+Vertex 337: x=-1248 y=-272
+Vertex 338: x=-1264 y=-176
+Vertex 339: x=-1264 y=-80
+Vertex 340: x=-1376 y=0
+Vertex 341: x=-1408 y=0
+Vertex 342: x=-1408 y=-64
+Vertex 343: x=-1376 y=-64
+Vertex 344: x=-1280 y=512
+Vertex 345: x=-2048 y=512
+Vertex 346: x=-2176 y=128
+Vertex 347: x=-2176 y=-384
+Vertex 348: x=-2048 y=-768
+Vertex 349: x=-1280 y=-768
+Vertex 350: x=-1280 y=-512
+Vertex 351: x=-1280 y=256
+Vertex 352: x=-1216 y=-192
+Vertex 353: x=-1152 y=-192
+Vertex 354: x=-1152 y=-64
+Vertex 355: x=-1216 y=-64
+Vertex 356: x=-1168 y=-192
+Vertex 357: x=-1168 y=-64
+Vertex 358: x=-1120 y=1696
+Vertex 359: x=-1184 y=1696
+Vertex 360: x=-1248 y=1712
+Vertex 361: x=-1312 y=1712
+Vertex 362: x=-1376 y=1680
+Vertex 363: x=-1348 y=1409
+Vertex 364: x=-1376 y=1488
+Vertex 365: x=-1392 y=1584
+Vertex 366: x=-1392 y=1632
+Vertex 367: x=-1264 y=1568
+Vertex 368: x=-1120 y=1592
+Vertex 369: x=-1120 y=1672
+Vertex 370: x=-2304 y=-512
+Vertex 371: x=-2304 y=256
+Vertex 372: x=-1152 y=224
+Vertex 373: x=-960 y=224
+Vertex 374: x=-960 y=352
+Vertex 375: x=-1152 y=384
+Vertex 376: x=-1216 y=256
+Vertex 377: x=-1152 y=256
+Vertex 378: x=-1216 y=384
+Vertex 379: x=-1280 y=384
+Vertex 380: x=-1136 y=208
+Vertex 381: x=-992 y=208
+Vertex 382: x=-992 y=224
+Vertex 383: x=-1136 y=224
+Vertex 384: x=-1824 y=-176
+Vertex 385: x=-1792 y=-176
+Vertex 386: x=-1792 y=-80
+Vertex 387: x=-824 y=-80
+Vertex 388: x=-960 y=512
+Vertex 389: x=-1152 y=512
+Vertex 390: x=-768 y=1808
+Vertex 391: x=-448 y=2112
+Vertex 392: x=-832 y=2112
+Vertex 393: x=-320 y=1184
+Vertex 394: x=-528 y=1792
+Vertex 395: x=-576 y=1840
+Vertex 396: x=-768 y=1840
+Vertex 397: x=-528 y=1248
+Vertex 398: x=-320 y=1984
+Vertex 399: x=-832 y=1568
+Vertex 400: x=-544 y=1248
+Vertex 401: x=-768 y=1824
+Vertex 402: x=-256 y=2048
+Vertex 403: x=-384 y=2176
+Vertex 404: x=-832 y=1856
+Vertex 405: x=-832 y=1792
+Vertex 406: x=-576 y=1184
+Vertex 407: x=-512 y=1184
+Vertex 408: x=-576 y=1248
+Vertex 409: x=-768 y=1792
+Vertex 410: x=-768 y=1856
+Vertex 411: x=-512 y=1248
+Vertex 412: x=-576 y=1808
+Vertex 413: x=-560 y=1792
+Vertex 414: x=-576 y=1792
+Vertex 415: x=-512 y=1792
+Vertex 416: x=-512 y=1856
+Vertex 417: x=-576 y=1856
+Vertex 418: x=-576 y=1824
+Vertex 419: x=-544 y=1792
+Vertex 420: x=-608 y=1824
+Vertex 421: x=-736 y=1824
+Vertex 422: x=-544 y=1760
+Vertex 423: x=-1008 y=1856
+Vertex 424: x=-848 y=1856
+Vertex 425: x=-848 y=2112
+Vertex 426: x=-1008 y=2112
+Vertex 427: x=-848 y=1600
+Vertex 428: x=-1008 y=1600
+Vertex 429: x=-864 y=1600
+Vertex 430: x=-992 y=1600
+Vertex 431: x=-992 y=1616
+Vertex 432: x=-864 y=1616
+Vertex 433: x=-848 y=1840
+Vertex 434: x=-1008 y=1840
+Vertex 435: x=-960 y=1984
+Vertex 436: x=-896 y=1984
+Vertex 437: x=-896 y=2048
+Vertex 438: x=-960 y=2048
+Vertex 439: x=-848 y=1920
+Vertex 440: x=-832 y=1920
+Vertex 441: x=-832 y=2048
+Vertex 442: x=-848 y=2048
+Vertex 443: x=-944 y=512
+Vertex 444: x=-816 y=512
+Vertex 445: x=-544 y=1280
+Vertex 446: x=-384 y=528
+Vertex 447: x=-384 y=272
+Vertex 448: x=-160 y=528
+Vertex 449: x=-160 y=272
+Vertex 450: x=-176 y=256
+Vertex 451: x=-368 y=256
+Vertex 452: x=-112 y=-64
+Vertex 453: x=-48 y=-320
+Vertex 454: x=-48 y=-192
+Vertex 455: x=-40 y=-248
+Vertex 456: x=-112 y=576
+Vertex 457: x=384 y=128
+Vertex 458: x=384 y=384
+Vertex 459: x=-64 y=0
+Vertex 460: x=-64 y=512
+Vertex 461: x=-368 y=544
+Vertex 462: x=-176 y=600
+Vertex 463: x=-240 y=600
+Vertex 464: x=-320 y=712
+Vertex 465: x=-320 y=648
+Vertex 466: x=-256 y=712
+Vertex 467: x=-288 y=648
+Vertex 468: x=-264 y=640
+Vertex 469: x=-208 y=688
+Vertex 470: x=-184 y=648
+Vertex 471: x=-248 y=624
+Vertex 472: x=-368 y=648
+Vertex 473: x=-344 y=712
+Vertex 474: x=-352 y=720
+Vertex 475: x=-416 y=688
+Vertex 476: x=-400 y=664
+Vertex 477: x=-352 y=736
+Vertex 478: x=-416 y=736
+Vertex 479: x=-352 y=768
+Vertex 480: x=-832 y=1526
+Vertex 481: x=-166 y=-664
+Vertex 482: x=-144 y=-624
+Vertex 483: x=-512 y=-576
+Vertex 484: x=-288 y=-480
+Vertex 485: x=-896 y=-512
+Vertex 486: x=-864 y=-480
+Vertex 487: x=-896 y=-864
+Vertex 488: x=-864 y=-896
+Vertex 489: x=-896 y=-640
+Vertex 490: x=-864 y=-640
+Vertex 491: x=-896 y=-736
+Vertex 492: x=-864 y=-736
+Vertex 493: x=-400 y=-832
+Vertex 494: x=-400 y=-640
+Vertex 495: x=-512 y=-856
+Vertex 496: x=-512 y=-616
+Vertex 497: x=-640 y=-480
+Vertex 498: x=-768 y=-480
+Vertex 499: x=-768 y=-448
+Vertex 500: x=-640 y=-448
+Vertex 501: x=-1632 y=-800
+Vertex 502: x=-1504 y=-800
+Vertex 503: x=-1472 y=-768
+Vertex 504: x=-1664 y=-768
+Vertex 505: x=-1408 y=-1056
+Vertex 506: x=-1184 y=-1056
+Vertex 507: x=-1232 y=-928
+Vertex 508: x=-1408 y=-928
+Vertex 509: x=-1632 y=-928
+Vertex 510: x=-1504 y=-864
+Vertex 511: x=-1504 y=-816
+Vertex 512: x=-1632 y=-816
+Vertex 513: x=-1584 y=-1008
+Vertex 514: x=-1480 y=-904
+Vertex 515: x=-1504 y=-1056
+Vertex 516: x=-1088 y=-960
+Vertex 517: x=-1184 y=-864
+Vertex 518: x=-1056 y=-736
+Vertex 519: x=-1024 y=-864
+Vertex 520: x=-1136 y=-752
+Vertex 521: x=-976 y=-864
+Vertex 522: x=-976 y=-736
+Vertex 523: x=-912 y=-736
+Vertex 524: x=-912 y=-864
+Vertex 525: x=-1168 y=-1056
+Vertex 526: x=-1232 y=-912
+Vertex 527: x=-1440 y=-928
+Vertex 528: x=-1056 y=-880
+Vertex 529: x=-1248 y=-928
+Vertex 530: x=-1392 y=-1056
+Vertex 531: x=-1392 y=-928
+Vertex 532: x=-1200 y=-1056
+Vertex 533: x=-1720 y=-144
+Vertex 534: x=-1712 y=-144
+Vertex 535: x=-1712 y=-112
+Vertex 536: x=-1720 y=-112
+Vertex 537: x=-144 y=192
+Vertex 538: x=-128 y=192
+Vertex 539: x=320 y=192
+Vertex 540: x=320 y=192
+Vertex 541: x=-1152 y=192
+Vertex 542: x=-2155 y=192
+Vertex 543: x=-2155 y=192
+Vertex 544: x=-1317 y=192
+Vertex 545: x=-2304 y=192
+Vertex 546: x=384 y=192
+Vertex 547: x=-64 y=192
+Vertex 548: x=-64 y=192
+Vertex 549: x=-672 y=600
+Vertex 550: x=-1088 y=600
+Vertex 551: x=-410 y=600
+Vertex 552: x=-608 y=600
+Vertex 553: x=-176 y=224
+Vertex 554: x=-64 y=576
+Vertex 555: x=-416 y=192
+Vertex 556: x=-384 y=480
+Vertex 557: x=-384 y=320
+Vertex 558: x=-1296 y=1184
+Vertex 559: x=-848 y=1184
+Vertex 560: x=-320 y=1792
+Vertex 561: x=-320 y=1792
+Vertex 562: x=-275 y=1792
+Vertex 563: x=-320 y=2112
+Vertex 564: x=-320 y=1856
+Vertex 565: x=-1008 y=2048
+Vertex 566: x=-896 y=1856
+Vertex 567: x=-1008 y=1984
+Vertex 568: x=-1389 y=1568
+Vertex 569: x=-1344 y=1696
+Vertex 570: x=-438 y=651
+Vertex 571: x=-448 y=672
+Vertex 572: x=-416 y=1184
+Vertex 573: x=-734 y=896
+Vertex 574: x=-1088 y=-448
+Vertex 575: x=-1088 y=-448
+Vertex 576: x=-1088 y=-742
+Vertex 577: x=-1408 y=-176
+Vertex 578: x=-1408 y=-80
+Vertex 579: x=-1408 y=-768
+Vertex 580: x=-1664 y=-192
+Vertex 581: x=-1664 y=-64
+Vertex 582: x=-1730 y=-301
+Vertex 583: x=-1730 y=45
+Vertex 584: x=-2176 y=-640
+Vertex 585: x=-1088 y=-192
+Vertex 586: x=-1264 y=16
+Vertex 587: x=-176 y=-432
+Vertex 588: x=-256 y=64
+Vertex 589: x=-448 y=64
+Vertex 590: x=-320 y=-128
+Vertex 591: x=-448 y=0
+Vertex 592: x=-512 y=-448
+Vertex 593: x=-512 y=-480
+Vertex 594: x=-288 y=-681
+Vertex 595: x=-288 y=-681
+Vertex 596: x=-896 y=-448
+LineDef lump found at: 2003FE size=9618
+LineDef: v1=2 v2=456 flags=1 special=0 tag=0 sideFront=0 sideBack=-1
+LineDef: v1=0 v2=15 flags=1 special=0 tag=0 sideFront=1 sideBack=-1
+LineDef: v1=5 v2=95 flags=1 special=0 tag=0 sideFront=2 sideBack=-1
+LineDef: v1=5 v2=4 flags=6 special=0 tag=0 sideFront=167 sideBack=3
+LineDef: v1=3 v2=454 flags=1 special=0 tag=0 sideFront=4 sideBack=-1
+LineDef: v1=165 v2=8 flags=4 special=0 tag=0 sideFront=339 sideBack=5
+LineDef: v1=7 v2=17 flags=1 special=0 tag=0 sideFront=6 sideBack=-1
+LineDef: v1=30 v2=62 flags=1 special=0 tag=0 sideFront=7 sideBack=-1
+LineDef: v1=12 v2=162 flags=6 special=1 tag=0 sideFront=8 sideBack=259
+LineDef: v1=11 v2=448 flags=1 special=0 tag=0 sideFront=9 sideBack=-1
+LineDef: v1=10 v2=450 flags=1 special=0 tag=0 sideFront=10 sideBack=-1
+LineDef: v1=9 v2=447 flags=1 special=0 tag=0 sideFront=11 sideBack=-1
+LineDef: v1=13 v2=452 flags=1 special=0 tag=0 sideFront=12 sideBack=-1
+LineDef: v1=15 v2=14 flags=1 special=0 tag=0 sideFront=13 sideBack=-1
+LineDef: v1=14 v2=70 flags=1 special=0 tag=0 sideFront=14 sideBack=-1
+LineDef: v1=15 v2=16 flags=28 special=0 tag=0 sideFront=15 sideBack=19
+LineDef: v1=17 v2=14 flags=28 special=0 tag=0 sideFront=16 sideBack=18
+LineDef: v1=16 v2=149 flags=1 special=0 tag=0 sideFront=17 sideBack=-1
+LineDef: v1=18 v2=19 flags=1 special=0 tag=0 sideFront=20 sideBack=-1
+LineDef: v1=19 v2=20 flags=1 special=0 tag=0 sideFront=21 sideBack=-1
+LineDef: v1=20 v2=21 flags=1 special=0 tag=0 sideFront=22 sideBack=-1
+LineDef: v1=21 v2=18 flags=1 special=0 tag=0 sideFront=23 sideBack=-1
+LineDef: v1=22 v2=23 flags=1 special=0 tag=0 sideFront=24 sideBack=-1
+LineDef: v1=23 v2=24 flags=1 special=0 tag=0 sideFront=25 sideBack=-1
+LineDef: v1=24 v2=25 flags=1 special=0 tag=0 sideFront=26 sideBack=-1
+LineDef: v1=25 v2=22 flags=1 special=0 tag=0 sideFront=27 sideBack=-1
+LineDef: v1=27 v2=29 flags=1 special=0 tag=0 sideFront=28 sideBack=-1
+LineDef: v1=26 v2=27 flags=1 special=0 tag=0 sideFront=29 sideBack=-1
+LineDef: v1=28 v2=26 flags=1 special=0 tag=0 sideFront=30 sideBack=-1
+LineDef: v1=29 v2=28 flags=1 special=0 tag=0 sideFront=31 sideBack=-1
+LineDef: v1=31 v2=69 flags=1 special=0 tag=0 sideFront=32 sideBack=-1
+LineDef: v1=32 v2=30 flags=1 special=0 tag=0 sideFront=33 sideBack=-1
+LineDef: v1=33 v2=34 flags=1 special=0 tag=0 sideFront=34 sideBack=-1
+LineDef: v1=34 v2=35 flags=1 special=0 tag=0 sideFront=35 sideBack=-1
+LineDef: v1=35 v2=36 flags=1 special=0 tag=0 sideFront=36 sideBack=-1
+LineDef: v1=36 v2=33 flags=1 special=0 tag=0 sideFront=37 sideBack=-1
+LineDef: v1=40 v2=39 flags=12 special=0 tag=0 sideFront=38 sideBack=42
+LineDef: v1=39 v2=38 flags=12 special=0 tag=0 sideFront=39 sideBack=44
+LineDef: v1=38 v2=37 flags=12 special=0 tag=0 sideFront=40 sideBack=45
+LineDef: v1=37 v2=40 flags=12 special=0 tag=0 sideFront=41 sideBack=43
+LineDef: v1=42 v2=41 flags=1 special=0 tag=0 sideFront=46 sideBack=-1
+LineDef: v1=43 v2=380 flags=1 special=0 tag=0 sideFront=47 sideBack=-1
+LineDef: v1=45 v2=108 flags=1 special=0 tag=0 sideFront=48 sideBack=-1
+LineDef: v1=46 v2=97 flags=1 special=0 tag=0 sideFront=49 sideBack=-1
+LineDef: v1=47 v2=68 flags=1 special=0 tag=0 sideFront=50 sideBack=-1
+LineDef: v1=48 v2=47 flags=1 special=0 tag=0 sideFront=51 sideBack=-1
+LineDef: v1=41 v2=64 flags=1 special=0 tag=0 sideFront=52 sideBack=-1
+LineDef: v1=52 v2=51 flags=4 special=31 tag=0 sideFront=53 sideBack=66
+LineDef: v1=51 v2=50 flags=1 special=0 tag=0 sideFront=54 sideBack=-1
+LineDef: v1=50 v2=59 flags=1 special=0 tag=0 sideFront=55 sideBack=-1
+LineDef: v1=49 v2=52 flag=1 special=0 tag=0 sideFront=56 sideBack=-1
+LineDef: v1=55 v2=54 flags=1 special=0 tag=0 sideFront=57 sideBack=-1
+LineDef: v1=54 v2=53 flags=4 special=0 tag=0 sideFront=58 sideBack=65
+LineDef: v1=53 v2=56 flags=1 special=0 tag=0 sideFront=59 sideBack=-1
+LineDef: v1=56 v2=44 flags=1 special=0 tag=0 sideFront=60 sideBack=-1
+LineDef: v1=55 v2=56 flags=12 special=0 tag=0 sideFront=61 sideBack=62
+LineDef: v1=54 v2=51 flags=17 special=0 tag=0 sideFront=63 sideBack=-1
+LineDef: v1=52 v2=53 flags=17 special=0 tag=0 sideFront=64 sideBack=-1
+LineDef: v1=59 v2=58 flags=1 special=0 tag=0 sideFront=67 sideBack=-1
+LineDef: v1=58 v2=57 flags=1 special=0 tag=0 sideFront=68 sideBack=-1
+LineDef: v1=57 v2=60 flags=1 special=0 tag=0 sideFront=69 sideBack=-1
+LineDef: v1=60 v2=49 flags=1 special=0 tag=0 sideFront=70 sideBack=-1
+LineDef: v1=59 v2=60 flags=12 special=0 tag=0 sideFront=71 sideBack=72
+LineDef: v1=64 v2=63 flags=1 special=0 tag=0 sideFront=73 sideBack=-1
+LineDef: v1=62 v2=61 flags=1 special=0 tag=0 sideFront=74 sideBack=-1
+LineDef: v1=63 v2=72 flags=1 special=0 tag=0 sideFront=75 sideBack=-1
+LineDef: v1=64 v2=61 flags=28 special=0 tag=0 sideFront=76 sideBack=79
+LineDef: v1=62 v2=63 flags=28 special=0 tag=0 sideFront=77 sideBack=80
+LineDef: v1=61 v2=48 flags=1 special=0 tag=0 sideFront=78 sideBack=-1
+LineDef: v1=65 v2=32 flags=1 special=0 tag=0 sideFront=81 sideBack=-1
+LineDef: v1=66 v2=46 flags=1 special=0 tag=0 sideFront=82 sideBack=-1
+LineDef: v1=67 v2=65 flags=28 special=0 tag=0 sideFront=83 sideBack=84
+LineDef: v1=68 v2=66 flags=28 special=0 tag=0 sideFront=85 sideBack=86
+LineDef: v1=67 v2=66 flags=1 special=0 tag=0 sideFront=87 sideBack=-1
+LineDef: v1=68 v2=65 flags=1 special=0 tag=0 sideFront=88 sideBack=-1
+LineDef: v1=6 v2=31 flags=14 special=0 tag=0 sideFront=91 sideBack=89
+LineDef: v1=6 v2=3 flags=1 special=0 tag=0 sideFront=90 sideBack=-1
+LineDef: v1=69 v2=67 flags=1 special=0 tag=0 sideFront=92 sideBack=-1
+LineDef: v1=70 v2=6 flags=1 special=0 tag=0 sideFront=93 sideBack=-1
+LineDef: v1=74 v2=73 flags=1 special=0 tag=0 sideFront=94 sideBack=-1
+LineDef: v1=72 v2=71 flags=1 special=0 tag=0 sideFront=95 sideBack=-1
+LineDef: v1=71 v2=74 flags=1 special=0 tag=0 sideFront=96 sideBack=-1
+LineDef: v1=73 v2=167 flags=1 special=0 tag=0 sideFront=97 sideBack=-1
+LineDef: v1=78 v2=77 flags=4 special=1 tag=0 sideFront=98 sideBack=284
+LineDef: v1=77 v2=76 flags=1 special=0 tag=0 sideFront=99 sideBack=-1
+LineDef: v1=75 v2=78 flags=1 special=0 tag=0 sideFront=100 sideBack=-1
+LineDef: v1=75 v2=76 flags=14 special=0 tag=0 sideFront=101 sideBack=103
+LineDef: v1=76 v2=83 flags=1 special=0 tag=0 sideFront=102 sideBack=-1
+LineDef: v1=82 v2=81 flags=1 special=0 tag=0 sideFront=104 sideBack=-1
+LineDef: v1=81 v2=80 flags=4 special=1 tag=0 sideFront=105 sideBack=268
+LineDef: v1=80 v2=85 flags=1 special=0 tag=0 sideFront=106 sideBack=-1
+LineDef: v1=79 v2=82 flags=1 special=0 tag=0 sideFront=107 sideBack=-1
+LineDef: v1=85 v2=84 flags=1 special=0 tag=0 sideFront=108 sideBack=-1
+LineDef: v1=83 v2=86 flags=1 special=0 tag=0 sideFront=109 sideBack=-1
+LineDef: v1=86 v2=79 flags=1 special=0 tag=0 sideFront=110 sideBack=-1
+LineDef: v1=83 v2=84 flags=28 special=0 tag=0 sideFront=111 sideBack=114
+LineDef: v1=85 v2=86 flags=28 special=0 tag=0 sideFront=112 sideBack=115
+LineDef: v1=84 v2=42 flags=1 special=0 tag=0 sideFront=113 sideBack=-1
+LineDef: v1=89 v2=90 flags=4 special=23 tag=8 sideFront=121 sideBack=116
+LineDef: v1=88 v2=89 flags=4 special=23 tag=8 sideFront=122 sideBack=117
+LineDef: v1=87 v2=88 flags=4 special=23 tag=8 sideFront=123 sideBack=118
+LineDef: v1=90 v2=87 flags=4 special=23 tag=8 sideFront=120 sideBack=119
+LineDef: v1=92 v2=385 flags=1 special=0 tag=0 sideFront=124 sideBack=-1
+LineDef: v1=289 v2=290 flags=12 special=0 tag=0 sideFront=125 sideBack=473
+LineDef: v1=273 v2=92 flags=1 special=0 tag=0 sideFront=126 sideBack=-1
+LineDef: v1=91 v2=1 flags=1 special=0 tag=0 sideFront=127 sideBack=-1
+LineDef: v1=273 v2=291 flags=28 special=0 tag=0 sideFront=128 sideBack=130
+LineDef: v1=91 v2=279 flags=12 special=0 tag=0 sideFront=129 sideBack=131
+LineDef: v1=93 v2=13 flags=6 special=0 tag=0 sideFront=132 sideBack=787
+LineDef: v1=97 v2=96 flags=1 special=0 tag=0 sideFront=133 sideBack=-1
+LineDef: v1=95 v2=94 flags=1 special=0 tag=0 sideFront=134 sideBack=-1
+LineDef: v1=95 v2=96 flags=28 special=0 tag=0 sideFront=135 sideBack=139
+LineDef: v1=94 v2=45 flags=1 special=0 tag=0 sideFront=136 sideBack=-1
+LineDef: v1=96 v2=31 flags=1 special=0 tag=0 sideFront=137 sideBack=-1
+LineDef: v1=97 v2=94 flags=28 special=0 tag=0 sideFront=138 sideBack=140
+LineDef: v1=101 v2=98 flags=1 special=0 tag=0 sideFront=141 sideBack=-1
+LineDef: v1=100 v2=101 flags=1 special=0 tag=0 sideFront=142 sideBack=-1
+LineDef: v1=99 v2=238 flags=1 special=0 tag=0 sideFront=143 sideBack=-1
+LineDef: v1=105 v2=486 flags=1 special=0 tag=0 sideFront=144 sideBack=-1
+LineDef: v1=104 v2=483 flags=1 special=0 tag=0 sideFront=145 sideBack=-1
+LineDef: v1=103 v2=488 flags=1 special=0 tag=0 sideFront=146 sideBack=-1
+LineDef: v1=102 v2=487 flags=1 special=0 tag=0 sideFront=147 sideBack=-1
+LineDef: v1=108 v2=107 flags=1 special=0 tag=0 sideFront=148 sideBack=-1
+LineDef: v1=106 v2=109 flags=1 special=0 tag=0 sideFront=149 sideBack=-1
+LineDef: v1=106 v2=107 flags=30 special=0 tag=0 sideFront=150 sideBack=154
+LineDef: v1=108 v2=109 flags=12 special=0 tag=0 sideFront=151 sideBack=153
+LineDef: v1=107 v2=484 flags=1 special=0 tag=0 sideFront=152 sideBack=-1
+LineDef: v1=109 v2=500 flags=1 special=0 tag=0 sideFront=155 sideBack=-1
+LineDef: v1=113 v2=112 flags=12 special=48 tag=0 sideFront=156 sideBack=161
+LineDef: v1=112 v2=111 flags=12 special=48 tag=0 sideFront=157 sideBack=163
+LineDef: v1=111 v2=110 flags=12 special=48 tag=0 sideFront=158 sideBack=162
+LineDef: v1=110 v2=113 flags=12 special=48 tag=0 sideFront=159 sideBack=160
+LineDef: v1=4 v2=135 flags=1 special=0 tag=0 sideFront=164 sideBack=-1
+LineDef: v1=114 v2=115 flags=4 special=0 tag=0 sideFront=171 sideBack=165
+LineDef: v1=114 v2=136 flags=1 special=0 tag=0 sideFront=166 sideBack=-1
+LineDef: v1=115 v2=117 flags=1 special=0 tag=0 sideFront=168 sideBack=-1
+LineDef: v1=116 v2=117 flags=4 special=0 tag=0 sideFront=175 sideBack=169
+LineDef: v1=116 v2=114 flags=1 special=0 tag=0 sideFront=170 sideBack=-1
+LineDef: v1=117 v2=119 flags=1 special=0 tag=0 sideFront=172 sideBack=-1
+LineDef: v1=118 v2=119 flags=4 special=0 tag=0 sideFront=179 sideBack=173
+LineDef: v1=118 v2=116 flags=1 special=0 tag=0 sideFront=174 sideBack=-1
+LineDef: v1=119 v2=482 flags=1 special=0 tag=0 sideFront=176 sideBack=-1
+LineDef: v1=120 v2=482 flags=4 special=0 tag=0 sideFront=182 sideBack=177
+LineDef: v1=120 v2=118 flags=1 special=0 tag=0 sideFront=178 sideBack=-1
+LineDef: v1=121 v2=481 flags=4 special=0 tag=0 sideFront=185 sideBack=180
+LineDef: v1=121 v2=120 flags=1 special=0 tag=0 sideFront=181 sideBack=-1
+LineDef: v1=122 v2=123 flags=4 special=0 tag=0 sideFront=189 sideBack=183
+LineDef: v1=122 v2=121 flags=1 special=0 tag=0 sideFront=184 sideBack=-1
+LineDef: v1=123 v2=125 flags=1 special=0 tag=0 sideFront=186 sideBack=-1
+LineDef: v1=124 v2=125 flags=4 special=0 tag=0 sideFront=193 sideBack=187
+LineDef: v1=124 v2=122 flags=1 special=0 tag=0 sideFront=188 sideBack=-1
+LineDef: v1=127 v2=124 flags=1 special=0 tag=0 sideFront=190 sideBack=-1
+LineDef: v1=127 v2=126 flags=4 special=0 tag=0 sideFront=197 sideBack=191
+LineDef: v1=125 v2=126 flags=1 special=0 tag=0 sideFront=192 sideBack=-1
+LineDef: v1=126 v2=129 flags=1 special=0 tag=0 sideFront=194 sideBack=-1
+LineDef: v1=128 v2=129 flags=4 special=0 tag=0 sideFront=201 sideBack=195
+LineDef: v1=128 v2=127 flags=1 special=0 tag=0 sideFront=196 sideBack=-1
+LineDef: v1=131 v2=494 flags=1 special=0 tag=0 sideFront=198 sideBack=-1
+LineDef: v1=131 v2=130 flags=12 special=0 tag=0 sideFront=205 sideBack=199
+LineDef: v1=129 v2=493 flags=1 special=0 tag=0 sideFront=200 sideBack=-1
+LineDef: v1=133 v2=131 flags=1 special=0 tag=0 sideFront=202 sideBack=-1
+LineDef: v1=130 v2=132 flags=1 special=0 tag=0 sideFront=203 sideBack=-1
+LineDef: v1=133 v2=132 flags=4 special=0 tag=0 sideFront=208 sideBack=204
+LineDef: v1=137 v2=133 flags=1 special=0 tag=0 sideFront=206 sideBack=-1
+LineDef: v1=132 v2=134 flags=1 special=0 tag=0 sideFront=207 sideBack=-1
+LineDef: v1=135 v2=115 flags=1 special=0 tag=0 sideFront=209 sideBack=-1
+LineDef: v1=136 v2=5 flags=1 special=0 tag=0 sideFront=210 sideBack=-1
+LineDef: v1=141 v2=140 flags=12 special=0 tag=0 sideFront=211 sideBack=216
+LineDef: v1=140 v2=139 flags=12 special=0 tag=0 sideFront=212 sideBack=217
+LineDef: v1=139 v2=138 flags=12 special=0 tag=0 sideFront=213 sideBack=218
+LineDef: v1=138 v2=141 flags=12 special=0 tag=0 sideFront=214 sideBack=215
+LineDef: v1=144 v2=143 flags=1 special=0 tag=0 sideFront=219 sideBack=-1
+LineDef: v1=142 v2=145 flags=1 special=0 tag=0 sideFront=220 sideBack=-1
+LineDef: v1=145 v2=144 flags=6 special=33 tag=0 sideFront=221 sideBack=230
+LineDef: v1=143 v2=7 flags=1 special=0 tag=0 sideFront=222 sideBack=-1
+LineDef: v1=142 v2=143 flags=28 special=0 tag=0 sideFront=223 sideBack=224
+LineDef: v1=146 v2=144 flags=17 special=0 tag=0 sideFront=225 sideBack=-1
+LineDef: v1=145 v2=147 flags=17 special=0 tag=0 sideFront=226 sideBack=-1
+LineDef: v1=147 v2=451 flags=1 special=0 tag=0 sideFront=227 sideBack=-1
+LineDef: v1=146 v2=147 flags=4 special=0 tag=0 sideFront=228 sideBack=229
+LineDef: v1=151 v2=233 flags=1 special=0 tag=0 sideFront=231 sideBack=-1
+LineDef: v1=149 v2=234 flags=1 special=0 tag=0 sideFront=232 sideBack=-1
+LineDef: v1=148 v2=449 flags=1 special=0 tag=0 sideFront=233 sideBack=-1
+LineDef: v1=149 v2=150 flags=20 special=0 tag=0 sideFront=234 sideBack=235
+LineDef: v1=152 v2=2 flags=1 special=0 tag=0 sideFront=236 sideBack=-1
+LineDef: v1=153 v2=151 flags=1 special=0 tag=0 sideFront=237 sideBack=-1
+LineDef: v1=155 v2=153 flags=28 special=0 tag=0 sideFront=238 sideBack=239
+LineDef: v1=154 v2=152 flags=20 special=0 tag=0 sideFront=240 sideBack=241
+LineDef: v1=154 v2=235 flags=1 special=0 tag=0 sideFront=242 sideBack=-1
+LineDef: v1=155 v2=236 flags=1 special=0 tag=0 sideFront=243 sideBack=-1
+LineDef: v1=159 v2=158 flags=4 special=0 tag=0 sideFront=244 sideBack=250
+LineDef: v1=158 v2=157 flags=4 special=0 tag=0 sideFront=245 sideBack=251
+LineDef: v1=157 v2=156 flags=4 special=0 tag=0 sideFront=246 sideBack=248
+LineDef: v1=156 v2=159 flags=4 special=0 tag=0 sideFront=247 sideBack=249
+LineDef: v1=98 v2=479 flags=1 special=0 tag=0 sideFront=252 sideBack=-1
+LineDef: v1=160 v2=463 flags=1 special=0 tag=0 sideFront=253 sideBack=-1
+LineDef: v1=161 v2=160 flags=6 special=1 tag=0 sideFront=254 sideBack=258
+LineDef: v1=161 v2=162 flags=17 special=0 tag=0 sideFront=255 sideBack=-1
+LineDef: v1=12 v2=160 flags=17 special=0 tag=0 sideFront=256 sideBack=-1
+LineDef: v1=162 v2=11 flags=1 special=0 tag=0 sideFront=257 sideBack=-1
+LineDef: v1=163 v2=461 flags=1 special=0 tag=0 sideFront=260 sideBack=-1
+LineDef: v1=164 v2=142 flags=1special=0 tag=0 sideFront=261 sideBack=-1
+LineDef: v1=165 v2=216 flags=1 special=0 tag=0 sideFront=262 sideBack=-1
+LineDef: v1=168 v2=8 flags=1 special=0 tag=0 sideFront=263 sideBack=-1
+LineDef: v1=167 v2=166 flags=1 special=0 tag=0 sideFront=264 sideBack=-1
+LineDef: v1=166 v2=168 flags=6 special=1 tag=0 sideFront=265 sideBack=269
+LineDef: v1=81 v2=18 flags=17 special=0 tag=0 sideFront=266 sideBack=-1
+LineDef: v1=166 v2=80 flags=17 special=0 tag=0 sideFront=267 sideBack=-1
+LineDef: v1=170 v2=261 flags=1 special=0 tag=0 sideFront=270 sideBack=-1
+LineDef: v1=171 v2=263 flags=1 special=0 tag=0 sideFront=271 sideBack=-1
+LineDef: v1=172 v2=194 flags=1 special=0 tag=0 sideFront=272 sideBack=-1
+LineDef: v1=173 v2=172 flags=1 special=0 tag=0 sideFront=273 sideBack=-1
+LineDef: v1=174 v2=173 flags=1 special=0 tag=0 sideFront=274 sideBack=-1
+LineDef: v1=175 v2=211 flags=6 special=0 tag=0 sideFront=275 sideBack=305
+LineDef: v1=176 v2=197 flags=1 special=0 tag=0 sideFront=276 sideBack=-1
+LineDef: v1=169 v2=237 flags=28 special=0 tag=0 sideFront=277 sideBack=401
+LineDef: v1=179 v2=180 flags=12 special=0 tag=0 sideFront=289 sideBack=278
+LineDef: v1=179 v2=265 flags=1 special=0 tag=0 sideFront=279 sideBack=-1
+LineDef: v1=178 v2=177 flags=4 special=1 tag=0 sideFront=280 sideBack=285
+LineDef: v1=177 v2=266 flags=1 special=0 tag=0 sideFront=281 sideBack=-1
+LineDef: v1=178 v2=77 flags=17 special=0 tag=0 sideFront=282 sideBack=-1
+LineDef: v1=78 v2=177 flags=17 special=0 tag=0 sideFront=283 sideBack=-1
+LineDef: v1=182 v2=181 flags=4 special=0 tag=0 sideFront=286 sideBack=293
+LineDef: v1=181 v2=179 flags=1 special=0 tag=0 sideFront=287 sideBack=-1
+LineDef: v1=180 v2=182 flags=1 special=0 tag=0 sideFront=288 sideBack=-1
+LineDef: v1=182 v2=184 flags=1 special=0 tag=0 sideFront=290 sideBack=-1
+LineDef: v1=183 v2=181 flags=1 special=0 tag=0 sideFront=291 sideBack=-1
+LineDef: v1=184 v2=183 flags=4 special=0 tag=0 sideFront=292 sideBack=297
+LineDef: v1=186 v2=185 flags=4 special=0 tag=0 sideFront=294 sideBack=301
+LineDef: v1=185 v2=183 flags=1 special=0 tag=0 sideFront=295 sideBack=-1
+LineDef: v1=184 v2=186 flags=1 special=0 tag=0 sideFront=296 sideBack=-1
+LineDef: v1=186 v2=443 flags=1 special=0 tag=0 sideFront=298 sideBack=-1
+LineDef: v1=187 v2=444 flags=1 special=0 tag=0 sideFront=299 sideBack=-1
+LineDef: v1=188 v2=187 flags=4 special=34 tag=0 sideFront=300 sideBack=311
+LineDef: v1=175 v2=190 flags=1 special=0 tag=0 sideFront=302 sideBack=-1
+LineDef: v1=190 v2=192 flags=1 special=0 tag=0 sideFront=303 sideBack=-1
+LineDef: v1=189 v2=174 flags=1 special=0 tag=0 sideFront=304 sideBack=-1
+LineDef: v1=191 v2=189 flags=1 special=0 tag=0 sideFront=306 sideBack=-1
+LineDef: v1=192 v2=191 flags=4 special=31 tag=0 sideFront=307 sideBack=310
+LineDef: v1=192 v2=187 flags=17 special=0 tag=0 sideFront=308 sideBack=-1
+LineDef: v1=188 v2=191 flags=17 special=0 tag=0 sideFront=309 sideBack=-1
+LineDef: v1=193 v2=169 flags=1 special=0 tag=0 sideFront=312 sideBack=-1
+LineDef: v1=194 v2=262 flags=1 special=0 tag=0 sideFront=313 sideBack=-1
+LineDef: v1=198 v2=197 flags=12 special=0 tag=0 sideFront=314 sideBack=320
+LineDef: v1=196 v2=195 flags=12 special=0 tag=0 sideFront=315 sideBack=321
+LineDef: v1=198 v2=267 flags=1 special=0 tag=0 sideFront=316 sideBack=-1
+LineDef: v1=195 v2=198 flags=12 special=0 tag=0 sideFront=317 sideBack=418
+LineDef: v1=196 v2=175 flags=1 special=0 tag=0 sideFront=318 sideBack=-1
+LineDef: v1=197 v2=196 flags=28 special=0 tag=0 sideFront=319 sideBack=344
+LineDef: v1=202 v2=203 flags=28 special=0 tag=0 sideFront=322 sideBack=343
+LineDef: v1=201 v2=213 flags=1 special=0 tag=0 sideFront=323 sideBack=-1
+LineDef: v1=200 v2=206 flags=1 special=0 tag=0 sideFront=324 sideBack=-1
+LineDef: v1=199 v2=215 flags=1 special=0 tag=0 sideFront=325 sideBack=-1
+LineDef: v1=203 v2=201 flags=1 special=0 tag=0 sideFront=326 sideBack=-1
+LineDef: v1=206 v2=205 flags=1 special=0 tag=0 sideFront=327 sideBack=-1
+LineDef: v1=205 v2=204 flags=4 special=0 tag=0 sideFront=328 sideBack=336
+LineDef: v1=204 v2=207 flags=1 special=0 tag=0 sideFront=329 sideBack=-1
+LineDef: v1=207 v2=199 flags=1 special=0 tag=0 sideFront=330 sideBack=-1
+LineDef: v1=206 v2=207 flags=6 special=0 tag=0 sideFront=331 sideBack=332
+LineDef: v1=205 v2=209 flags=1 special=0 tag=0 sideFront=333 sideBack=-1
+LineDef: v1=209 v2=208 flags=4 special=0 tag=0 sideFront=334 sideBack=340
+LineDef: v1=208 v2=204 flags=1 special=0 tag=0 sideFront=335 sideBack=-1
+LineDef: v1=209 v2=165 flags=1 special=0 tag=0 sideFront=337 sideBack=-1
+LineDef: v1=8 v2=208 flags=1 special=0 tag=0 sideFront=338 sideBack=-1
+LineDef: v1=197 v2=203 flags=1 special=0 tag=0 sideFront=341 sideBack=-1
+LineDef: v1=202 v2=196 flags=1 special=0 tag=0 sideFront=342 sideBack=-1
+LineDef: v1=210 v2=174 flags=6 special=0 tag=0 sideFront=345 sideBack=346
+LineDef: v1=211 v2=210 flags=6 special=0 tag=0 sideFront=347 sideBack=348
+LineDef: v1=212 v2=200 flags=1 special=0 tag=0 sideFront=349 sideBack=-1
+LineDef: v1=213 v2=214 flags=1 special=0 tag=0 sideFront=350 sideBack=-1
+LineDef: v1=214 v2=212 flags=1 special=0 tag=0 sideFront=351 sideBack=-1
+LineDef: v1=215 v2=202 flags=1 special=0 tag=0 sideFront=352 sideBack=-1
+LineDef: v1=216 v2=164 flags=1 special=0 tag=0 sideFront=353 sideBack=-1
+LineDef: v1=220 v2=219 flags=12 special=48 tag=0 sideFront=354 sideBack=360
+LineDef: v1=219 v2=218 flags=12 special=48 tag=0 sideFront=355 sideBack=361
+LineDef: v1=218 v2=217 flags=12 special=48 tag=0 sideFront=356 sideBack=358
+LineDef: v1=217 v2=220 flags=12 special=48 tag=0 sideFront=357 sideBack=359
+LineDef: v1=224 v2=223 flags=12 special=48 tag=0 sideFront=362 sideBack=363
+LineDef: v1=222 v2=224 flags=12 special=48 tag=0 sideFront=364 sideBack=365
+LineDef: v1=221 v2=222 flags=12 special=48 tag=0 sideFront=366 sideBack=367
+LineDef: v1=223 v2=221 flags=12 special=48 tag=0 sideFront=368 sideBack=369
+LineDef: v1=228 v2=227 flags=12 special=48 tag=0 sideFront=370 sideBack=371
+LineDef: v1=227 v2=226 flags=12 special=48 tag=0 sideFront=372 sideBack=373
+LineDef: v1=226 v2=225 flags=12 special=48 tag=0 sideFront=374 sideBack=375
+LineDef: v1=225 v2=228 flags=12 special=48 tag=0 sideFront=376 sideBack=377
+LineDef: v1=232 v2=231 flags=12 special=48 tag=0 sideFront=378 sideBack=379
+LineDef: v1=230 v2=232 flags=12 special=48 tag=0 sideFront=380 sideBack=381
+LineDef: v1=229 v2=230 flags=12 special=48 tag=0 sideFront=382 sideBack=383
+LineDef: 1=231 v2=229 flags=12 special=48 tag=0 sideFront=384 sideBack=385
+LineDef: v1=151 v2=148 flags=28 special=0 tag=0 sideFront=386 sideBack=387
+LineDef: v1=233 v2=234 flags=5 special=0 tag=0 sideFront=388 sideBack=389
+LineDef: v1=234 v2=148 flags=1 special=0 tag=0 sideFront=390 sideBack=-1
+LineDef: v1=233 v2=150 flags=1 special=0 tag=0 sideFront=391 sideBack=-1
+LineDef: v1=236 v2=235 flags=5 special=0 tag=0 sideFront=394 sideBack=395
+LineDef: v1=235 v2=153 flags=1 special=0 tag=0 sideFront=392 sideBack=-1
+LineDef: v1=236 v2=152 flags=1 special=0 tag=0 sideFront=393 sideBack=-1
+LineDef: v1=169 v2=239 flags=1 special=0 tag=0 sideFront=396 sideBack=-1
+LineDef: v1=238 v2=237 flags=1 special=0 tag=0 sideFront=397 sideBack=-1
+LineDef: v1=238 v2=239 flags=28 special=0 tag=0 sideFront=398 sideBack=402
+LineDef: v1=237 v2=176 flags=1 special=0 tag=0 sideFront=399 sideBack=-1
+LineDef: v1=239 v2=100 flags=1 special=0 tag=0 sideFront=400 sideBack=-1
+LineDef: v1=241 v2=240 flags=1 special=0 tag=0 sideFront=403 sideBack=-1
+LineDef: v1=242 v2=367 flags=12 special=0 tag=0 sideFront=404 sideBack=633
+LineDef: v1=243 v2=242 flags=12 special=0 tag=0 sideFront=405 sideBack=634
+LineDef: v1=249 v2=252 flags=1 special=0 tag=0 sideFront=406 sideBack=-1
+LineDef: v1=240 v2=249 flags=12 specal=0 tag=0 sideFront=407 sideBack=414
+LineDef: v1=245 v2=399 flags=1 special=0 tag=0 sideFront=408 sideBack=-1
+LineDef: v1=244 v2=408 flags=1 special=0 tag=0 sideFront=409 sideBack=-1
+LineDef: v1=248 v2=480 flags=12 special=0 tag=0 sideFront=410 sideBack=413
+LineDef: v1=240 v2=245 flags=14 special=0 tag=0 sideFront=411 sideBack=742
+LineDef: v1=249 v2=248 flags=6 special=0 tag=0 sideFront=421 sideBack=412
+LineDef: v1=247 v2=246 flags=4 special=0 tag=0 sideFront=415 sideBack=422
+LineDef: v1=246 v2=198 flags=1 special=0 tag=0 sideFront=416 sideBack=-1
+LineDef: v1=195 v2=247 flags=1 special=0 tag=0 sideFront=417 sideBack=-1
+LineDef: v1=248 v2=246 flags=1 special=0 tag=0 sideFront=419 sideBack=-1
+LineDef: v1=247 v2=249 flags=1 special=0 tag=0 sideFront=420 sideBack=-1
+LineDef: v1=252 v2=251 flags=1 special=0 tag=0 sideFront=423 sideBack=-1
+LineDef: v1=251 v2=260 flags=1 special=0 tag=0 sideFront=424 sideBack=-1
+LineDef: v1=250 v2=243 flags=1 special=0 tag=0 sideFront=425 sideBack=-1
+LineDef: v1=252 v2=272 flags=12 special=0 tag=0 sideFront=426 sideBack=427
+LineDef: v1=255 v2=254 flags=1 special=0 tag=0 sideFront=428 sideBack=-1
+LineDef: v1=253 v2=256 flags=1 special=0 tag=0 sideFront=429 sideBack=-1
+LineDef: v1=256 v2=250 flags=1 special=0 tag=0 sideFront=430 sideBack=-1
+LineDef: v1=253 v2=254 flags=20 special=0 tag=0 sideFront=431 sideBack=435
+LineDef: v1=255 v2=256 flags=12 special=0 tag=0 sideFront=432 sideBack=434
+LineDef: v1=254 v2=258 flags=1 special=0 tag=0 sideFront=433 sideBack=-1
+LineDef: v1=259 v2=255 flags=1 special=0 tag=0 sideFront=436 sideBack=-1
+LineDef: v1=257 v2=268 flags=1 special=0 tag=0 sideFront=437 sideBack=-1
+LineDef: v1=260 v2=259 flags=12 special=0 tag=0 sideFront=438 sideBack=439
+LineDef: v1=258 v2=257 flags=20 special=0 tag=0 sideFront=440 sideBack=441
+LineDef: v1=258 v2=259 flags=1 special=0 tag=0 sideFront=442 sideBack=-1
+LineDef: v1=260 v2=257 flags=1 special=0 tag=0 sideFront=443 sideBack=-1
+LineDef: v1=261 v2=193 flags=1 special=0 tag=0 sideFront=444 sideBack=-1
+LineDef: v1=262 v2=171 flags=1 special=0 tag=0 sideFront=445 sideBack=-1
+LineDef: v1=263 v2=253 flags=1 special=0 tag=0 sideFront=446 sideBack=-1
+LineDef: v1=264 v2=170 flags=1 special=0 tag=0 sideFront=447 sideBack=-1
+LineDef: v1=265 v2=178 flags=1 special=0 tag=0 sideFront=448 sideBack=-1
+LineDef: v1=266 v2=180 flags=1 special=0 tag=0 sideFront=449 sideBack=-1
+LineDef: v1=267 v2=264 flags=1 special=0 tag=0 sideFront=450 sideBack=-1
+LineDef: v1=268 v2=195 flags=1 special=0 tag=0 sideFront=451 sideBack=-1
+LineDef: v1=269 v2=243 flags=12 special=0 tag=0 sideFront=452 sideBack=453
+LineDef: v1=270 v2=269 flags=12 special=0 tag=0 sideFront=454 sideBack=455
+LineDef: v1=271 v2=270 flags=12 special=0 tag=0 sideFront=456 sideBack=457
+LineDef: v1=272 v2=271 flags=12 special=0 tag=0 sideFront=458 sideBack=459
+LineDef: v1=280 v2=387 flags=1 special=0 tag=0 sideFront=460 sideBack=-1
+LineDef: v1=274 v2=278 flags=28 special=0 tag=0 sideFront=461 sideBack=471
+LineDef: v1=275 v2=1 flags=28 special=0 tag=0 sideFront=462 sideBack=463
+LineDef: v1=276 v2=277 flags=28 special=0 tag=0 sideFront=464 sideBack=474
+LineDef: v1=277 v2=283 flags=28 special=0 tag=0 sideFront=465 sideBack=475
+LineDef: v1=278 v2=276 flags=28 special=0 tag=0 sideFront=466 sideBack=472
+LineDef: v1=279 v2=286 flags=12 special=0 tag=0 sideFront=467 sideBack=468
+LineDef: v1=289 v2=280 flags=1 special=0 tag=0 sideFront=469 sideBack=-1
+LineDef: v1=274 v2=341 flags=1 special=0 tag=0 sideFront=470 sideBack=-1
+LineDef: v1=281 v2=341 flags=12 special=0 tag=0 sideFront=476 sideBack=477
+LineDef: v1=282 v2=281 flags=12 special=0 tag=0 sideFront=478 sideBack=479
+LineDef: v1=283 v2=280 flags=28 special=0 tag=0 sideFront=480 sideBack=481
+LineDef: v1=284 v2=282 flags=12 special=0 tag=0 sideFront=482 sideBack=483
+LineDef: v1=285 v2=275 flags=28 special=0 tag=0 sideFront=484 sideBack=485
+LineDef: v1=286 v2=288 flags=12 special=0 tag=0 sideFront=486 sideBack=487
+LineDef: v1=287 v2=285 flags=28 special=0 tag=0 sideFront=488 sideBack=489
+LineDef: v1=288 v2=292 flags=12 special=0 tag=0 sideFront=490 sideBack=491
+LineDef: v1=290 v2=284 flags=12 special=0 tag=0 sideFront=492 sideBack=493
+LineDef: v1=291 v2=287 flags=28 special=0 tag=0 sideFront=494 sideBack=495
+LineDef: v1=292 v2=92 flags=12 special=0 tag=0 sideFront=496 sideBack=497
+LineDef: v1=293 v2=91 flags=4 special=1 tag=0 sideFront=498 sideBack=593
+LineDef: v1=342 v2=324 flags=1 special=0 tag=0 sideFront=499 sideBack=-1
+LineDef: v1=294 v2=323 flags=1 special=0 tag=0 sideFront=500 sideBack=-1
+LineDef: v1=295 v2=319 flags=1 special=0 tag=0 sideFront=501 sideBack=-1
+LineDef: v1=17 v2=16 flags=1 special=0 tag=0 sideFront=502 sideBack=-1
+LineDef: v1=150 v2=154 flags=1 special=0 tag=0 sideFront=503 sideBack=-1
+LineDef: v1=308 v2=317 flags=28 special=0 tag=0 sideFront=504 sideBack=559
+LineDef: v1=309 v2=316 flags=1 special=0 tag=0 sideFront=505 sideBack=-1
+LineDef: v1=310 v2=309 flags=4 special=1 tag=0 sideFront=506 sideBack=507
+LineDef: v1=307 v2=308 flags=28 special=0 tag=0 sideFront=508 sideBack=558
+LineDef: v1=308 v2=312 flags=4 special=0 tag=0 sideFront=509 sideBack=510
+LineDef: v1=306 v2=307 flags=28 special=0 tag=0 sideFront=511 sideBack=557
+LineDef: v1=307 v2=311 flags=4 special=0 tag=0 sideFront=512 sideBack=513
+LineDef: v1=304 v2=306 flags=28 special=0 tag=0 sideFront=514 sideBack=556
+LineDef: v1=305 v2=303 flags=28 special=0 tag=0 sideFront=515 sideBack=565
+LineDef: v1=306 v2=305 flags=4 special=0 tag=0 sideFront=516 sideBack=517
+LineDef: v1=303 v2=302 flags=1 special=0 tag=0 sideFront=518 sideBack=-1
+LineDef: v1=301 v2=304 flags=1 special=0 tag=0 sideFront=519 sideBack=-1
+LineDef: v1=304 v2=303 flags=4 special=0 tag=0 sideFront=520 sideBack=521
+LineDef: v1=300 v2=301 flags=1 special=0 tag=0 sideFront=522 sideBack=-1
+LineDef: v1=302 v2=299 flags=1 special=0 tag=0 sideFront=523 sideBack=-1
+LineDef: v1=301 v2=302 flags=4 special=0 tag=0 sideFront=524 sideBack=525
+LineDef: v1=299 v2=298 flags=1 special=0 tag=0 sideFront=526 sideBack=-1
+LineDef: v1=297 v2=300 flags=1 special=0 tag=0 sideFront=527 sideBack=-1
+LineDef: v1=300 v2=299 flags=4 special=0 tag=0 sideFront=528 sideBack=529
+LineDef: v1=298 v2=296 flags=1 special=0 tag=0 sideFront=530 sideBack=-1
+LineDef: v1=296 v2=321 flags=28 special=11 tag=0 sideFront=531 sideBack=589
+LineDef: v1=297 v2=298 flags=12 special=0 tag=0 sideFront=532 sideBack=533
+LineDef: v1=311 v2=305 flags=28 special=0 tag=0 sideFront=534 sideBack=566
+LineDef: v1=312 v2=311 flags=28 special=0 tag=0 sideFront=535 sideBack=567
+LineDef: v1=313 v2=309 flags=17 special=0 tag=0 sideFront=536 sideBack=-1
+LineDef: v1=310 v2=314 flags=17 special=0 tag=0 sideFront=537 sideBack=-1
+LineDef: v1=315 v2=310 flags=1 special=0 tag=0 sideFront=538 sideBack=-1
+LineDef: v1=316 v2=318 flags=1 special=0 tag=0 sideFront=539 sideBack=-1
+LineDef: v1=314 v2=320 flags=1 special=0 tag=0 sideFront=540 sideBack=-1
+LineDef: v1=313 v2=314 flags=4 special=1 tag=0 sideFront=541 sideBack=542
+LineDef: v1=317 v2=318 flags=12 special=0 tag=0 sideFront=546 sideBack=543
+LineDef: v1=317 v2=315 flags=1 special=0 tag=0 sideFront=544 sideBack=-1
+LineDef: v1=318 v2=312 flags=28 special=0 tag=0 sideFront=545 sideBack=568
+LineDef: v1=319 v2=313 flags=1 special=0 tag=0 sideFront=547 sideBack=-1
+LineDef: v1=320 v2=294 flags=1 special=0 tag=0 sideFront=548 sideBack=-1
+LineDef: v1=319 v2=320 flags=12 special=0 tag=0 sideFront=550 sideBack=549
+LineDef: v1=321 v2=297 flags=1 special=0 tag=0 sideFront=551 sideBack=-1
+LineDef: v1=323 v2=317 flags=1 special=0 tag=0 sideFront=552 sideBack=-1
+LineDef: v1=304 v2=322 flags=1 special=0 tag=0 sideFront=553 sideBack=-1
+LineDef: v1=323 v2=322 flags=28 special=0 tag=0 sideFront=554 sideBack=560
+LineDef: v1=322 v2=293 flags=1 special=0 tag=0 sideFront=555 sideBack=-1
+LineDef: v1=318 v2=325 flags=1 special=0 tag=0 sideFront=561 sideBack=-1
+LineDef: v1=324 v2=303 flags=1 special=0 tag=0 sideFront=562 sideBack=-1
+LineDef: v1=324 v2=325 flags=28 special=0 tag=0 sideFront=563 sideBack=569
+LineDef: v1=325 v2=295 flags=1 special=0 tag=0 sideFront=564 sideBack=-1
+LineDef: v1=328 v2=330 flags=1 special=0 tag=0 sideFront=570 sideBack=-1
+LineDef: v1=327 v2=333 flags=1 special=0 tag=0 sideFront=571 sideBack=-1
+LineDef: v1=326 v2=328 flags=4 special=0 tag=0 sideFront=572 sideBack=594
+LineDef: v1=330 v2=338 flags=1 special=0 tag=0 sideFront=573 sideBack=-1
+LineDef: v1=340 v2=336 flags=1 special=0 tag=0 sideFront=574 sideBack=-1
+LineDef: v1=331 v2=343 flags=1 special=0 tag=0 sideFront=575 sideBack=-1
+LineDef: v1=327 v2=353 flags=28 special=0 tag=0 sideFront=576 sideBack=578
+LineDef: v1=329 v2=43 flags=1 special=0 tag=0 sideFront=577 sideBack=-1
+LineDef: v1=332 v2=329 flags=1 special=0 tag=0 sideFront=579 sideBack=-1
+LineDef: v1=333 v2=337 flags=1 special=0 tag=0 sideFront=580 sideBack=-1
+LineDef: v1=334 v2=332 flags=1 special=0 tag=0 sideFront=581 sideBack=-1
+LineDef: v1=335 v2=326 flags=1 special=0 tag=0 sideFront=582 sideBack=-1
+LineDef: v1=336 v2=334 flags=1 special=0 tag=0 sideFront=583 sideBack=-1
+LineDef: v1=337 v2=335 flags=1 special=0 tag=0 sideFront=584 sideBack=-1
+LineDef: v1=296 v2=339 flags=1 special=0 tag=0 sideFront=585 sideBack=-1
+LineDef: v1=338 v2=321 flags=1 special=0 tag=0 sideFront=586 sideBack=-1
+LineDef: v1=338 v2=339 flags=28 special=0 tag=0 sideFront=587 sideBack=590
+LineDef: v1=339 v2=331 flags=1 special=0 tag=0 sideFront=588 sideBack=-1
+LineDef: v1=293 v2=328 flags=1 special=0 tag=0 sideFront=591 sideBack=-1
+LineDef: v1=326 v2=91 flags=1 special=0 tag=0 sideFront=592 sideBack=-1
+LineDef: v1=343 v2=342 flags=1 special=0 tag=0 sideFront=595 sideBack=-1
+LineDef: v1=341 v2=340 flags=1 special=0 tag=0 sideFront=596 sideBack=-1
+LineDef: v1=343 v2=340 flags=4 special=0 tag=0 sideFront=597 sideBack=598
+LineDef: v1=341 v2=342 flags=4 special=1 tag=0 sideFront=599 sideBack=600
+LineDef: v1=344 v2=379 flags=1 special=0 tag=0 sideFront=601 sideBack=-1
+LineDef: v1=345 v2=344 flags=1 special=0 tag=0 sideFront=602 sideBack=-1
+LineDef: v1=346 v2=345 flags=4 special=0 tag=0 sideFront=603 sideBack=643
+LineDef: v1=347 v2=346 flags=4 special=0 tag=0 sideFront=604 sideBack=644
+LineDef: v1=348 v2=347 flags=4 special=0 tag=0 sideFront=605 sideBack=645
+LineDef: v1=349 v2=503 flags=1 special=0 tag=0 sideFront=606 sideBack=-1
+LineDef: v1=1 v2=350 flags=1 special=0 tag=0 sideFront=607 sideBack=-1
+LineDef: v1=350 v2=349 flags=1 special=0 tag=0 sideFront=608 sideBack=-1
+LineDef: v1=351 v2=274 flags=1 special=0 tag=0 sideFront=609 sideBac=-1
+LineDef: v1=355 v2=357 flags=20 special=0 tag=0 sideFront=610 sideBack=617
+LineDef: v1=353 v2=356 flags=4 special=0 tag=0 sideFront=611 sideBack=619
+LineDef: v1=352 v2=355 flags=4 special=0 tag=0 sideFront=612 sideBack=618
+LineDef: v1=353 v2=354 flags=14 special=62 tag=2 sideFront=613 sideBack=614
+LineDef: v1=354 v2=329 flags=28 special=0 tag=0 sideFront=615 sideBack=616
+LineDef: v1=356 v2=352 flags=20 special=0 tag=0 sideFront=620 sideBack=621
+LineDef: v1=357 v2=354 flags=4 special=0 tag=0 sideFront=622 sideBack=623
+LineDef: v1=359 v2=358 flags=1 special=0 tag=0 sideFront=624 sideBack=-1
+LineDef: v1=360 v2=359 flags=1 special=0 tag=0 sideFront=625 sideBack=-1
+LineDef: v1=361 v2=360 flags=1 special=0 tag=0 sideFront=626 sideBack=-1
+LineDef: v1=362 v2=361 flags=1 special=0 tag=0 sideFront=627 sideBack=-1
+LineDef: v1=363 v2=364 flags=1 special=0 tag=0 sideFront=628 sideBack=-1
+LineDef: v1=243 v2=363 flags=1 special=0 tag=0 sideFront=629 sideBack=-1
+LineDef: v1=358 v2=369 flags=1 special=0 tag=0 sideFront=630 sideBack=-1
+LineDef: v1=364 v2=365 flags=1 special=0 tag=0 sideFront=631 sideBack=-1
+LineDef: v1=365 v2=366 flags=1 special=0 tag=0 sideFront=632 sideBack=-1
+LineDef: v1=366 v2=362 flags=1 special=0 tag=0 sideFront=635 sideBack=-1
+LineDef: v1=367 v2=241 flags=12 special=0 tag=0 sideFront=636 sideBack=637
+LineDef: v1=368 v2=241 flags=1 special=0 tag=0 sideFront=638 sideBack=-1
+LineDef: v1=369 v2=368 flags=1 special=103 tag=3 sideFront=639 sideBack=-1
+LineDef: v1=371 v2=345 flags=1 special=0 tag=0 sideFront=640 sideBack=-1
+LineDef: v1=348 v2=370 flags=1 special=0 tag=0 sideFront=641 sideBack=-1
+LineDef: v1=370 v2=371 flags=1 special=0 tag=0 sideFront=642 sideBack=-1
+LineDef: v1=375 v2=374 flags=6 special=62 tag=6 sideFront=646 sideBack=679
+LineDef: v1=374 v2=373 flags=1 special=0 tag=0 sideFront=647 sideBack=-1
+LineDef: v1=373 v2=382 flags=1 special=0 tag=0 sideFront=648 sideBack=-1
+LineDef: v1=372 v2=377 flags=1 special=0 tag=0 sideFront=649 sideBack=-1
+LineDef: v1=378 v2=375 flags=1 special=0 tag=0 sideFront=650 sideBack=-1
+LineDef: v1=377 v2=376 flags=1 special=0 tag=0 sideFront=651 sideBack=-1
+LineDef: v1=378 v2=376 flags=12 special=62 tag=4 sideFront=659 sideBack=652
+LineDef: v1=377 v2=375 flags=4 special=88 tag=4 sideFront=653 sideBack=654
+LineDef: v1=379 v2=378 flags=1 special=0 tag=0 sideFront=655 sideBack=-1
+LineDef: v1=376 v2=351 flags=1 special=0 tag=0 sideFront=656 sideBack=-1
+LineDef: v1=379 v2=351 flags=12 special=0 tag=0 sideFront=657 sideBack=658
+LineDef: v1=382 v2=381 flags=1 special=0 tag=0 sideFront=660 sideBack=-1
+LineDef: v1=380 v2=383 flags=1 special=0 tag=0 sideFront=661 sideBack=-1
+LineDef: v1=382 v2=383 flags=28 special=0 tag=0 sideFront=662 sideBack=667
+LineDef: v1=381 v2=75 flags=1 special=0 tag=0 sideFront=663 sideBack=-1
+LineDef: v1=383 v2=372 flags=1 special=0 tag=0 sideFront=664 sideBack=-1
+LineDef: v1=380 v2=381 flags=28 special=0 tag=0 sideFront=665 sideBack=666
+LineDef: v1=387 v2=386 flags=1 special=0 tag=0 sideFront=668 sideBack=-1
+LineDef: v1=385 v2=384 flags=1 special=0 tag=0 sideFront=669 sideBack=-1
+LineDef: v1=385 v2=386 flags=12 special=0 tag=0 sideFront=670 sideBack=675
+LineDef: v1=384 v2=273 flags=1 special=0 tag=0 sideFront=671 sideBack=-1
+LineDef: v1=386 v2=289 flags=1 special=0 tag=0 sideFront=672 sideBack=-1
+LineDef: v1=387 v2=384 flags=28 special=0 tag=0 sideFront=673 sideBack=674
+LineDef: v1=389 v2=388 flags=1 special=0 tag=0 sideFront=676 sideBack=-1
+LineDef: v1=388 v2=374 flags=1 special=0 tag=0 sideFront=677 sideBack=-1
+LineDef: v1=375 v2=389 flags=1 special=0 tag=0 sideFront=678 sideBack=-1
+LineDef: v1=390 v2=412 flags=12 special=0 tag=0 sideFront=680 sideBack=687
+LineDef: v1=44 v2=327 flags=1 special=0 tag=0 sideFront=681 sideBack=-1
+LineDef: v1=392 v2=391 flags=4 special=0 tag=0 sideFront=682 sideBack=701
+LineDef: v1=419 v2=422 flags=5 special=0 tag=0 sideFront=683 sideBack=704
+LineDef: v1=390 v2=401 flags=1 special=0 tag=0 sideFront=684 sideBack=-1
+LineDef: v1=393 v2=407 flags=1 special=0 tag=0 sideFront=685 sideBack=-1
+LineDef: v1=391 v2=398 flags=4 special=0 tag=0 sideFront=686 sideBack=702
+LineDef: v1=397 v2=394 flags=12 special=0 tag=0 sideFront=693 sideBack=688
+LineDef: v1=395 v2=396 flags=12 special=0 tag=0 sideFront=692 sideBack=689
+LineDef: v1=396 v2=410 flags=1 special=0 tag=0 sideFront=690 sideBack=-1
+LineDef: v1=397 v2=400 flags=1 special=0 tag=0 sideFront=691 sideBack=-1
+LineDef: v1=398 v2=393 flags=4 special=0 tag=0 sideFront=694 sideBack=703
+LineDef: v1=399 v2=405 flags=1 special=0 tag=0 sideFront=695 sideBack=-1
+LineDef: v1=400 v2=244 flags=1 special=0 tag=0 sideFront=696 sideBack=-1
+LineDef: v1=401 v2=396 flags=1 special=0 tag=0 sideFront=697 sideBack=-1
+LineDef: v1=403 v2=402 flags=1 special=0 tag=0 sideFront=698 sideBack=-1
+LineDef: v1=402 v2=393 flags=1 special=0 tag=0 sideFront=699 sideBack=-1
+LineDef: v1=392 v2=403 flags=1 special=0 tag=0 sideFront=700 sideBack=-1
+LineDef: v1=404 v2=440 flags=1 special=0 tag=0 sideFront=705 sideBack=-1
+LineDef: v1=405 v2=409 flags=1 special=0 tag=0 sideFront=706 sideBack=-1
+LineDef: v1=406 v2=248 flags=1 special=0 tag=0 sideFront=707 sideBack=-1
+LineDef: v1=407 v2=411 flags=1 special=0 tag=0 sideFront=708 sideBack=-1
+LineDef: v1=408 v2=406 flags=1 special=0 tag=0 sideFront=709 sideBack=-1
+LineDef: v1=409 v2=390 flags=1 special=0 tag=0 sideFront=710 sideBack=-1
+LineDef: v1=410 v2=404 flags=1 special=0 tag=0 sideFront=711 sideBack=-1
+LineDef: v1=411 v2=397 flags=1 special=0 tag=0 sideFront=712 sideBack=-1
+LineDef: v1=413 v2=244 flags=12 special=0 tag=0 sideFront=713 sideBack=714
+LineDef: v1=414 v2=413 flags=1 special=0 tag=0 sideFront=715 sideBack=-1
+LineDef: v1=415 v2=416 flags=1 special=0 tag=0 sideFront=716 sideBack=-1
+LineDef: v1=416 v2=417 flags=1 special=0 tag=0 sideFront=717 sideBack=-1
+LineDef: v1=417 v2=395 flags=1 special=0 tag=0 sideFront=718 sideBack=-1
+LineDef: v1=394 v2=415 flags=1 special=0 tag=0 sideFront=719 sideBack=-1
+LineDef: v1=395 v2=418 flags=1 special=0 tag=0 sideFront=720 sideBack=-1
+LineDef: v1=412 v2=414 flags=1 special=0 tag=0 sideFront=721 sideBack=-1
+LineDef: v1=413 v2=419 flags=1 special=0 tag=0 sideFront=722 sideBack=-1
+LineDef: v1=418 v2=412 flags=1 special=0 tag=0 sideFront=723 sideBack=-1
+LineDef: v1=419 v2=394 flags=1 special=0 tag=0 sideFront=724 sideBack=-1
+LineDef: v1=401 v2=421 flags=5 special=0 tag=0 sideFront=725 sideBack=726
+LineDef: v1=420 v2=418 flags=5 special=0 tag=0 sideFront=727 sideBack=728
+LineDef: v1=421 v2=420 flags=5 special=0 tag=0 sideFront=729 sideBack=730
+LineDef: v1=422 v2=445 flags=5 special=0 tag=0 sideFront=731 sideBack=732
+LineDef: v1=426 v2=425 flags=1 special=0 tag=0 sideFront=733 sideBack=-1
+LineDef: v1=425 v2=442 flags=1 special=0 tag=0 sideFront=734 sideBack=-1
+LineDef: v1=423 v2=424 flags=14 special=0 tag=0 sideFront=748 sideBack=735
+LineDef: v1=423 v2=426 flags=1 special=0 tag=0 sideFront=736 sideBack=-1
+LineDef: v1=428 v2=430 flags=1 special=0 tag=0 sideFront=737 sideBack=-1
+LineDef: v1=427 v2=245 flags=1 special=0 tag=0 sideFront=738 sideBack=-1
+LineDef: v1=240 v2=428 flags=1 special=0 tag=0 sideFront=739 sideBack=-1
+LineDef: v1=429 v2=427 flags=1 special=0 tag=0 sideFront=740 sideBack=-1
+LineDef: v1=430 v2=429 flags=4 special=26 tag=0 sideFront=741 sideBack=751
+LineDef: v1=424 v2=433 flags=1 special=0 tag=0 sideFront=743 sideBack=-1
+LineDef: v1=432 v2=431 flags=4 special=1 tag=0 sideFront=744 sideBack=752
+LineDef: v1=431 v2=434 flags=1 special=0 tag=0 sideFront=745 sideBack=-1
+LineDef: v1=433 v2=432 flags=1 special=0 tag=0 sideFront=746 sideBack=-1
+LineDef: v1=434 v2=423 flags=1 special=0 tag=0 sideFront=747 sideBack=-1
+LineDef: v1=432 v2=429 flags=17 special=0 tag=0 sideFront=749 sideBack=-1
+LineDef: v1=430 v2=431 flags=17 special=0 tag=0 sideFront=750 sideBack=-1
+LineDef: v1=437 v2=438 flags=12 special=48 tag=0 sideFront=758 sideBack=753
+LineDef: v1=436 v2=437 flags=12 special=48 tag=0 sideFront=759 sideBack=754
+LineDef: v1=435 v2=436 flags=12 special=48 tag=0 sideFront=760 sideBack=755
+LineDef: v1=438 v2=435 flags=12 special=48 tag=0 sideFront=757 sideBack=756
+LineDef: v1=442 v2=441 flags=1 special=0 tag=0 sideFront=761 sideBack=-1
+LineDef: v1=440 v2=439 flags=1 special=0 tag=0 sideFront=762 sideBack=-1
+LineDef: v1=442 v2=439 flags=28 special=0 tag=0 sideFront=763 sideBack=768
+LineDef: v1=441 v2=392 flags=1 special=0 tag=0 sideFront=764 sideBack=-1
+LineDef: v1=439 v2=424 flags=1 special=0 tag=0 sideFront=765 sideBack=-1
+LineDef: v1=440 v2=441 flags=28 special=0 tag=0 sideFront=766 sideBack=767
+LineDef: v1=443 v2=188 flags=1 special=0 tag=0 sideFront=769 sideBack=-1
+LineDef: v1=444 v2=185 flags=1 special=0 tag=0 sideFront=770 sideBack=-1
+LineDef: v1=445 v2=400 flags=5 special=0 tag=0 sideFront=771 sideBack=772
+LineDef: v1=446 v2=163 flags=1 special=0 tag=0 sideFront=773 sideBack=-1
+LineDef: v1=447 v2=446 flags=1 special=0 tag=0 sideFront=774 sideBack=-1
+LineDef: v1=448 v2=155 flags=1 special=0 tag=0 sideFront=775 sideBack=-1
+LineDef: v1=449 v2=10 flags=1 special=0 tag=0 sideFront=776 sideBack=-1
+LineDef: v1=450 v2=146 flags=1 special=0 tag=0 sideFront=777 sideBack=-1
+LineDef: v1=451 v2=9 flags=1 special=0 tag=0 sideFront=778 sideBack=-1
+LineDef: v1=452 v2=0 flags=1 special=0 tag=0 sideFront=779 sideBack=-1
+LineDef: v1=453 v2=4 flags=1 special=0 tag=0 sideFront=780 sideBack=-1
+LineDef: v1=454 v2=455 flags=1 special=0 tag=0 sideFront=781 sideBack=-1
+LineDef: v1=455 v2=453 flags=1 special=0 tag=0 sideFront=782 sideBack=-1
+LineDef: v1=456 v2=93 flags=1 special=0 tag=0 sideFront=783 sideBack=-1
+LineDef: v1=93 v2=458 flags=1 special=0 tag=0 sideFront=784 sideBack=-1
+LineDef: v1=458 v2=457 flags=1 special=0 tag=0 sideFront=785 sideBack=-1
+LineDef: v1=457 v2=13 flags=1 special=0 tag=0 sideFront=786 sideBack=-1
+LineDef: v1=460 v2=93 flags=12 special=0 tag=0 sideFront=788 sideBack=791
+LineDef: v1=13 v2=459 flags=12 special=0 tag=0 sideFront=789 sideBack=792
+LineDef: v1=459 v2=460 flags=12 special=0 tag=0 sideFront=790 sideBack=793
+LineDef: v1=461 v2=12 flags=1 special=0 tag=0 sideFront=794 sideBack=-1
+LineDef: v1=462 v2=161 flags=1 special=0 tag=0 sideFront=795 sideBack=-1
+LineDef: v1=462 v2=463 flags=4 special=0 tag=0 sideFront=811 sideBack=796
+LineDef: v1=463 v2=471 flags=1 special=0 tag=0 sideFront=797 sideBack=-1
+LineDef: v1=470 v2=462 flags=1 special=0 tag=0 sideFront=798 sideBack=-1
+LineDef: v1=469 v2=470 flags=1 special=0 tag=0 sideFront=799 sideBack=-1
+LineDef: v1=470 v2=471 flags=4 special=0 tag=0 sideFront=801 sideBack=800
+LineDef: v1=471 v2=468 flags=1 special=0 tag=0 sideFront=802 sideBack=-1
+LineDef: v1=468 v2=467 flags=1 special=0 tag=0 sideFront=803 sideBack=-1
+LineDef: v1=469 v2=468 flags=4 special=0 tag=0 sideFront=805 sideBack=804
+LineDef: v1=466 v2=469 flags=1 special=0 tag=0 sideFront=806 sideBack=-1
+LineDef: v1=467 v2=465 flags=1 special=0 tag=0 sideFront=807 sideBack=-1
+LineDef: v1=466 v2=467 flags=4 special=0 tag=0 sideFront=809 sideBack=808
+LineDef: v1=464 v2=466 flags=1 special=0 tag=0 sideFront=810 sideBack=-1
+LineDef: v1=473 v2=464 flags=1 special=0 tag=0 sideFront=812 sideBack=-1
+LineDef: v1=464 v2=465 flags=4 special=0 tag=0 sideFront=813 sideBack=816
+LineDef: v1=465 v2=472 flags=1 special=0 tag=0 sideFront=814 sideBack=-1
+LineDef: v1=473 v2=472 flags=4 special=0 tag=0 sideFront=820 sideBack=815
+LineDef: v1=474 v2=475 flags=4 special=0 tag=0 sideFront=825 sideBack=817
+LineDef: v1=474 v2=473 flags=1 special=0 tag=0 sideFront=818 sideBack=-1
+LineDef: v1=472 v2=476 flags=1 special=0 tag=0 sideFront=819 sideBack=-1
+LineDef: v1=476 v2=475 flags=1 special=0 tag=0 sideFront=821 sideBack=-1
+LineDef: v1=477 v2=478 flags=12 special=0 tag=0 sideFront=830 sideBack=822
+LineDef: v1=477 v2=474 flags=1 special=0 tag=0 sideFront=823 sideBack=-1
+LineDef: v1=475 v2=478 flags=1 special=0 tag=0 sideFront=824 sideBack=-1
+LineDef: v1=479 v2=477 flags=1 special=0 tag=0 sideFront=826 sideBack=-1
+LineDef: v1=478 v2=99 flags=1 special=0 tag=0 sideFront=827 sideBack=-1
+LineDef: v1=479 v2=99 flags=30 special=0 tag=0 sideFront=828 sideBack=829
+LineDef: v1=480 v2=399 flags=12 special=0 tag=0 sideFront=834 sideBack=831
+LineDef: v1=480 v2=245 flags=12 special=0 tag=0 sideFront=832 sideBack=833
+LineDef: v1=481 v2=123 flags=1 special=0 tag=0 sideFront=835 sideBack=-1
+LineDef: v1=482 v2=481 flags=1 special=0 tag=0 sideFront=836 sideBack=-1
+LineDef: v1=134 v2=495 flags=1 special=0 tag=0 sideFront=837 sideBack=-1
+LineDef: v1=137 v2=134 flags=22 special=0 tag=0 sideFront=838 sideBack=839
+LineDef: v1=483 v2=496 flags=1 special=0 tag=0 sideFront=840 sideBack=-1
+LineDef: v1=484 v2=104 flags=1 special=0 tag=0 sideFront=841 sideBack=-1
+LineDef: v1=485 v2=105 flags=1 special=0 tag=0 sideFront=842 sideBack=-1
+LineDef: v1=486 v2=498 flags=1 special=0 tag=0 sideFront=843 sideBack=-1
+LineDef: v1=487 v2=491 flags=6 special=1 tag=0 sideFront=844 sideBack=911
+LineDef: v1=488 v2=102 flags=1 special=0 tag=0 sideFront=845 sideBack=-1
+LineDef: v1=489 v2=485 flags=1 special=0 tag=0 sideFront=846 sideBack=-1
+LineDef: v1=490 v2=489 flags=1 special=0 tag=0 sideFront=847 sideBack=-1
+LineDef: v1=491 v2=492 flags=1 special=0 tag=0 sideFront=848 sideBack=-1
+LineDef: v1=492 v2=490 flags=1 special=0 tag=0 sideFront=849 sideBack=-1
+LineDef: v1=493 v2=130 flags=1 special=0 tag=0 sideFront=850 sideBack=-1
+LineDef: v1=494 v2=128 flags=1 special=0 tag=0 sideFront=851 sideBack=-1
+LineDef: v1=495 v2=103 flags=1 special=0 tag=0 sideFront=852 sideBack=-1
+LineDef: v1=496 v2=137 flags=1 special=0 tag=0 sideFront=853 sideBack=-1
+LineDef: v1=499 v2=55 flags=1 special=0 tag=0 sideFront=854 sideBack=-1
+LineDef: v1=497 v2=106 flags=1 special=0 tag=0 sideFront=855 sideBack=-1
+LineDef: v1=500 v2=499 flags=12 special=0 tag=0 sideFront=856 sideBack=857
+LineDef: v1=498 v2=497 flags=30 special=0 tag=0 sideFront=858 sideBack=859
+LineDef: v1=498 v2=499 flags=1 special=0 tag=0 sideFront=860 sideBack=-1
+LineDef: v1=500 v2=497 flags=1 special=0 tag=0 sideFront=861 sideBack=-1
+LineDef: v1=503 v2=502 flags=1 special=0 tag=0 sideFront=862 sideBack=-1
+LineDef: v1=502 v2=501 flags=4 special=31 tag=0 sideFront=863 sideBack=878
+LineDef: v1=501 v2=504 flags=1 special=0 tag=0 sideFront=864 sideBack=-1
+LineDef: v1=504 v2=348 flags=1 special=0 tag=0 sideFront=865 sideBack=-1
+LineDef: v1=503 v2=504 flags=12 special=0 tag=0 sideFront=866 sideBack=867
+LineDef: v1=508 v2=531 flags=1 special=0 tag=0 sideFront=868 sideBack=-1
+LineDef: v1=507 v2=506 flags=14 special=0 tag=0 sideFront=869 sideBack=892
+LineDef: v1=506 v2=532 flags=1 special=0 tag=0 sideFront=870 sideBack=-1
+LineDef: v1=505 v2=508 flags=14 special=0 tag=0 sideFront=871 sideBack=888
+LineDef: v1=512 v2=511 flags=4 special=103 tag=1 sideFront=872 sideBack=879
+LineDef: v1=511 v2=510 flags=1 special=0 tag=0 sideFront=873 sideBack=-1
+LineDef: v1=509 v2=510 flags=4 special=0 tag=0 sideFront=883 sideBack=874
+LineDef: v1=509 v2=512 flags=1 special=0 tag=0 sideFront=875 sideBack=-1
+LineDef: v1=502 v2=511 flags=17 special=0 tag=0 sideFront=876 sideBack=-1
+LineDef: v1=512 v2=501 flags=17 special=0 tag=0 sideFront=877 sideBack=-1
+LineDef: v1=510 v2=514 flags=1 special=0 tag=0 sideFront=880 sideBack=-1
+LineDef: v1=513 v2=514 flags=12 special=0 tag=0 sideFront=887 sideBack=881
+LineDef: v1=513 v2=509 flags=1 special=0 tag=0 sideFront=882 sideBack=-1
+LineDef: v1=514 v2=527 flags=1 special=0 tag=0 sideFront=884 sideBack=-1
+LineDef: v1=505 v2=515 flags=1 special=0 tag=0 sideFront=885 sideBack=-1
+LineDef: v1=515 v2=513 flags=1 special=0 tag=0 sideFront=886 sideBack=-1
+LineDef: v1=507 v2=526 flags=1 special=0 tag=0 sideFront=889 sideBack=-1
+LineDef: v1=517 v2=516 flags=4 special=0 tag=0 sideFront=890 sideBack=897
+LineDef: v1=516 v2=525 flags=1 special=0 tag=0 sideFront=891 sideBack=-1
+LineDef: v1=519 v2=528 flags=1 special=0 tag=0 sideFront=893 sideBack=-1
+LineDef: v1=518 v2=519 flags=4 special=0 tag=0 sideFront=894 sideBack=901
+LineDef: v1=517 v2=520 flags=1 special=0 tag=0 sideFront=895 sideBack=-1
+LineDef: v1=520 v2=518 flags=1 special=0 tag=0 sideFront=896 sideBack=-1
+LineDef: v1=518 v2=522 flags=1 special=0 tag=0 sideFront=898 sideBack=-1
+LineDef: v1=522 v2=521 flags=4 special=0 tag=0 sideFront=899 sideBack=905
+LineDef: v1=521 v2=519 flags=1 special=0 tag=0 sideFront=900 sideBack=-1
+LineDef: v1=524 v2=521 flags=1 special=0 tag=0 sideFront=902 sideBack=-1
+LineDef: v1=523 v2=524 flags=4 special=1 tag=0 sideFront=903 sideBack=910
+LineDef: v1=522 v2=523 flags=1 special=0 tag=0 sideFront=904 sideBack=-1
+LineDef: v1=525 v2=506 flags=1 special=0 tag=0 sideFront=906 sideBack=-1
+LineDef: v1=526 v2=517 flags=1 special=0 tag=0 sideFront=907 sideBack=-1
+LineDef: v1=523 v2=491 flags=17 special=0 tag=0 sideFront=908 sideBack=-1
+LineDef: v1=487 v2=524 flags=17 special=0 tag=0 sideFront=909 sideBack=-1
+LineDef: v1=515 v2=527 flags=4 special=0 tag=0 sideFront=914 sideBack=912
+LineDef: v1=527 v2=508 flags=1 special=0 tag=0 sideFront=913 sideBack=-1
+LineDef: v1=528 v2=516 flags=1 special=0 tag=0 sideFront=915 sideBack=-1
+LineDef: v1=529 v2=507 flags=1 special=0 tag=0 sideFront=916 sideBack=-1
+LineDef: v1=530 v2=505 flags=1 special=0 tag=0 sideFront=917 sideBack=-1
+LineDef: v1=531 v2=529 flags=1 special=0 tag=0 sideFront=918 sideBack=-1
+LineDef: v1=532 v2=530 flags=1 special=0 tag=0 sideFront=919 sideBack=-1
+LineDef: v1=535 v2=536 flags=4 special=0 tag=0 sideFront=927 sideBack=920
+LineDef: v1=534 v2=535 flags=4 special=0 tag=0 sideFront=926 sideBack=921
+LineDef: v1=533 v2=534 flags=4 special=0 tag=0 sideFront=924 sideBack=922
+LineDef: v1=536 v2=533 flags=4 special=0 tag=0 sideFront=925 sideBack=923
