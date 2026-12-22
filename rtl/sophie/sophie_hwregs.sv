@@ -83,7 +83,7 @@ module sophie_hwregs (
 
     output logic [31:0] blitter_cmd,
     output logic        blitter_cmd_valid,
-    input  logic [7:0]  blitter_free,
+    input  logic [9:0]  blitter_free,
 
     output logic [9:0]  mouse_x,
     output logic [9:0]  mouse_y,
@@ -264,7 +264,7 @@ always_ff @(posedge clock) begin
                         sdcard_rx_data <= 32'hFFFFFFFF;
                       end
             16'h0054: aux_hwregs_rdata <= {6'b0, copperlist_addr};
-            16'h0058: aux_hwregs_rdata <= {24'b0, blitter_free};
+            16'h0058: aux_hwregs_rdata <= {22'b0, blitter_free};
             16'h0060: begin
                 aux_hwregs_rdata <= usb_fifo_rx_empty ? 32'hffffffff : {23'b0, usb_fifo_rx_data};
             end

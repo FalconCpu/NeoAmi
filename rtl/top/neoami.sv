@@ -309,7 +309,7 @@ logic [31:0]     aux_gemma_rdata;
 
 logic [31:0]     blitter_cmd;
 logic            blitter_cmd_valid;
-logic [7:0]      blitter_free;
+logic [9:0]      blitter_free;
 
 logic [9:0] mouse_x;
 logic [9:0] mouse_y;

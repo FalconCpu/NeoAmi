@@ -19,7 +19,7 @@ module gemma (
     // BLITTER interface
     input logic [31:0]  blitter_cmd,
     input logic         blitter_cmd_valid,
-    output logic [7:0]  blitter_free,
+    output logic [9:0]  blitter_free,
 
     // SDRAM interface
     output logic         gemma_sdram_req,     // Request signal to the SDRAM controller
@@ -214,11 +214,11 @@ gemma_triangle_setup  gemma_triangle_setup_inst (
 //                  SDRAM Arbiter
 // =============================================================
 
-logic         br_sdram_req;
+logic         br_sdram_req = 1'b0;
 logic         br_sdram_ack;
-logic [25:0]  br_sdram_addr;
+logic [25:0]  br_sdram_addr = 26'b0;
 logic [1:0]   br_sdram_rvalid;
-logic [4:0]   br_sdram_tag;
+logic [4:0]   br_sdram_tag = 5'b0;
 logic [4:0]   br_sdram_rtag;
 logic [31:0]  br_sdram_rdata;
 
@@ -278,22 +278,23 @@ gemma_sdram_arb  gemma_sdram_arb_inst (
 blitter  blitter_inst (
     .clock(clock),
     .reset(reset),
-    .blitter_cmd(blitter_cmd),
-    .blitter_cmd_valid(blitter_cmd_valid),
-    .blitter_free(blitter_free),
-    .br_sdram_req(br_sdram_req),
-    .br_sdram_ack(br_sdram_ack),
-    .br_sdram_addr(br_sdram_addr),
-    .br_sdram_tag(br_sdram_tag),
-    .br_sdram_rvalid(br_sdram_rvalid),
-    .br_sdram_rdata(br_sdram_rdata),
-    .br_sdram_rtag(br_sdram_rtag),
-    .bw_sdram_req(bw_sdram_req),
-    .bw_sdram_ack(bw_sdram_ack),
-    .bw_sdram_addr(bw_sdram_addr),
-    .bw_sdram_wdata(bw_sdram_wdata),
-    .bw_sdram_strb(bw_sdram_strb)
+    .hwregs_blit_valid(blitter_cmd_valid),
+    .hwregs_blit_command(blitter_cmd),
+    .hwregs_blit_privaledge(1'b1),
+    .blit_fifo_slots_free(blitter_free),
+    .blitr_sdram_request(),
+    .blitr_sdram_address(),
+    .blitr_sdram_ready(1'b0),
+    .blitr_sdram_rvalid(1'b0),
+    .blitr_sdram_rdata(32'b0),
+    .blitr_sdram_raddress(26'b0),
+    .blitr_sdram_complete(1'b0),
+    .blitw_sdram_request(bw_sdram_req),
+    .blitw_sdram_ready(bw_sdram_ack),
+    .blitw_sdram_address(bw_sdram_addr),
+    .blitw_sdram_wstrb(bw_sdram_strb),
+    .blitw_sdram_wdata(bw_sdram_wdata),
+    .fault_detected()
   );
-
 
 endmodule

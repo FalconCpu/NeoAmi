@@ -54,6 +54,44 @@ module gemma_sdram_arb (
     input  logic [31:0]  gemma_sdram_rdata    // Data read from the SDRAM
 );
 
+// synthesis translate_off
+integer gemma_sdram_transaction;
+initial gemma_sdram_transaction = 0;
+
+always_ff @(posedge clock) begin
+    if (reset) begin
+        gemma_sdram_transaction = 0;
+    end else begin
+        if (br_sdram_ack) begin
+            $display("%0t GEMMA_SDRAM %0d READ  BLITTER_DATA addr=%06x tag=%05x",
+                     $time, gemma_sdram_transaction, br_sdram_addr, br_sdram_tag);
+            gemma_sdram_transaction = gemma_sdram_transaction + 1;
+        end
+        if (bc_sdram_ack) begin
+            $display("%0t GEMMA_SDRAM %0d READ  BLITTER_CTRL addr=%06x",
+                     $time, gemma_sdram_transaction, bc_sdram_addr);
+            gemma_sdram_transaction = gemma_sdram_transaction + 1;
+        end
+        if (ts_sdram_ack) begin
+            $display("%0t GEMMA_SDRAM %0d WRITE TRIANGLE     addr=%06x strb=%04x data=%032x",
+                     $time, gemma_sdram_transaction, ts_sdram_addr,
+                     ts_sdram_strb, ts_sdram_wdata);
+            gemma_sdram_transaction = gemma_sdram_transaction + 1;
+        end
+        if (bw_sdram_ack) begin
+            $display("%0t GEMMA_SDRAM %0d WRITE BLITTER      addr=%06x strb=%04x data=%032x",
+                     $time, gemma_sdram_transaction, bw_sdram_addr,
+                     bw_sdram_strb, bw_sdram_wdata);
+            gemma_sdram_transaction = gemma_sdram_transaction + 1;
+        end
+        if (gemma_sdram_rvalid != 2'b00) begin
+            $display("%0t GEMMA_SDRAM_RESPONSE valid=%02b tag=%02x data=%08x",
+                     $time, gemma_sdram_rvalid, gemma_sdram_rtag, gemma_sdram_rdata);
+        end
+    end
+end
+// synthesis translate_on
+
 always_comb begin
     ts_sdram_ack = 1'b0;
     bc_sdram_ack = 1'b0;

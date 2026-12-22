@@ -1,0 +1,439 @@
+var roadBitmap : Pointer<Char>
+var keyboard : Keyboard
+
+struct PathElement(startPos:Float, endPos:Float, curvature:Float, slope:Float)
+struct PathWidth(startPos:Float, width:Float, changeDist:Float)
+struct SceneryObject(pos:Float, x:Float, y:Float, type:Int, pal:Int, props:Int)
+
+const SCREEN_WIDTH = 640
+const SCREEN_HEIGHT = 480
+
+const levelNames = const Array<String> [
+    "Coconut Beach",
+    "Devil's Canyon",
+    "Gateway",
+    "Cloudy Mountain",
+    "Alps",
+    "Desert",
+    "Seaside Town",
+    "Wheat Field",
+    "Old Capital",
+    "Wilderness",
+    "Lakeside",
+    "Autobahn",
+    "Desolation Hill",
+    "Death Valley",
+    "Vineyard" ]
+
+
+class Game(val gc:GfxScene, val kb:Keyboard)
+    val screenCenterX = 320.0
+    val screenCenterY = 240.0
+    var focalLength = 40.0
+    val cameraY = 3.0
+    var cameraZ = 0.2
+    val stripeLength = 0.6
+    var carX = 0.0      # car position relative to center of road
+    var carZ = 0.0      # car position along the road
+    var cameraTilt = 0.0
+    var carTurning = 0
+    var level = 0
+    var allGameMap : Array<Array<PathElement>>
+    var allWidthMap : Array<Array<PathWidth>>
+    var allSlopeMap : Array<Array<Float>>
+    var allScenery: Array<Array<SceneryObject>>
+    var gameMap : Array<PathElement>
+    var widthMap : Array<PathWidth>
+    var slopeMap : Array<Float>
+    var scenery : Array<SceneryObject>
+
+    var sprites : Array<Image>
+    var backgroundImage : Array<Image>
+    
+    var speed = 0.0         # speed along the road
+    var smokeCounter = 0
+    var doubleBufferPhase = 0
+    var totalPathDistance = 0.0
+    var flipState = 0    # 0= normal, 1=spinning, 2=flipping
+    var flipCounter = 0
+    var leftWheelOffRoad = false
+    var rightWheelOffRoad = false
+    var laps = 0
+    var lastBreak = false
+    var gear = 1
+    var engineVol = 64
+    var backgroundOffset = new Array<Float>(2)
+    var startTimer = 200
+    var rank = 1
+    var score = 0
+
+    val scanZ = new Array<Float>(480)              # Z distance for each screen row
+    val roadWidthOnScreen = new Array<Float>(480)  # Road width in pixels for each screen row
+    val roadCenter = new Array<Float>(480)         # Road center X position for each screen row
+    var horizonRow = 480                           # Row number of horizonRow
+    
+    val roadX = new Array<Float>(256)      # Compute road world coordinates as function of Z
+    val roadY = new Array<Float>(256)      # Compute road world coordinates as function of Z
+    val roadWidth = new Array<Float>(256)  # Compute road width as function of Z
+    val occlusionY = new Array<Int>(256)   # Occlusion Y for each road Z position
+
+    var copperList : List<Int>
+
+    fun loadGameMap()
+        val file = loadFile("outrun/level_path.bin")
+        if file is Error
+            kprintf("Error loading path elements file outrun/level_path.bin\n")
+            abort(1)
+        var address = unsafe(file as Int)
+        allGameMap = new Array<Array<PathElement>>(18)
+        allWidthMap = new Array<Array<PathWidth>>(18)
+        allScenery = new Array<Array<SceneryObject>>(18)
+        allSlopeMap = new Array<Array<Float>>(18)
+        for level in 0..17
+            kprintf("Loading level %d path data from address %x\n", level, address)
+            allGameMap[level] = unsafe((address)+4) as Array<PathElement> # First 4 bytes in file are length, then the array
+            address += 4 + (allGameMap[level].length * 16)
+            kprintf("Loading width map for level %d from address %x\n", level, address)
+            allWidthMap[level] = unsafe((address + 4) as Array<PathWidth>)
+            address += 4 + (allWidthMap[level].length * 12)
+            kprintf("Loading scenery for level %d from address %x\n", level, address)
+            allScenery[level] = unsafe((address + 4) as Array<SceneryObject>)
+            address += 4 + (allScenery[level].length * 24)
+            kprintf("Loading slope map for level %d from address %x\n", level, address)
+            allSlopeMap[level] = unsafe((address + 4) as Array<Float>)
+            address += 4 + (allSlopeMap[level].length * 4)
+        kprintf("Finished loading path data %x\n",allGameMap[0])
+        totalPathDistance = allGameMap[0][allGameMap[0].length-1].endPos
+
+    var printCounter = 0
+
+    var currentCurveIndex = 0
+    fun getPathCurvature(distance:Float) -> (Float,Float)
+        val dist = if distance>totalPathDistance then distance - totalPathDistance else distance
+        if (dist<gameMap[currentCurveIndex].startPos)
+            currentCurveIndex = 0
+        while dist>gameMap[currentCurveIndex].endPos and currentCurveIndex<gameMap.length-1
+            currentCurveIndex += 1
+        return (gameMap[currentCurveIndex].curvature, slopeMap[(distance as Int)%slopeMap.length])
+
+
+    var currentWidthIndex = 0
+    fun getPathWidth(distance:Float) -> Float
+        val dist = if distance>totalPathDistance then distance - totalPathDistance else distance
+        if (dist<widthMap[currentWidthIndex].startPos)
+            currentWidthIndex = 0
+        while currentWidthIndex!=widthMap.length-1 and dist>=widthMap[currentWidthIndex+1].startPos
+            currentWidthIndex += 1
+        val distIntoSegment = dist - widthMap[currentWidthIndex].startPos
+        val changeDist = widthMap[currentWidthIndex].changeDist
+        val thisWidth = widthMap[currentWidthIndex].width
+        if distIntoSegment<changeDist
+            val prevWidth = widthMap[currentWidthIndex-1].width
+            val widthChange = thisWidth - prevWidth
+            val width = prevWidth + (widthChange * (distIntoSegment / changeDist))
+            # kprintf("Width at distance %f is %f (segment=%d distIntoSegment=%f prev=%f this=%f changeDist %f)\n", distance, width, currentWidthIndex, distIntoSegment, prevWidth, thisWidth,  changeDist)
+            return width
+        else
+            return thisWidth
+
+    fun calcRoadCoords()
+        # Calculate road world coordinates for each Z distance (in steps of 0.2)
+        kprintf("here 0\n")
+        var x = carX
+        var dx = 0.0
+        var y = 0.0
+        var z = carZ
+        var section = 0
+        while z>gameMap[section].endPos and section<gameMap.length-1
+            section += 1
+        kprintf("here 1\n")
+        for i in 0..<256
+            if z>totalPathDistance
+                z = z - totalPathDistance
+            z = z + 0.2
+
+            val curve = gameMap[section].curvature
+            kprintf("here 2\n")
+
+            if z<gameMap[section].endPos
+                # Increment fits in this section
+                x = x + dx*0.2 + 0.5 * curve * 0.04
+                dx = dx + curve * 0.2
+            else
+                # Increment crosses into next section
+                val t = (gameMap[section].endPos - (z - 0.2)) # fraction of increment in this section
+                x = x + dx * t + 0.5 * curve * t * t
+                dx = dx + curve * t
+                section = if section<gameMap.length-1 then section + 1 else 0
+                val remainingT = 0.2 - t
+                val nextCurve = gameMap[section].curvature
+                x = x + dx * remainingT + 0.5 * nextCurve * remainingT * remainingT
+                dx = dx + nextCurve * remainingT
+
+            kprintf("here 3\n")
+            # Interpolate slope at this Z
+            val t = (z - (z as Int) as Float)
+            val index1 = (z as Int) % slopeMap.length
+            val slope1 = slopeMap[index1]
+            val index2 = (index1 + 1) % slopeMap.length
+            val slope2 = slopeMap[index2]
+            val slope = slope1*(1.0 - t) + (slope2* t)
+            y = y + (slope - cameraTilt) * 0.2
+
+            # Adjust camera tilt
+            if i=0 
+                cameraTilt = cameraTilt * 0.9 + slope * 0.1
+
+            kprintf("here 4\n")
+            roadX[i] = x
+            roadY[i] = y
+            roadWidth[i] = getPathWidth(z)
+
+    fun interpolateRoadCoords(z:Float) -> (Float, Float)
+        # interpolate road coordinates at arbitrary Z
+        val index = (z / 0.2) as Int
+        if index>=255
+            return (roadX[255], roadY[255])
+        val t = (z - (index as Float)*0.2) / 0.2
+        val x = roadX[index] + t * (roadX[index+1] - roadX[index])
+        val y = roadY[index] + t * (roadY[index+1] - roadY[index])
+        return (x, y)
+
+    fun drawRoad()
+        #kprintf("\n\nDrawing road at distanceIntoSegment %f map index %d\n", distanceIntoSegment, currentMapIndex)
+        # walk along the road in Z
+        horizonRow = SCREEN_HEIGHT        # Check that we haven't occluded everything
+        # var objectIndex = 0
+
+        var prevScreenY = SCREEN_HEIGHT
+        var prevRoadCenterX = 320.0
+        var prevRoadWidth = 640.0
+        var prevScale = 1.0
+
+        # kprintf("Drawing road width=%f:\n", roadWidth[0])
+        
+        # coordinates along the road
+        for z in 0..<=255
+            # project road segment at distance z onto screen
+            val scale = focalLength / (0.2*z+ cameraZ)
+            val thisScreenY = (screenCenterY - (roadY[z]-cameraY)*scale) as Int
+            val thisRoadCenter = roadX[z]
+            val thisRoadWidth = roadWidth[z]
+
+            if z=0
+                prevScreenY = thisScreenY
+                prevRoadCenterX = thisRoadCenter
+                prevRoadWidth = thisRoadWidth
+                prevScale = scale
+
+            # only draw if we are on screen and haven't already drawn something closer
+            occlusionY[z] = horizonRow
+            if thisScreenY<horizonRow 
+                # Interpolate from last row to this row
+                val numRows = prevScreenY - thisScreenY
+                #kprintf("Interpolating %d rows from %d to %d\n", numRows, prevScreenY, thisScreenY)
+                for iy in 1..<=numRows
+                    #kprintf("  Drawing row %d of %d\n", iy, numRows)
+                    val interpY = prevScreenY - iy
+                    if interpY<0 or interpY>480
+                        continue
+                    val t = (iy as Float) / (numRows as Float)
+                    val interpCenter = prevRoadCenterX + t * (thisRoadCenter - prevRoadCenterX)
+                    val interpWidth = prevRoadWidth + t * (thisRoadWidth - prevRoadWidth)
+                    val interpScale = prevScale + t * (scale - prevScale)
+                    val dist = carZ + 0.2 *z + t * 0.2
+                    val stripePhase = ((dist / stripeLength) as Int)
+                    drawRoadScanLine(interpCenter, interpY, interpWidth, interpScale, stripePhase)
+
+                horizonRow = thisScreenY
+            end if
+            prevRoadCenterX = thisRoadCenter
+            prevRoadWidth = thisRoadWidth
+            prevScreenY = thisScreenY
+            prevScale = scale
+            # kprintf("Projected road z=%d to screenY=%d center=%f width=%f\n", z, thisScreenY, thisRoadCenter, thisRoadWidth)
+        end for
+
+    fun calcRoadEdges (x:Float, width:Float) -> (Float, Float)
+        const laneWidth = 5.0
+        var leftEdgeWorldX = x - 2.2 * laneWidth
+        if width>5.5
+            leftEdgeWorldX = leftEdgeWorldX + (width - 5.6) * laneWidth
+        
+        val rightEdgeWorldX = leftEdgeWorldX + width*laneWidth
+        return (leftEdgeWorldX, rightEdgeWorldX)
+
+
+    fun drawRoadScanLine(x:Float, y:Int, width:Float, scale:Float, stripePhase:Int)
+        kprintf("Drawing road scanline at y=%d with center=%f width=%f scale=%f stripePhase=%d\n", y, x, width, scale, stripePhase)
+        # draw a single scan line of the road
+        # The road coordinates correspond to the center of a 3 lane road. Additional lanes are on the right.
+        # Then the right edge is left edge + width
+        # val (leftEdgeWorldX, rightEdgeWorldX) = calcRoadEdges(x, width)
+
+        # # convert to screen coordinates
+        # val startX = (screenCenterX + leftEdgeWorldX * scale) as Int
+        # val endX = (screenCenterX + rightEdgeWorldX * scale) as Int
+
+        # add entry to copper list for road color at this scanline
+        # val groundPallette = 8*level_palette[3*level]
+        # val groundColorIndex = groundPalettes[groundPallette + ((stripePhase lsr 1)&7)]   # road palette index
+        # copperList.set(y*3+1, groundColorIndex)
+
+        # kprintf("  Road scanline at y=%d center=%f startX=%d endX=%d width=%f scale=%f\n", y, x, startX, endX, width, scale)
+
+        # if startX>=SCREEN_WIDTH or endX<=0
+        #     gc.drawRect(0, y, SCREEN_WIDTH, y+1, 0x00) # all grass
+        #     return
+        # elsif (startX<0 and endX>SCREEN_WIDTH) # all road
+        #     gc.drawRect(0, y, SCREEN_WIDTH, y+1, 0x24)
+        # else 
+        #     val startXClipped = if startX<0 then 0 else startX
+        #     val endXClipped = if endX>SCREEN_WIDTH then SCREEN_WIDTH else endX
+        #     gc.drawRect(0, y, startXClipped, y+1, 0x00)
+        #     gc.drawRect(startXClipped, y, endXClipped, y+1, 0x24) # road
+        #     gc.drawRect(endXClipped, y, SCREEN_WIDTH, y+1, 0x00)
+        
+        # const laneWidth = 5.0
+        # val laneWidthPixels = (laneWidth * scale) as Int
+
+        # if width > 6.0
+        #     # draw central divider
+        #     val divStart = startX + 3 * laneWidthPixels
+        #     val divEnd = endX - 3 * laneWidthPixels
+        #     gc.drawRect(divStart, y, divEnd, y+1, 0x0)
+
+
+        # # draw road stripes
+        # val lineWidth = (0.3 * scale) as Int
+        # if lineWidth<1
+        #     return
+
+        # val num_lanes = width as Int
+        # val lanesOnLeft = if num_lanes>6 then 3 else (num_lanes+1) / 2
+        # val lanesOnRight = if num_lanes>6 then 3 else (num_lanes+1) - lanesOnLeft
+
+        # # draw lane markings
+        # if (stripePhase&2)=0
+        #     for laneIndex in 1..<lanesOnLeft
+        #         val laneX = startX + laneIndex * laneWidthPixels
+        #         gc.drawRect(laneX, y, laneX + lineWidth, y+1, 0x38)
+        #     for laneIndex in 1..<lanesOnRight
+        #         val laneX = endX - laneIndex * laneWidthPixels
+        #         gc.drawRect(laneX, y, laneX + lineWidth, y+1, 0x39)
+        # # draw curbs
+        # val curbColor = if (stripePhase&1)=0 then 0x5F else 0x3F
+        # gc.drawRect(startX-lineWidth, y, startX + lineWidth, y+1, curbColor)
+        # gc.drawRect(endX-lineWidth, y, endX+lineWidth, y+1, curbColor)
+        # if (num_lanes>6)
+        #     # draw outer curbs
+        #     val x1 = startX + 3 * laneWidthPixels
+        #     gc.drawRect(x1- lineWidth, y, x1, y+1, curbColor)
+        #     val x2 = endX - 3 * laneWidthPixels
+        #     gc.drawRect(x2-lineWidth, y, x2, y+1, curbColor)        
+
+
+    fun selectLevel(levelIndex:Int)
+        # if level=15 or rank>10
+        #     gameOver()
+
+        level = levelIndex
+        scenery = allScenery[levelIndex]
+        slopeMap = allSlopeMap[levelIndex]
+        gameMap = allGameMap[levelIndex]
+        widthMap = allWidthMap[levelIndex]
+
+
+
+    fun gameLoop()
+        # Wait for vertical blank
+        # hwregs.seven_seg = hwregs.vga_pos
+        waitVsync()
+        
+        if startTimer>0
+            startTimer = startTimer - 1
+
+
+        # updateCarPosition()
+        # moveNpcVehicles()
+        # val t2 = hwregs.vga_pos
+        calcRoadCoords()
+        # val t3 = hwregs.vga_pos
+        drawRoad()
+        # val t4 = hwregs.vga_pos
+        # drawFrame()
+        # drawNpcVehicles()
+        # drawScenery()
+        # setCopperList(copperList, cameraTilt)
+        # val t5 = hwregs.vga_pos
+        # # kprintf("Frame %d: start=%d calcRoad=%d drawRoad=%d drawFrame=%d end=%d\n", frameNumber, t1, t2, t3, t4, t5)
+        # hwregs.seven_seg = hwregs.vga_pos
+        abort(1)  # Temporary to stop after one frame
+
+
+fun delay(count: Int)
+    for i in 0..count
+        val dummy = 1
+
+fun waitVsync()
+    # hwregs.seven_seg = hwregs.vga_pos
+    # kprintf("\n")
+    # kprintf("VGA position: %d\n", hwregs.vga_pos)
+    while hwregs.vga_pos <=0
+        delay(1000)
+    while hwregs.vga_pos > 0
+        delay(1000)
+
+
+fun main() 
+    keyboard = new Keyboard()
+
+    val rb = loadFile("outrun/road1_padded.bin")
+    if rb is Error
+        kprintf("Failed to load road bitmap %s", rb.description)
+        abort rb
+    roadBitmap = unsafe(rb as Pointer<Char>)
+
+    val gc = new GfxScene()
+    gc.init()
+
+    val game = new Game(gc,keyboard)
+    game.loadGameMap()
+    game.selectLevel(0)
+
+    # Initiaize palette
+    VGA_PALETTE[1] = 0x447700
+    VGA_PALETTE[2] = 0x774400
+    VGA_PALETTE[3] = 0x774477
+    VGA_PALETTE[4] = 0x444477
+    VGA_PALETTE[5] = 0x447744
+    VGA_PALETTE[6] = 0x774444
+    VGA_PALETTE[7] = 0x444444
+    VGA_PALETTE[8] = 0x777777
+
+    var x = 0
+    var dx = 0
+    var dx2 = 0
+
+    game.gameLoop()
+
+    # while(true)
+    #     keyboard.getKey()
+
+    #     if keyboard.keyDown[KEY_SCANCODE_LEFT]
+    #             dx2 -= 1
+    #     if keyboard.keyDown[KEY_SCANCODE_RIGHT]
+    #             dx2 += 1
+    #     x = 0
+    #     dx = 0
+    #     for row in 0 ..< 256
+    #         val sprite = gc.newSprite()
+
+    #         sprite.setBitmap(roadBitmap - 192 +  (256-row)*1024 + x/1024, 1024, 0)
+    #         sprite.setSizeAndPos(0, 480-row, 640, 1)
+    #         gc.addObject(sprite)
+    #         x += dx
+    #         dx += dx2
+    #     waitVsync()
+    #     gc.show()
+

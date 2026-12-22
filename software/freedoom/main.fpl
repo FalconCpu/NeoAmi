@@ -1,32 +1,47 @@
 
-class Vertex(val x: Int, val y: Int)
+struct Vertex2D(x: Float, y: Float)
 
-class LineDef(
-    val v1: Int,
-    val v2: Int,
-    val flags: Int,
-    val special: Int,
-    val tag: Int,
-    val sideFront: Int,
-    val sideBack: Int)
+struct Vertex3D(x: Float, y: Float, z: Float)
 
-class SideDef(
-    val textureOffsetX: Int,
-    val textureOffsetY: Int,
-    val upperTexture: Long,
-    val lowerTexture: Long,
-    val middleTexture: Long,
-    val sector: Int)
+struct LineDef(
+    v1: Short,
+    v2: Short,
+    flags: Short,
+    special: Short,
+    tag: Short,
+    sideFront: Short,
+    sideBack: Short)
+
+struct SideDef(
+    textureOffsetX: Short,
+    textureOffsetY: Short,
+    upperTexture: Long,
+    lowerTexture: Long,
+    middleTexture: Long,
+    sector: Short)
 
 class Sector(
-    val floorHeight: Int,
-    val ceilingHeight: Int,
+    val floorHeight: Short,
+    val ceilingHeight: Short,
     val floorTexture: Long,
     val ceilingTexture: Long,
-    val lightLevel: Int,
-    val special: Int,
-    val tag: Int)
+    val lightLevel: Short,
+    val special: Short,
+    val tag: Short)
 
+class Level (
+    val vertices: Array<Vertex2D>,
+    val lineDefs: Array<LineDef>,
+    val sideDefs: Array<SideDef>,
+    val sectors: Array<Sector>)
+
+class Player (
+    var x: Float,
+    var y: Float,
+    var z: Float,
+    var angle: Int)
+
+struct Color(r: Float, g: Float, b: Float, a: Float)
 
 fun readInt16(ptr: Pointer<Char>) -> Int
     val low = ptr[0] as Int
@@ -64,16 +79,6 @@ fun printWadName(ptr: Pointer<Char>)
         kprintf("%c", ptr[i])
     kprintf("\n")
 
-
-
-fun loadWad(filename: String) -> Pointer<Char>
-    val wad = loadFile(filename)
-    if wad is Error
-        kprintf("Error loading WAD file - %s", wad.description)
-        abort wad
-    kprintf("WAD file loaded successfully\n")
-    return wad
-
 fun listWadLumps(wad: Pointer<Char>)
     val id = readInt32(wad)
     if id!=0x44415750
@@ -101,19 +106,19 @@ fun findLump(wad: Pointer<Char>, name: String) -> (Pointer<Char>,Int)
     kprintf("Lump not found: %s\n", name)
     abort Error.INVALID_ARGUMENT
 
-fun readVertexLump(ptr: Pointer<Char>, size: Int) -> List<Vertex>
+fun readVertexLump(ptr: Pointer<Char>, size: Int) -> Array<Vertex2D>
     val numVertices = size / 4  # Each vertex is 4 bytes: 2 bytes for x and 2 bytes for y
-    val vertices = new List<Vertex>()
+    val vertices = new Array<Vertex2D>(numVertices)
     for i in 0 ..< numVertices
         val offset = i * 4
-        val x = readInt16(ptr + offset)
-        val y = readInt16(ptr + offset + 2)
-        vertices.add(new Vertex(x, y))
+        val x = readInt16(ptr + offset) as Float
+        val y = readInt16(ptr + offset + 2) as Float
+        vertices[i] = Vertex2D(x, y)
     return vertices
 
-fun readLineDefLump(ptr: Pointer<Char>, size: Int) -> List<LineDef>
+fun readLineDefLump(ptr: Pointer<Char>, size: Int) -> Array<LineDef>
     val numLineDefs = size / 14  # Each linedef is 14 bytes
-    val lineDefs = new List<LineDef>()
+    val lineDefs = new Array<LineDef>(numLineDefs)
     for i in 0 ..< numLineDefs
         val offset = i * 14
         val v1 = readInt16(ptr + offset)
@@ -123,50 +128,278 @@ fun readLineDefLump(ptr: Pointer<Char>, size: Int) -> List<LineDef>
         val tag = readInt16(ptr + offset + 8)
         val sideFront = readInt16(ptr + offset + 10)
         val sideBack = readInt16(ptr + offset + 12)
-        lineDefs.add(new LineDef(v1, v2, flags, special, tag, sideFront, sideBack))
+        lineDefs[i] = new LineDef(v1, v2, flags, special, tag, sideFront, sideBack)
     return lineDefs
 
-fun readSectorLump(ptr: Pointer<Char>, size: Int) -> List<Sector>
+fun readSideDefLump(ptr: Pointer<Char>, size: Int) -> Array<SideDef>
+    val numSideDefs = size / 30  # Each sidedef is 30 bytes
+    val sideDefs = new Array<SideDef>(numSideDefs)
+    for i in 0 ..< numSideDefs
+        val offset = i * 30
+        val xOffset = readInt16(ptr + offset)
+        val yOffset = readInt16(ptr + offset + 2)
+        val upperTexture = readInt64(ptr + offset + 4)
+        val lowerTexture = readInt64(ptr + offset + 12)
+        val middleTexture = readInt64(ptr + offset + 20)
+        val sector = readInt16(ptr + offset + 28)
+        sideDefs[i] = new SideDef(xOffset, yOffset, upperTexture, lowerTexture, middleTexture, sector)
+    return sideDefs
+
+fun readSectorLump(ptr: Pointer<Char>, size: Int) -> Array<Sector>
     val numSectors = size / 26  # Each sector is 26 bytes
-    val sectors = new List<Sector>()
+    val sectors = new Array<Sector>(numSectors)
     for i in 0 ..< numSectors
         val offset = i * 26
-        val floorHeight = readInt16(ptr + offset)
-        val ceilingHeight = readInt16(ptr + offset + 2)
+        val floorHeight = readInt16(ptr + offset) as Float
+        val ceilingHeight = readInt16(ptr + offset + 2) as Float
         val floorTexture = readInt64(ptr + offset + 4)
         val ceilingTexture = readInt64(ptr + offset + 12)
         val lightLevel = readInt16(ptr + offset + 20)
         val special = readInt16(ptr + offset + 22)
         val tag = readInt16(ptr + offset + 24)
-        sectors.add(new Sector(floorHeight, ceilingHeight, floorTexture, ceilingTexture, lightLevel, special, tag))
+        sectors[i] = new Sector(floorHeight, ceilingHeight, floorTexture, ceilingTexture, lightLevel, special, tag)
     return sectors
 
-fun main() 
-    val wad = loadWad("freedoom/MADNESS.WAD")
+fun loadWad(filename: String) -> Pointer<Char>
+    val wad = loadFile(filename)
+    if wad is Error
+        kprintf("Error loading WAD file - %s", wad.description)
+        abort wad
+    kprintf("WAD file loaded successfully\n")
+    return wad
+
+fun loadLevel(filename: String) -> Level
+    val wad = loadWad(filename)
     listWadLumps(wad)
 
     val (vertexLump, vertexLumpSize) = findLump(wad, "VERTEXES")
-    kprintf("Vertex lump found at: %x size=%d\n", vertexLump, vertexLumpSize)
-
     val vertices = readVertexLump(vertexLump, vertexLumpSize)
     for vertexIndex in 0 ..< vertices.length
         val vertex = vertices[vertexIndex]
-        kprintf("Vertex %d: x=%d y=%d\n", vertexIndex, vertex.x, vertex.y)
 
     val (lineDefLump, lineDefLumpSize) = findLump(wad, "LINEDEFS")
-    kprintf("LineDef lump found at: %x size=%d\n", lineDefLump, lineDefLumpSize)
-
     val lineDefs = readLineDefLump(lineDefLump, lineDefLumpSize)
     for lineDefIndex in 0 ..< lineDefs.length
         val lineDef = lineDefs[lineDefIndex]
-        kprintf("LineDef %d: v1=%d v2=%d flags=%d special=%d tag=%d sideFront=%d sideBack=%d\n",
-            lineDefIndex, lineDef.v1, lineDef.v2, lineDef.flags, lineDef.special, lineDef.tag, lineDef.sideFront, lineDef.sideBack)
+
+    val (sideDefLump, sideDefLumpSize) = findLump(wad, "SIDEDEFS")
+    val sideDefs = readSideDefLump(sideDefLump, sideDefLumpSize)
+    for sideDefIndex in 0 ..< sideDefs.length
+        val sideDef = sideDefs[sideDefIndex]
 
     val (sectorLump, sectorLumpSize) = findLump(wad, "SECTORS")
-    kprintf("Sector lump found at: %x size=%d\n", sectorLump, sectorLumpSize)
-
     val sectors = readSectorLump(sectorLump, sectorLumpSize)
     for sectorIndex in 0 ..< sectors.length
         val sector = sectors[sectorIndex]
-        kprintf("Sector %d: floorHeight=%d ceilingHeight=%d lightLevel=%d special=%d tag=%d\n",
-            sectorIndex, sector.floorHeight, sector.ceilingHeight, sector.lightLevel, sector.special, sector.tag)
+
+    return new Level(vertices, lineDefs, sideDefs, sectors)
+
+fun delay(count: Int)
+    for i in 0..count
+        val dummy = 1
+
+fun waitVsync()
+    # hwregs.seven_seg = hwregs.vga_pos
+    # kprintf("\n")
+    # kprintf("VGA position: %d\n", hwregs.vga_pos)
+    while hwregs.vga_pos <=0
+        delay(1000)
+    while hwregs.vga_pos > 0
+        delay(1000)
+
+const NEAR_PLANE = 32.0
+const SCREEN_CENTER_X = 320.0
+const SCREEN_CENTER_Y = 240.0
+const FOCAL_LENGTH = 200.0
+
+fun min(a: Float, b: Float) -> Float
+    if a < b
+        return a
+    else
+        return b
+
+fun max(a: Float, b: Float) -> Float
+    if a > b
+        return a
+    else
+        return b
+
+
+
+fun drawLevel(level: Level,   player: Player, scene: GfxScene)
+    val sinAngle = sinPhase(player.angle)
+    val cosAngle = cosPhase(player.angle)
+
+    for lineDef in level.lineDefs
+        val v1 = level.vertices[lineDef.v1]
+        val v2 = level.vertices[lineDef.v2]
+
+        # Transform from world space to camera space (For now just copy the coordinates)
+        val translatedV1 = Vertex2D(v1.x - player.x, v1.y - player.y)    
+        val translatedV2 = Vertex2D(v2.x - player.x, v2.y - player.y)    
+
+        var cameraV1 = Vertex2D(
+            translatedV1.x * cosAngle - translatedV1.y * sinAngle,
+            translatedV1.x * sinAngle + translatedV1.y * cosAngle)
+        var cameraV2 = Vertex2D(
+            translatedV2.x * cosAngle - translatedV2.y * sinAngle,
+            translatedV2.x * sinAngle + translatedV2.y * cosAngle)
+
+        # skip lines that are behind the camera - or off to one side
+        if cameraV1.y <= 0.0 and cameraV2.y <= 0.0
+            continue
+        val offLeft1 = cameraV1.x < 0.0 and (cameraV1.y < 0.0 or cameraV1.x < -cameraV1.y)
+        val offLeft2 = cameraV2.x < 0.0 and (cameraV2.y < 0.0 or cameraV2.x < -cameraV2.y)
+        if offLeft1 and offLeft2
+            continue
+        val offRight1 = cameraV1.x > 0.0 and (cameraV1.y < 0.0 or cameraV1.x > cameraV1.y)
+        val offRight2 = cameraV2.x > 0.0 and (cameraV2.y < 0.0 or cameraV2.x > cameraV2.y)
+        if offRight1 and offRight2
+            continue
+
+
+
+        # Check which side of the line we are looking at (front or back)
+        val cross = (cameraV2.x - cameraV1.x) * cameraV1.y - (cameraV2.y - cameraV1.y) * cameraV1.x
+        val side = if cross >= 0.0 then lineDef.sideFront else lineDef.sideBack
+        if side = -1
+            continue
+        val sideDef = level.sideDefs[side]
+
+
+        # Clip the line against the near plane to avoid rendering artifacts
+        if cameraV1.y < NEAR_PLANE and cameraV2.y < NEAR_PLANE
+            continue
+        elsif cameraV1.y < NEAR_PLANE
+            val t = (NEAR_PLANE - cameraV1.y) / (cameraV2.y - cameraV1.y)
+            cameraV1 = Vertex2D(cameraV1.x + (cameraV2.x - cameraV1.x) * t, NEAR_PLANE)
+        elsif cameraV2.y < NEAR_PLANE
+            val t = (NEAR_PLANE - cameraV2.y) / (cameraV1.y - cameraV2.y)
+            cameraV2 = Vertex2D(cameraV2.x + (cameraV1.x - cameraV2.x) * t, NEAR_PLANE)
+
+        # for now - skip two sided lines
+        # if lineDef.sideBack != -1 and lineDef.sideFront != -1
+        #     continue
+
+        val floorHeight : Float
+        val ceilingHeight : Float
+
+        if lineDef.sideBack != -1 and lineDef.sideFront != -1
+            # Two sided lines are used to mark transitions between sectors
+            val backSector = level.sectors[level.sideDefs[lineDef.sideBack].sector]
+            val frontSector = level.sectors[level.sideDefs[lineDef.sideFront].sector]
+            if backSector.floorHeight != frontSector.floorHeight
+                floorHeight = min(backSector.floorHeight, frontSector.floorHeight)
+                ceilingHeight = max(backSector.floorHeight, frontSector.floorHeight)
+            else if backSector.ceilingHeight != frontSector.ceilingHeight
+                floorHeight = min(backSector.ceilingHeight, frontSector.ceilingHeight)
+                ceilingHeight = max(backSector.ceilingHeight, frontSector.ceilingHeight)
+            else
+                continue
+        else
+            val sector = level.sectors[sideDef.sector]
+            floorHeight = sector.floorHeight
+            ceilingHeight = sector.ceilingHeight
+
+        # val floorHeight = -150.0
+        # val ceilingHeight = -100.0
+        val cameraHeight = 100.0
+
+        # Project the camera space coordinates to screen space (for now just use x as is)
+        var x1 = FOCAL_LENGTH * cameraV1.x / cameraV1.y + SCREEN_CENTER_X
+        var x2 = FOCAL_LENGTH * cameraV2.x / cameraV2.y + SCREEN_CENTER_X
+
+        var y1f = SCREEN_CENTER_Y - (floorHeight - cameraHeight) / cameraV1.y * FOCAL_LENGTH
+        var y1c = SCREEN_CENTER_Y - (ceilingHeight - cameraHeight) / cameraV1.y * FOCAL_LENGTH
+        var y2f = SCREEN_CENTER_Y - (floorHeight - cameraHeight) / cameraV2.y * FOCAL_LENGTH
+        var y2c = SCREEN_CENTER_Y - (ceilingHeight - cameraHeight) / cameraV2.y * FOCAL_LENGTH
+
+        # Do 2D clipping against the screen bounds
+
+        if x1<0.0 and x2<0.0
+            continue
+        if x1>640.0 and x2>640.0
+            continue
+
+        if x1 < 0.0 
+            val t = x1 / (x1 - x2)
+            x1 = 0.0
+            y1f = y1f + (y2f - y1f) * t
+            y1c = y1c + (y2c - y1c) * t
+        if x2 < 0.0
+            val t = x2 / (x2 - x1)
+            x2 = 0.0
+            y2f = y2f + (y1f - y2f) * t
+            y2c = y2c + (y1c - y2c) * t
+
+        if x1 > 640.0 
+            val t = (x1 - 640.0) / (x1 - x2)
+            x1 = 640.0
+            y1f = y1f + (y2f - y1f) * t
+            y1c = y1c + (y2c - y1c) * t
+
+        if x2 > 640.0 
+            val t = (x2 - 640.0) / (x2 - x1)
+            x2 = 640.0
+            y2f = y2f + (y1f - y2f) * t
+            y2c = y2c + (y1c - y2c) * t
+
+
+
+        # Create screen space vertices for the line's floor and ceiling points
+        val gv1 = new GfxVertex(x1, y1f, cameraV1.y, 100.0, 100.0, 100.0)
+        val gv2 = new GfxVertex(x1, y1c, cameraV1.y, 100.0, 100.0, 100.0)
+        val gv3 = new GfxVertex(x2, y2f, cameraV2.y, 100.0, 100.0, 100.0)
+        val gv4 = new GfxVertex(x2, y2c, cameraV2.y, 100.0, 100.0, 100.0)
+
+        scene.addTriangle(false, gv1, gv2, gv3)
+        scene.addTriangle(false, gv2, gv4, gv3)
+
+        free gv1
+        free gv2
+        free gv3
+        free gv4
+
+const MOVE_SPEED = 1.0
+const TURN_SPEED = 10
+
+fun move(player: Player, keyboard: Keyboard)
+    val key = keyboard.getKey()
+
+    if keyboard.keyDown[KEY_SCANCODE_LEFT]
+        player.angle -= TURN_SPEED
+    if keyboard.keyDown[KEY_SCANCODE_RIGHT]
+        player.angle += TURN_SPEED
+    if keyboard.keyDown[KEY_SCANCODE_UP]
+        player.x = player.x + sinPhase(player.angle) * MOVE_SPEED
+        player.y = player.y + cosPhase(player.angle) * MOVE_SPEED
+    if keyboard.keyDown[KEY_SCANCODE_DOWN]
+        player.x = player.x - sinPhase(player.angle) * MOVE_SPEED
+        player.y = player.y - cosPhase(player.angle) * MOVE_SPEED
+
+
+
+fun main() 
+
+    val scene = new GfxScene()
+    scene.init()
+    val keyboard = new Keyboard()
+
+    val level = loadLevel("freedoom/MADNESS.WAD")
+    val player = new Player(0.0, 0.0, 0.0, 0)
+
+    while true
+        move(player, keyboard)
+        drawLevel(level, player, scene)
+        waitVsync()
+        scene.show()
+
+    # val v1 = new GfxVertex(20.0, 20.0, 4.0, 100.0, 100.0, 100.0)
+    # val v2 = new GfxVertex(100.0, 20.0, 4.0, 100.0, 100.0, 100.0)
+    # val v3 = new GfxVertex(60.0, 100.0, 0.0, 100.0, 100.0, 0.0)
+
+    # scene.addTriangle(false, v1, v2, v3)
+    # scene.show()
+
+
+

@@ -1,25 +1,17 @@
 HWREGS_BASE = 0xE0000000
 BLITTER_CMD = 0x58
 
-# Create a blitter command sequence
 ld $1, HWREGS_BASE
 ld $2, blit_cmds
-ld $3, blit_cmds_end  # Number of commands in the sequence
+ld $3, blit_cmds_end
 
-copy_loop:
-ldw $4, $2[0]
-stw $4, $1[BLITTER_CMD]
-add $2, $2, 4
-bne $2, $3, copy_loop
+blit_loop:
+    ldw $4, $2[0]
+    stw $4, $1[BLITTER_CMD]
+    add $2, $2, 4
+    bne $2, $3, blit_loop
 
-#dummy instructions to give the blitter some time to start
-ld $5,0
-ld $5,0
-ld $5,0
-ld $5,0
-
-
-# Wait for the blitter to finish
+# Allow the final partial 16-byte block to flush.
 ld $1, 10000
 blitter_wait:
     sub $1, $1, 1
@@ -30,16 +22,33 @@ ret
 
 
 blit_cmds:
-dcw 0x00010000      # SET_DEST
-dcw 0x03F80000      #   Destination address
-dcw 0x00000280      #   Destination stride (640)
-dcw 0x00030000      # SET_CLIP
-dcw 0x00000000      #   Top left corner (0,0)
-dcw 0x01E00280      #   Bottom right corner (640,480)
-dcw 0x00040002      # FILL_RECT with color 2
-dcw 0x00100010      #   Top left corner (16,16)
-dcw 0x00200030      #   Width and height (48,32)
-dcw 0x00040003      # FILL_RECT with color 3
-dcw 0x00300100      #   Top left corner (256,48)
-dcw 0x00100050      #   Width and height (80,16)
+    # SETUP, stride 32. Destination starts at 0x00400003 so every row is
+    # deliberately offset by three bytes within a 16-byte SDRAM block.
+    dcw 0xFF000020       # SETUP, destination stride
+    dcw 0x00400003       # destination base
+    dcw 0x00000000       # clip top-left:       (0, 0)
+    dcw 0x00400040       # clip bottom-right:   (64, 64)
+    dcw 0x00000000       # coordinate offset
+    dcw 0x00000000       # unused source base
+    dcw 0x00000020       # source stride
+    dcw 0x00000000       # unused font base
+    dcw 0x00000808       # unused font width/height
+
+    # Width 32 exercises a leading partial block, one full block, and a
+    # trailing partial block on each row.
+    dcw 0x010000A1       # DRAW_RECT, color A1
+    dcw 0x00000000       # top-left:     (0, 0)
+    dcw 0x00030020       # bottom-right: (32, 3), exclusive
+
+    # A single-row fill containing exactly 16 pixels, split across two SDRAM
+    # blocks because of the unaligned base address.
+    dcw 0x0100003C       # DRAW_RECT, color 3C
+    dcw 0x00050000       # top-left:     (0, 5)
+    dcw 0x00060010       # bottom-right: (16, 6), exclusive
+
+    # Two narrow rows at the end of the region exercise byte strobes near
+    # the upper edge and timeout flushing of the final partial block.
+    dcw 0x010000F0       # DRAW_RECT, color F0
+    dcw 0x0008001E       # top-left:     (30, 8)
+    dcw 0x000A0020       # bottom-right: (32, 10), exclusive
 blit_cmds_end:

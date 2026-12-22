@@ -43,7 +43,7 @@ module sophie (
 
     output logic [31:0] blitter_cmd,
     output logic        blitter_cmd_valid,
-    input  logic [7:0]  blitter_free,
+    input  logic [9:0]  blitter_free,
 
     // Chip pins
     output logic [6:0]	HEX0,
