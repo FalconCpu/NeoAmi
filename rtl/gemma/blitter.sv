@@ -14,11 +14,11 @@ module blitter(
     // Memory read interface to SDRAM arbiter
     output logic        blitr_sdram_request, // Request memory
     output logic [25:0] blitr_sdram_address, // Address to read from
+    output logic [4:0]  blitr_sdram_tag,
     input  logic        blitr_sdram_ready,   // Access granted
-    input  logic        blitr_sdram_rvalid,  // Read data valid
+    input  logic [1:0]  blitr_sdram_rvalid,  // Read data valid
     input  logic [31:0] blitr_sdram_rdata,   // Read data
-    input  logic [25:0] blitr_sdram_raddress, // Address of read data
-    input  logic        blitr_sdram_complete, // Burst complete
+    input  logic [4:0]  blitr_sdram_rtag,
 
     // Memory write interface to SDRAM arbiter
     output logic        blitw_sdram_request, // Request memory
@@ -59,6 +59,9 @@ logic [15:0]  p1_y;
 logic [15:0]  p1_src_x;
 logic [15:0]  p1_src_y;
 logic [2:0]   p1_bit_index;
+logic [7:0]   p1_color;
+logic [7:0]   p1_bgcolor;
+logic [8:0]   p1_transparent_color;
 logic         p1_valid;
 
 logic [31:0]  src_dx_x;
@@ -71,6 +74,9 @@ logic         p2_ready;
 logic         p2_is_mem;
 logic         p2_is_text;
 logic [2:0]   p2_bit_index;
+logic [7:0]   p2_color;
+logic [7:0]   p2_bgcolor;
+logic [8:0]   p2_transparent_color;
 logic [25:0]  p2_dst_address;
 logic [25:0]  p2_src_address;
 
@@ -82,6 +88,9 @@ logic [31:0]  p3_data;
 logic         p3_is_mem;
 logic         p3_is_text;
 logic [2:0]   p3_bit_index;
+logic [7:0]   p3_color;
+logic [7:0]   p3_bgcolor;
+logic [8:0]   p3_transparent_color;
 
 logic         p4_write;
 logic [25:0]  p4_address;
@@ -118,13 +127,13 @@ blit_command_parser  blit_command_parser_inst (
     .reg_src_dx_y(src_dx_y),
     .reg_slope_x1(reg_slope_x1),
     .reg_slope_x2(reg_slope_x2),
+    .reg_color(reg_color),
+    .reg_bgcolor(reg_bgcolor),
+    .transparent_color(transparent_color),
     .dest_base_addr(dest_base_addr),
     .dest_stride(dest_stride),
     .src_base_addr(src_base_addr),
     .src_stride(src_stride),
-    .reg_color(reg_color),
-    .reg_bgcolor(reg_bgcolor),
-    .transparent_color(transparent_color),
     .busy(busy),
     .ack(ack)
   );
@@ -147,6 +156,9 @@ blit_coordinate_gen  blit_coordinate_gen_inst (
     .reg_src_dx_y(src_dx_y),
     .reg_slope_x1(reg_slope_x1),
     .reg_slope_x2(reg_slope_x2),
+    .reg_color(reg_color),
+    .reg_bgcolor(reg_bgcolor),
+    .transparent_color(transparent_color),
     .reg_clip_x1(reg_clip_x1),
     .reg_clip_y1(reg_clip_y1),
     .reg_clip_x2(reg_clip_x2),
@@ -156,6 +168,9 @@ blit_coordinate_gen  blit_coordinate_gen_inst (
     .p1_x(p1_x),
     .p1_y(p1_y),
     .p1_bit_index(p1_bit_index),
+    .p1_color(p1_color),
+    .p1_bgcolor(p1_bgcolor),
+    .p1_transparent_color(p1_transparent_color),
     .p1_valid(p1_valid),
     .p1_src_x(p1_src_x),
     .p1_src_y(p1_src_y),
@@ -171,12 +186,14 @@ blit_coordinate_gen  blit_coordinate_gen_inst (
     .p1_src_x(p1_src_x),
     .p1_src_y(p1_src_y),
     .p1_bit_index(p1_bit_index),
+    .p1_color(p1_color),
+    .p1_bgcolor(p1_bgcolor),
+    .p1_transparent_color(p1_transparent_color),
     .reg_clip_x1(reg_clip_x1),
     .reg_clip_y1(reg_clip_y1),
     .reg_clip_x2(reg_clip_x2),
     .reg_clip_y2(reg_clip_y2),
     .reg_command(reg_command),
-    .reg_color(reg_color),
     .dest_base_addr(dest_base_addr),
     .dest_stride(dest_stride),
     .src_base_addr(src_base_addr),
@@ -186,7 +203,10 @@ blit_coordinate_gen  blit_coordinate_gen_inst (
     .p2_is_text(p2_is_text),
     .p2_dst_address(p2_dst_address),
     .p2_src_address(p2_src_address),
-    .p2_bit_index(p2_bit_index)
+    .p2_bit_index(p2_bit_index),
+    .p2_color(p2_color),
+    .p2_bgcolor(p2_bgcolor),
+    .p2_transparent_color(p2_transparent_color)
   );
 
 blit_readmem  blit_readmem_inst (
@@ -197,6 +217,9 @@ blit_readmem  blit_readmem_inst (
     .p2_is_mem(p2_is_mem),
     .p2_is_text(p2_is_text),
     .p2_bit_index(p2_bit_index),
+    .p2_color(p2_color),
+    .p2_bgcolor(p2_bgcolor),
+    .p2_transparent_color(p2_transparent_color),
     .p2_src_address(p2_src_address),
     .p2_dst_address(p2_dst_address),
     .p3_valid(p3_valid),
@@ -206,13 +229,16 @@ blit_readmem  blit_readmem_inst (
     .p3_is_mem(p3_is_mem),
     .p3_is_text(p3_is_text),
     .p3_bit_index(p3_bit_index),
+    .p3_color(p3_color),
+    .p3_bgcolor(p3_bgcolor),
+    .p3_transparent_color(p3_transparent_color),
     .sdram_request(blitr_sdram_request),
     .sdram_ready(blitr_sdram_ready),
     .sdram_address(blitr_sdram_address),
+    .sdram_tag(blitr_sdram_tag),
     .sdram_rvalid(blitr_sdram_rvalid),
-    .sdram_raddress(blitr_sdram_raddress),
     .sdram_rdata(blitr_sdram_rdata),
-    .sdram_complete(blitr_sdram_complete)
+    .sdram_rtag(blitr_sdram_rtag)
   );
 
 blit_color  blit_color_inst (
@@ -225,9 +251,9 @@ blit_color  blit_color_inst (
     .p3_is_mem(p3_is_mem),
     .p3_bit_index(p3_bit_index),
     .p3_is_text(p3_is_text),
-    .reg_color(reg_color),
-    .reg_bgcolor(reg_bgcolor),
-    .transparent_color(transparent_color),
+    .p3_color(p3_color),
+    .p3_bgcolor(p3_bgcolor),
+    .p3_transparent_color(p3_transparent_color),
     .p4_write(p4_write),
     .p4_address(p4_address),
     .p4_wdata(p4_wdata)

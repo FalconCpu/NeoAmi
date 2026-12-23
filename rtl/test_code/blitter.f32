@@ -29,7 +29,7 @@ blit_cmds:
     dcw 0x00000000       # clip top-left:       (0, 0)
     dcw 0x00400040       # clip bottom-right:   (64, 64)
     dcw 0x00000000       # coordinate offset
-    dcw 0x00000000       # unused source base
+    dcw 0x00400003       # source base for COPY_RECT
     dcw 0x00000020       # source stride
     dcw 0x00000000       # unused font base
     dcw 0x00000808       # unused font width/height
@@ -51,4 +51,11 @@ blit_cmds:
     dcw 0x010000F0       # DRAW_RECT, color F0
     dcw 0x0008001E       # top-left:     (30, 8)
     dcw 0x000A0020       # bottom-right: (32, 10), exclusive
+
+    # COPY_RECT reads the 32x3 A1 rectangle at (0,0) and writes it to (0,12).
+    # The copy destination starts at offset 3 in its first 16-byte block.
+    dcw 0x02000000       # COPY_RECT
+    dcw 0x000C0000       # destination top-left:     (0, 12)
+    dcw 0x000F0020       # destination bottom-right: (32, 15), exclusive
+    dcw 0x00000000       # source top-left:          (0, 0)
 blit_cmds_end:

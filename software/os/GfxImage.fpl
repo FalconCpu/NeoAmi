@@ -1,0 +1,21 @@
+
+class GfxImage(
+    val data : Pointer<Char>,
+    val width : Int,
+    val height : Int)
+
+class GfxMutableImage (
+        data : Pointer<Char>,
+        width : Int,
+        height : Int) : GfxImage(data, width, height)
+    var offset_x = 0
+    var offset_y = 0
+    var clip_x1 = 0
+    var clip_y1 = 0
+    var clip_x2 = width
+    var clip_y2 = height
+
+class GfxFont(
+    val data : Pointer<Char>,
+    val width : Int,
+    val height : Int)

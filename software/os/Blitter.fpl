@@ -1,0 +1,105 @@
+
+# Singleton class for the Blitter hardware interface
+
+# Converts high-level blit commands into hardware-specific blitter commands
+# All blit operations go through this interface
+
+# Blitter command codes
+const BLIT_CMD_NOP               = 0x00
+const BLIT_CMD_DRAW_RECT         = 0x01 # (color) (x1/y1) (x2/y2)
+const BLIT_CMD_COPY_RECT         = 0x02 # (color) (x1/y1) (x2/y2) (src_x/src_y)
+const BLIT_CMD_DRAW_TEXT         = 0x03 # (color/bgcolor) (x1/y1) (char0) (char1) ... (NUL)
+const BLIT_CMD_DRAW_TRAPEZOID    = 0x06 # (color) (x1/y1) (x2/y2) (slope_x1) (slope_x2)
+const BLIT_CMD_COPY_RECT_SCALED  = 0x07 # (transparent) (x1/y1) (x2/y2) (src_x/src_y) (src_dx_x) (src_dy_y)
+const BLIT_CMD_COPY_RECT_AFFINE  = 0x08 # (transparent) (x1/y1) (x2/y2) (src_x/src_y) (src_dx_x) (src_dy_y) (src_dy_x) (src_dx_y)
+const BLIT_CMD_SETUP             = 0xFF # (dest_stride) (dest_addr) (clip_x1/y1) (clip_x2/y2) (offset_x/y) (src_addr) (src_stride) (font_addr) (font_height/font_width)
+const BLIT_CMD_SET_SRC           = 0xFE # (src_stride) (src_addr)
+
+
+class Blitter
+    var dest : GfxMutableImage
+    var src  : GfxImage?
+    var font : GfxFont?
+
+    fun waitForSlot(numWords : Int)
+        # busy wait for now (Maybe later we could make this interrupt-driven)
+        while hwregs.blitter_cmd <= numWords
+            val dummy = 0
+
+    fun setup(dest : GfxMutableImage, src : GfxImage?, font : GfxFont?)
+        this.dest = dest
+        this.src = src
+        this.font = font
+        waitForSlot(9)
+        hwregs.blitter_cmd = (BLIT_CMD_SETUP lsl 24) | (dest.width & 0xFFFF)
+        hwregs.blitter_cmd = unsafe(dest.data as Int)
+        hwregs.blitter_cmd = (dest.clip_x1 & 0xFFFF) | ((dest.clip_y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (dest.clip_x2 & 0xFFFF) | ((dest.clip_y2 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (dest.offset_x & 0xFFFF) | ((dest.offset_y & 0xFFFF) lsl 16)
+        if (src!=null)
+            hwregs.blitter_cmd = unsafe(src.data as Int)
+            hwregs.blitter_cmd = (src.width & 0xFFFF)
+        else
+            hwregs.blitter_cmd = 0
+            hwregs.blitter_cmd = 0
+        if (font != null)
+            hwregs.blitter_cmd = unsafe(font.data as Int)
+            hwregs.blitter_cmd = (font.width & 0xFF) | ((font.height & 0xFF) lsl 8)
+        else
+            hwregs.blitter_cmd = 0
+            hwregs.blitter_cmd = 0
+
+    fun setSrc(src : GfxImage?)
+        this.src = src
+        waitForSlot(2)
+        if (src != null)
+            hwregs.blitter_cmd = (BLIT_CMD_SET_SRC lsl 24) | (src.width & 0xFFFF)
+            hwregs.blitter_cmd = unsafe(src.data as Int)
+        else
+            hwregs.blitter_cmd = (BLIT_CMD_SET_SRC lsl 24)
+            hwregs.blitter_cmd = 0
+
+    fun drawRect(x1 : Int, y1 : Int, x2 : Int, y2 : Int, color : Int)
+        waitForSlot(4)
+        hwregs.blitter_cmd = (BLIT_CMD_DRAW_RECT lsl 24) | (color & 0xFF)
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+
+    fun copyRect(x1 : Int, y1 : Int, x2 : Int, y2 : Int, src_x : Int, src_y : Int)
+        if (src = null)
+            abort Error.INVALID_ARGUMENT
+        waitForSlot(5)
+        hwregs.blitter_cmd = (BLIT_CMD_COPY_RECT lsl 24)
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+    
+    fun copyRectTransparent(x1 : Int, y1 : Int, x2 : Int, y2 : Int, src_x : Int, src_y : Int, transparentColor : Int)
+        if (src = null)
+            abort Error.INVALID_ARGUMENT
+        waitForSlot(5)
+        hwregs.blitter_cmd = (BLIT_CMD_COPY_RECT lsl 24) | (transparentColor & 0xFF) | 0x100
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+
+    fun drawText(x : Int, y : Int, foreground : Int, background : Int, transparentBackground : Bool, text : String)
+        if font = null
+            abort Error.INVALID_ARGUMENT
+        waitForSlot(2)
+        var options = (foreground & 0xFF) | ((background & 0xFF) lsl 8)
+        if transparentBackground
+            options = options | 0x10000
+        hwregs.blitter_cmd = (BLIT_CMD_DRAW_TEXT lsl 24) | options
+        hwregs.blitter_cmd = (x & 0xFFFF) | ((y & 0xFFFF) lsl 16)
+        for c in text
+            waitForSlot(1)
+            hwregs.blitter_cmd = c as Int
+        waitForSlot(1)
+        hwregs.blitter_cmd = 0
+
+    fun drawText(x : Int, y : Int, color:Int, text : String)
+        drawText(x, y, color, 0, true, text)
+
+    fun drawText(x : Int, y : Int, color:Int, background:Int, text : String)
+        drawText(x, y, color, background, false, text)

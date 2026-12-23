@@ -12,9 +12,9 @@ module blit_color(
     input logic         p3_is_mem,       // 1 = read from memory, 0 = solid color
     input logic [2:0]   p3_bit_index,    // Bit index for text rendering
     input logic         p3_is_text,      // Bit index for text rendering
-    input logic [7:0]   reg_color, 
-    input logic [7:0]   reg_bgcolor,
-    input logic [8:0]   transparent_color,// Set transparent color. Set msb to disable transparency
+    input logic [7:0]   p3_color,
+    input logic [7:0]   p3_bgcolor,
+    input logic [8:0]   p3_transparent_color,
 
     // Signals to next stage in the pipeline
     output logic        p4_write,    // 1 = write
@@ -30,6 +30,9 @@ logic [25:0]  px_src_address;
 logic         px_is_mem;
 logic [2:0]   px_bit_index;
 logic         px_is_text;
+logic [7:0]   px_color;
+logic [7:0]   px_bgcolor;
+logic [8:0]   px_transparent_color;
 
 
 wire [7:0] read_byte = (px_is_mem==1'b0)            ? px_data[7:0] : // Solid color fill
@@ -48,19 +51,22 @@ always_ff @(posedge clock) begin
     px_is_mem     <= p3_is_mem;
     px_bit_index  <= p3_bit_index;
     px_is_text    <= p3_is_text;
+    px_color      <= p3_color;
+    px_bgcolor    <= p3_bgcolor;
+    px_transparent_color <= p3_transparent_color;
 
     p4_address <= px_dst_address;
     p4_write   <= px_valid;
     if (px_is_text) begin
         if (read_byte[7-px_bit_index] == 1'b1)
-            data_byte = reg_color; 
+            data_byte = px_color;
         else
-            data_byte = reg_bgcolor; 
+            data_byte = px_bgcolor;
     end else
         data_byte = read_byte; // Fill with color for RECT, copy pixel for COPY
 
     p4_wdata <= data_byte;
-    if ({1'b0, data_byte} == {transparent_color})
+    if ({1'b0, data_byte} == px_transparent_color)
          p4_write <= 1'b0; // Do not write transparent pixels
 
     if (reset) 

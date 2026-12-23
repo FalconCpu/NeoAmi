@@ -1,17 +1,10 @@
 
-var bitmap: Pointer<Char>
-
-
 fun initializePalette()
     # Set palette for HUD
     VGA_PALETTE[1] = 0xFF0000   # Color 1 = Red
     VGA_PALETTE[2] = 0x00FF00   # Color 2 = Green
     VGA_PALETTE[3] = 0x0000FF   # Color 3 = Blue
     VGA_PALETTE[4] = 0xFFFFFF   # Color 4 = White
-
-fun setPoint(x: Int, y: Int, color: Int)
-    bitmap[y*640 + x] = color as Char
-
 
 fun delay(count: Int)
     for i in 0..count
@@ -27,24 +20,12 @@ fun waitVsync()
         delay(1000)
 
 
-fun runBlitter()
-    hwregs.blitter_cmd = 0x00010000      # SET_DEST
-    hwregs.blitter_cmd = unsafe(bitmap as Int) #   Destination address
-    hwregs.blitter_cmd = 0x00000280      #   Destination stride (640)
-    hwregs.blitter_cmd = 0x00030000      # SET_CLIP
-    hwregs.blitter_cmd = 0x00000000      #   Top left corner (0,0)
-    hwregs.blitter_cmd = 0x01E00280      #   Bottom right corner (640,480)
-    hwregs.blitter_cmd = 0x00040002      # FILL_RECT with color 2
-    hwregs.blitter_cmd = 0x00100010      #   Top left corner (16,16)
-    hwregs.blitter_cmd = 0x00200030      #   Width and height (48,32)
-    hwregs.blitter_cmd = 0x00040003      # FILL_RECT with color 3
-    hwregs.blitter_cmd = 0x00300100     #   Top left corner (256,48)
-    hwregs.blitter_cmd = 0x00100050     #   Width and height (80,16)
-
-
-
+var blitter : Blitter
 
 fun main()
+
+    blitter = new Blitter()
+
     val gfxScene = new GfxScene()
     gfxScene.init()
 
@@ -53,87 +34,34 @@ fun main()
         kprintf("ERROR: Failed to allocate bitmap: %s\n", bitmapId.description)
         return
     kprintf("Bitmap allocated at page ID: %08x\n", bitmapId)
-    bitmap = pageIDToAddress(bitmapId)
 
-    val sprite = gfxScene.newSprite()
-    sprite.setBitmap(bitmap,640,0)
-    sprite.setSizeAndPos(0,0,640,480)
-    gfxScene.addObject(sprite)
-    gfxScene.show()
+    val fontData = loadFile("fonts/font8x16.bin")
+    if fontData is Error
+        kprintf("ERROR: Failed to load font: %s\n", fontData.description)
+        return
+    val font = new GfxFont(fontData, 8, 16)
 
     initializePalette()
-    setPoint(10, 10, 1)  # Example: Set a point at (10, 10) with color 1 (Red)
-    setPoint(20, 20, 2)  # Example: Set a point at (20, 20) with color 2 (Green)
-    setPoint(30, 30, 3)  # Example: Set a point at (30, 30) with color 3 (Blue)
-    kprintf("Hello, World!")
-    runBlitter()
+
+    val gfxImage = new GfxMutableImage( pageIDToAddress(bitmapId), 640, 480 )
+    gfxScene.addImage(0, 0, gfxImage)
+    gfxScene.show()
     
-    # USB Testing
-    kprintf("============================================\n")
-    kprintf("USB Host Test - Transmitting packets\n")
-    kprintf("============================================\n")
-    
-    # get USB out of reset
-    usb_send_byte(USB_EOP)
-    
-    # Add a small delay to let device power up
-    for delay_i in 0..10000
-        val dummy = delay_i
+    blitter.setup(gfxImage, gfxImage, font)
 
-    # Test 1: Send SOF packets to maintain SOF
-    kprintf("\nTest 1: Sending SOF tokens (maintain bus)\n")
-    for i in 0..100
-        usb_send_sof(0x5D0 + i)
-        for delay_i in 0..5000
-            val dummy = delay_i
-        
-    hwregs.ledr = 0xFFF  # Turn on all LEDs to indicate SOF packets sent
-    usb_send_sof(0x5D0 + 101)
+    # Exercise aligned and unaligned rectangle edges with several palette colors.
+    blitter.drawRect(100, 100, 200, 200, 2)
+    blitter.drawRect(103, 210, 216, 230, 1)
+    blitter.drawRect(250, 80, 269, 145, 4)
+    blitter.drawRect(300, 100, 333, 104, 3)
 
-    # Test 3: Send a simple SETUP packet with GET_DESCRIPTOR request
-    kprintf("\nTest 3: Sending SETUP token for GET_DESCRIPTOR\n")
-    # Create a simple GET_DESCRIPTOR request for device descriptor
-    # bmRequestType | bRequest | wValue | wIndex | wLength
-    # 0x80 | 0x06 | 0x0100 | 0x0000 | 0x0040
+    # Copy the complete green rectangle to two different alignments.
+    blitter.copyRect(350, 100, 450, 200, 100, 100)
+    blitter.copyRect(491, 220, 591, 320, 100, 100)
 
-    val setup_data = new Array<Char>(8)
-    setup_data[0] = 0x80 as Char  # bmRequestType: Device-to-Host, Standard, Device
-    setup_data[1] = 0x06 as Char  # bRequest: GET_DESCRIPTOR
-    setup_data[2] = 0x00 as Char  # wValue low (descriptor index)
-    setup_data[3] = 0x01 as Char  # wValue high (device descriptor type)
-    setup_data[4] = 0x00 as Char  # wIndex low
-    setup_data[5] = 0x00 as Char  # wIndex high
-    setup_data[6] = 0x40 as Char  # wLength low (64 bytes - request full descriptor)
-    setup_data[7] = 0x00 as Char  # wLength high
-    
-    usb_send_setup_packet(0, 0, setup_data)
+    # Copy a strip containing the red horizontal rectangle.
+    blitter.copyRect(150, 340, 263, 360, 103, 210)
 
-    kprintf("\nTest 2: send packet again\n")
-    usb_send_setup_packet(0, 0, setup_data)
-
-
-    # Test 2: Send a simple IN token to device address 0, endpoint 0
-    kprintf("\nTest 2: Sending IN token to addr 0, ep 0\n")
-    usb_send_in_token(0, 0)
-
-    # Test 4: Wait and try to read any responses
-    # kprintf("\nTest 4: Listening for responses...\n")
-    # for attempt in 0..5
-    #     kprintf("Read attempt %d: ", attempt)
-    #     var response_count = 0
-    #     for poll in 0..1000
-    #         val byte = usb_read_byte()
-    #         if byte != -1
-    #             kprintf("Got byte: %02x\n", byte)
-    #             response_count = response_count + 1
-    #     if response_count = 0
-    #         kprintf("No response\n")
-        
-    #     # Delay before next attempt
-    #     for j in 0..5000
-    #         val dummy = j
-    
-    kprintf("\nUSB test complete - check logic analyzer output\n")
-    kprintf("============================================\n")
-    
-    waitVsync()
+    # Text uses color 4 (white) with opaque blue and transparent backgrounds.
+    blitter.drawText(30, 30, 4, 3, "NeoAmi Blitter")
+    blitter.drawText(30, 170, 4, "Transparent text")

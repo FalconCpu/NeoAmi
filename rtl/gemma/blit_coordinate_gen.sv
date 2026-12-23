@@ -30,6 +30,9 @@ module blit_coordinate_gen(
     input logic [31:0]   reg_src_dx_y,
     input logic [31:0]   reg_slope_x1,      // For triangle/trapezoid fills
     input logic [31:0]   reg_slope_x2,
+    input logic [7:0]    reg_color,
+    input logic [7:0]    reg_bgcolor,
+    input logic [8:0]    transparent_color,
 
     // Clipping rectangle
     input logic signed [15:0]   reg_clip_x1,   // Clipping rectangle
@@ -44,6 +47,9 @@ module blit_coordinate_gen(
     output logic [15:0]  p1_src_x,
     output logic [15:0]  p1_src_y,
     output logic [2:0]   p1_bit_index,
+    output logic [7:0]   p1_color,
+    output logic [7:0]   p1_bgcolor,
+    output logic [8:0]   p1_transparent_color,
     output logic         p1_valid
 );
 
@@ -109,6 +115,9 @@ always_ff @(posedge clock) begin
     end else if (start) begin
         // Start new operation
         ack <= 1'b1;
+        p1_color <= reg_color;
+        p1_bgcolor <= reg_bgcolor;
+        p1_transparent_color <= transparent_color;
         if (reg_command == `BLIT_RECT || reg_command == `BLIT_COPY || reg_command==`BLIT_TEXT) begin
             // Rectangle
             if (reg_x1 < reg_x2 && reg_y1 < reg_y2) begin

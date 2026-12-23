@@ -214,11 +214,11 @@ gemma_triangle_setup  gemma_triangle_setup_inst (
 //                  SDRAM Arbiter
 // =============================================================
 
-logic         br_sdram_req = 1'b0;
+logic         br_sdram_req;
 logic         br_sdram_ack;
-logic [25:0]  br_sdram_addr = 26'b0;
+logic [25:0]  br_sdram_addr;
 logic [1:0]   br_sdram_rvalid;
-logic [4:0]   br_sdram_tag = 5'b0;
+logic [4:0]   br_sdram_tag;
 logic [4:0]   br_sdram_rtag;
 logic [31:0]  br_sdram_rdata;
 
@@ -282,13 +282,13 @@ blitter  blitter_inst (
     .hwregs_blit_command(blitter_cmd),
     .hwregs_blit_privaledge(1'b1),
     .blit_fifo_slots_free(blitter_free),
-    .blitr_sdram_request(),
-    .blitr_sdram_address(),
-    .blitr_sdram_ready(1'b0),
-    .blitr_sdram_rvalid(1'b0),
-    .blitr_sdram_rdata(32'b0),
-    .blitr_sdram_raddress(26'b0),
-    .blitr_sdram_complete(1'b0),
+    .blitr_sdram_request(br_sdram_req),
+    .blitr_sdram_address(br_sdram_addr),
+    .blitr_sdram_tag(br_sdram_tag),
+    .blitr_sdram_ready(br_sdram_ack),
+    .blitr_sdram_rvalid(br_sdram_rvalid),
+    .blitr_sdram_rdata(br_sdram_rdata),
+    .blitr_sdram_rtag(br_sdram_rtag),
     .blitw_sdram_request(bw_sdram_req),
     .blitw_sdram_ready(bw_sdram_ack),
     .blitw_sdram_address(bw_sdram_addr),

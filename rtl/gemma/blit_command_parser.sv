@@ -10,11 +10,11 @@
 //
 // 00 = NOP
 // 01 = DRAW_RECT        Params: (color) (x1/y1) (x2/y2)
-// 02 = COPY_RECT        Params: (color) (x1/y1) (x2/y2) (src_x/src_y)
-// 03 = DRAW_TEXT        Params: (color/bgcolor) (x1/y1) (char0) (char1) ... (NUL)
-// 04 = SET_TRANSPARENCY Params: (transparent_color)
-// 05 = SET_AFFINE       Params: () (src_dx_x) (src_dy_y) (src_dy_x) (src_dx_y)
+// 02 = COPY_RECT        Params: (transparent) (x1/y1) (x2/y2) (src_x/src_y)
+// 03 = DRAW_TEXT        Params: (color/bgcolor/transparent_bg) (x1/y1) (char0) (char1) ... (NUL)
 // 06 = DRAW_TRAPEZOID   Params: (color) (x1/y1) (x2/y2) (slope_x1) (slope_x2)
+// 07 = COPY_RECT_SCALED Params: (transparent) (x1/y1) (x2/y2) (src_x/src_y) (src_dx_x) (src_dy_y)
+// 08 = COPY_RECT_AFFINE Params: (transparent) (x1/y1) (x2/y2) (src_x/src_y) (src_dx_x) (src_dy_y) (src_dy_x) (src_dx_y)
 
 // FF = SETUP       Params: (dest_stride) (dest_addr) (clip_x1/y1) (clip_x2/y2) (offset_x/y) (src_addr) (src_stride)
 // FE = SET_SRC     Params: (src_stride) (src_addr)
@@ -100,7 +100,7 @@ logic [31:0]   next_reg_slope_x1;
 logic [31:0]   next_reg_slope_x2;
 logic [3:0]    prev_busy;
 
-logic [3:0]   state, next_state;    
+logic [3:0]   state, next_state;
 localparam STATE_IDLE=0, 
            STATE_SETUP=1, 
            STATE_RECT=2, 
@@ -112,8 +112,9 @@ localparam STATE_IDLE=0,
            STATE_TEXT3=8,
            STATE_TEXT4=9,
            STATE_SET_SRC=10,
-           STATE_SET_AFFINE=11,
-           STATE_DRAW_TRAPEZOID=12;
+           STATE_DRAW_TRAPEZOID=11,
+           STATE_COPY_SCALED=12,
+           STATE_COPY_AFFINE=13;
 logic         consume_cmd;
 logic         next_start;
 
@@ -121,9 +122,9 @@ localparam CMD_NOP        = 8'h00;
 localparam CMD_DRAW_RECT  = 8'h01;
 localparam CMD_COPY_RECT  = 8'h02;
 localparam CMD_DRAW_TEXT  = 8'h03;  // Setup for text rendering
-localparam CMD_SET_TRANSPARENCY = 8'h04;
-localparam CMD_SET_AFFINE = 8'h05;
 localparam CMD_DRAW_TRAPEZOID = 8'h06;
+localparam CMD_COPY_RECT_SCALED = 8'h07;
+localparam CMD_COPY_RECT_AFFINE = 8'h08;
 localparam CMD_SETUP      = 8'hFF;
 localparam CMD_SET_SRC    = 8'hFE;
 
@@ -193,12 +194,17 @@ always_comb begin
 
                 CMD_DRAW_RECT: begin
                         next_reg_color = this_cmd[7:0];
+                        next_transparent_color = 9'h100;
                         next_state = STATE_RECT;
                         consume_cmd = 1'b1;
                      end
 
                 CMD_COPY_RECT: begin
-                        next_reg_color = this_cmd[7:0];
+                        next_transparent_color = this_cmd[8] ? {1'b0, this_cmd[7:0]} : 9'h100;
+                        next_reg_src_dx_x = 32'h00010000;
+                        next_reg_src_dy_y = 32'h00010000;
+                        next_reg_src_dy_x = 32'h00000000;
+                        next_reg_src_dx_y = 32'h00000000;
                         next_state = STATE_COPY;
                         consume_cmd = 1'b1;
                      end
@@ -206,12 +212,10 @@ always_comb begin
                 CMD_DRAW_TEXT: begin
                         next_reg_color = this_cmd[7:0];
                         next_reg_bgcolor = this_cmd[15:8];
+                        next_transparent_color = this_cmd[16]
+                                              ? {1'b0, this_cmd[15:8]}
+                                              : 9'h100;
                         next_state = STATE_TEXT;
-                        consume_cmd = 1'b1;
-                     end
-
-                CMD_SET_AFFINE: begin
-                        next_state = STATE_SET_AFFINE;
                         consume_cmd = 1'b1;
                      end
 
@@ -239,13 +243,23 @@ always_comb begin
                         consume_cmd = 1'b1;
                      end
 
-                CMD_SET_TRANSPARENCY: begin
-                        next_transparent_color = this_cmd[8:0];
+                CMD_COPY_RECT_SCALED: begin
+                        next_transparent_color = this_cmd[8] ? {1'b0, this_cmd[7:0]} : 9'h100;
+                        next_reg_src_dy_x = 32'h00000000;
+                        next_reg_src_dx_y = 32'h00000000;
+                        next_state = STATE_COPY_SCALED;
                         consume_cmd = 1'b1;
-                    end 
+                     end
+
+                CMD_COPY_RECT_AFFINE: begin
+                        next_transparent_color = this_cmd[8] ? {1'b0, this_cmd[7:0]} : 9'h100;
+                        next_state = STATE_COPY_AFFINE;
+                        consume_cmd = 1'b1;
+                     end
 
                 CMD_DRAW_TRAPEZOID: begin
                         next_reg_color = this_cmd[7:0];
+                        next_transparent_color = 9'h100;
                         next_state = STATE_DRAW_TRAPEZOID;
                         consume_cmd = 1'b1;
                      end
@@ -295,6 +309,66 @@ always_comb begin
                     next_start = 1'b1;
                     next_state = STATE_WAIT_ACK;
                 end 
+                next_arg_count = arg_count + 3'd1;
+                consume_cmd = 1'b1;
+            end
+        end
+
+        STATE_COPY_SCALED: begin
+            if (cmd_valid) begin
+                if (arg_count == 3'd0) begin
+                    next_reg_x1 = this_cmd[15:0] + offset_x;
+                    next_reg_y1 = this_cmd[31:16] + offset_y;
+                    next_reg_slope_x1 = 32'h0;
+                    next_reg_slope_x2 = 32'h0;
+                end else if (arg_count == 3'd1) begin
+                    next_reg_x2 = this_cmd[15:0] + offset_x;
+                    next_reg_y2 = this_cmd[31:16] + offset_y;
+                end else if (arg_count == 3'd2) begin
+                    next_reg_src_x = this_cmd[15:0] + offset_x;
+                    next_reg_src_y = this_cmd[31:16] + offset_y;
+                end else if (arg_count == 3'd3) begin
+                    next_reg_src_dx_x = this_cmd;
+                end else if (arg_count == 3'd4) begin
+                    next_reg_src_dy_y = this_cmd;
+                    next_reg_command = `BLIT_COPY;
+                    next_src_base_addr = reg_src;
+                    next_src_stride = reg_src_stride;
+                    next_start = 1'b1;
+                    next_state = STATE_WAIT_ACK;
+                end
+                next_arg_count = arg_count + 3'd1;
+                consume_cmd = 1'b1;
+            end
+        end
+
+        STATE_COPY_AFFINE: begin
+            if (cmd_valid) begin
+                if (arg_count == 3'd0) begin
+                    next_reg_x1 = this_cmd[15:0] + offset_x;
+                    next_reg_y1 = this_cmd[31:16] + offset_y;
+                    next_reg_slope_x1 = 32'h0;
+                    next_reg_slope_x2 = 32'h0;
+                end else if (arg_count == 3'd1) begin
+                    next_reg_x2 = this_cmd[15:0] + offset_x;
+                    next_reg_y2 = this_cmd[31:16] + offset_y;
+                end else if (arg_count == 3'd2) begin
+                    next_reg_src_x = this_cmd[15:0] + offset_x;
+                    next_reg_src_y = this_cmd[31:16] + offset_y;
+                end else if (arg_count == 3'd3) begin
+                    next_reg_src_dx_x = this_cmd;
+                end else if (arg_count == 3'd4) begin
+                    next_reg_src_dy_y = this_cmd;
+                end else if (arg_count == 3'd5) begin
+                    next_reg_src_dy_x = this_cmd;
+                end else if (arg_count == 3'd6) begin
+                    next_reg_src_dx_y = this_cmd;
+                    next_reg_command = `BLIT_COPY;
+                    next_src_base_addr = reg_src;
+                    next_src_stride = reg_src_stride;
+                    next_start = 1'b1;
+                    next_state = STATE_WAIT_ACK;
+                end
                 next_arg_count = arg_count + 3'd1;
                 consume_cmd = 1'b1;
             end
@@ -392,23 +466,6 @@ always_comb begin
                 next_arg_count = arg_count + 3'd1;
                 consume_cmd = 1'b1;
                 next_state = STATE_IDLE;
-            end
-        end
-
-        STATE_SET_AFFINE: begin
-            if (cmd_valid) begin
-                if (arg_count == 3'd0) begin
-                    next_reg_src_dx_x = this_cmd[31:0];
-                end else if (arg_count == 3'd1) begin
-                    next_reg_src_dy_y = this_cmd[31:0];
-                end else if (arg_count == 3'd2) begin
-                    next_reg_src_dy_x = this_cmd[31:0];
-                end else if (arg_count == 3'd3) begin
-                    next_reg_src_dx_y = this_cmd[31:0];
-                    next_state = STATE_IDLE;
-                end 
-                next_arg_count = arg_count + 3'd1;
-                consume_cmd = 1'b1;
             end
         end
 
