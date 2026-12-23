@@ -3,4 +3,5 @@
 `define BLIT_RECT 5'd1
 `define BLIT_COPY 5'd2
 `define BLIT_TEXT 5'd3
+`define BLIT_LINE 5'd4
 

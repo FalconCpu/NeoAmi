@@ -21,6 +21,152 @@ The register banks have shadow registers for each processing unit. So when a pro
 
 Results are undefined if the CPU accesses the register banks while a processing unit is running. The CPU should wait until the BUSY bit for the processing unit is cleared before reading or writing to the register banks.
 
+## Blitter
+
+The blitter command port is exposed through Sophie hardware register `0x0058`.
+Writing submits one 32-bit command-stream word; reading returns the number of
+free words in the command FIFO.
+
+Commands are 32-bit words. Bits 31:24 contain the opcode. Depending on the
+operation, bits 23:0 of the opcode word contain a color or options. Remaining
+arguments are written as consecutive full 32-bit words. A command stream must
+not contain fewer words than listed below.
+
+Coordinates are signed 16-bit values packed as:
+
+```text
+bits 31:16 = Y
+bits 15:0  = X
+```
+
+Rectangle upper and right bounds are exclusive. Line endpoints are inclusive.
+The current destination clip rectangle is also exclusive on its right and
+bottom edges.
+
+### Context commands
+
+| Opcode | Command | Arguments |
+|---|---|---|
+| `00` | NOP | None |
+| `FF` | SETUP | destination stride, destination address, clip X1/Y1, clip X2/Y2, coordinate offset X/Y, source address, source stride, font address, font width/height |
+| `FE` | SET_SRC | source address |
+
+`SETUP` and `SET_SRC` are privileged commands. `SETUP` is not accepted until
+the current operation is no longer busy. Its full stream is nine words
+including the opcode word. SETUP normally supplies a valid source even when
+the first operations are fills, so later source changes require only SET_SRC.
+
+`SET_SRC` requires two words:
+
+1. `(FE << 24) | source_stride`
+2. 26-bit source address
+
+Font dimensions are packed as:
+
+```text
+bits 7:0   = glyph width
+bits 15:8  = glyph height
+```
+
+### Drawing commands
+
+| Opcode | Command | Arguments after opcode |
+|---|---|---|
+| `01` | DRAW_RECT | start X/Y, end X/Y |
+| `03` | DRAW_TEXT | start X/Y, character words, NUL terminator |
+| `04` | DRAW_LINE | start X/Y, end X/Y |
+| `06` | DRAW_TRAPEZOID | start X/Y, end X/Y, left slope, right slope |
+
+For rectangle, line, and trapezoid commands, the low byte of the opcode word
+is the 8-bit indexed color.
+
+`DRAW_TRAPEZOID` slopes are signed 16.16 fixed-point X displacement per
+destination Y row.
+
+For `DRAW_TEXT`, opcode-word fields are:
+
+```text
+bits 7:0   = foreground color
+bits 15:8  = background color
+bit 16     = 1 to make the background transparent
+```
+
+Each character is written as a separate 32-bit word. Only the low byte is
+used. A zero word terminates the string. The current font format is eight
+pixels wide, with one byte per glyph scanline. Glyph `N` therefore begins at
+byte `N * font_height` and occupies `font_height` bytes.
+
+### Copy commands
+
+| Opcode | Command | Arguments after opcode |
+|---|---|---|
+| `02` | COPY_RECT | destination start X/Y, destination end X/Y, source X/Y |
+| `07` | COPY_RECT_SCALED | destination start/end, source X/Y, source dX/dest X, source dY/dest Y |
+| `08` | COPY_RECT_AFFINE | destination start/end, source X/Y, four source derivatives |
+
+Copy opcode-word options are:
+
+```text
+bit 8   = enable transparency
+bits 7:0 = transparent source color
+```
+
+Copy transform values use signed 16.16 source pixels per destination pixel.
+For an affine copy:
+
+```text
+source_x = src_x + dest_dx * src_dx_x + dest_dy * src_dx_y
+source_y = src_y + dest_dx * src_dy_x + dest_dy * src_dy_y
+```
+
+The argument order is `src_dx_x`, `src_dy_y`, `src_dy_x`, `src_dx_y`.
+The integer part of each source coordinate is used for the texel lookup.
+Negative increments support mirrored transforms.
+
+### Runtime behavior
+
+- Color, transform, and transparency settings are operation-local; they do not
+  leak into the next operation.
+- A source copy starts from the requested word inside a 16-byte SDRAM burst and
+  caches 16-byte lines.
+- A copy continues using the original source progression when destination
+  pixels are clipped.
+- Writes are combined into aligned 128-bit SDRAM writes with byte strobes.
+- The command parser serializes operations. A new command may be queued while
+  an operation runs, but its transform and color parameters do not replace the
+  active operation's parameters.
+
+There is currently no fence or busy status command in the blitter interface.
+Software queue-space polling prevents command FIFO overflow; a command that
+requires more than one word must reserve space for the whole command before
+starting to write it.
+
+### FPL interface
+
+Software should normally use [Blitter.fpl](../../software/os/Blitter.fpl)
+rather than writing command words directly. `setup()` establishes the
+destination, clip, optional source, and optional font context. The current
+operation methods are:
+
+| Method | Purpose |
+|---|---|
+| `drawRect(x1,y1,x2,y2,color)` | Filled rectangle |
+| `drawLine(x1,y1,x2,y2,color)` | One-pixel Bresenham line |
+| `drawTrapezoid(x1,y1,x2,y2,slope1,slope2,color)` | Sloped-edge fill |
+| `drawTriangle(x1,y1,x2,y2,x3,y3,color)` | Software split into trapezoids |
+| `copyRect(...)` | Opaque copy |
+| `copyRectTransparent(...,transparentColor)` | Indexed transparent copy |
+| `copyRectScaled(...,scaleX,scaleY)` | Scaled copy |
+| `copyRectScaledTransparent(...)` | Scaled transparent copy |
+| `copyRectAffine(...)` | Four-coefficient source transform |
+| `copyRectAffineTransparent(...)` | Affine transparent copy |
+| `drawText(x,y,color,text)` | Transparent-background text |
+| `drawText(x,y,color,background,text)` | Opaque-background text |
+
+FPL scale factors are floating-point output scales. A scale of `2.0` doubles
+the destination image, `0.5` halves it, and negative values mirror that axis.
+The caller must select the appropriate source origin for a mirrored axis.
+
 ## General Control/Status Registers
 
 These registers control the operation of the processing units, for example starting and stopping them, checking their busy status, enabling automatic processing.

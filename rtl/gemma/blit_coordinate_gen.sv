@@ -59,6 +59,14 @@ wire signed [15:0] p1_y_inc = p1_y + 1'b1;
 logic [31:0] src_x, src_y;      // Current source coordinates in 16.16 fixed point
 logic [31:0] src_x0, src_y0;    // Base source coordinates in 16.16 fixed point
 logic signed [31:0] left_edge_x, right_edge_x; // For triangle/trapezoid fills
+logic signed [16:0] line_dx, line_dy, line_error;
+logic signed [1:0] line_step_x, line_step_y;
+
+wire signed [17:0] line_error_2 = line_error * 2;
+wire signed [16:0] line_delta_x = {reg_x2[15], reg_x2}
+                                - {reg_x1[15], reg_x1};
+wire signed [16:0] line_delta_y = {reg_y2[15], reg_y2}
+                                - {reg_y1[15], reg_y1};
 
 assign p1_src_x = src_x[31:16];
 assign p1_src_y = src_y[31:16];
@@ -74,6 +82,24 @@ always_ff @(posedge clock) begin
         p1_valid <= 1'b0;
 
     end else if (busy) begin
+        if (reg_command == `BLIT_LINE) begin
+            p1_valid <= 1'b1;
+            if (p1_x == reg_x2 && p1_y == reg_y2) begin
+                busy <= 1'b0;
+                p1_valid <= 1'b0;
+            end else begin
+                if (line_error_2 > -line_dy) begin
+                    line_error <= line_error - line_dy;
+                    p1_x <= $signed(p1_x) + line_step_x;
+                end
+                if (line_error_2 < line_dx) begin
+                    line_error <= line_error + line_dx;
+                    p1_y <= $signed(p1_y) + line_step_y;
+                end
+                if (line_error_2 > -line_dy && line_error_2 < line_dx)
+                    line_error <= line_error - line_dy + line_dx;
+            end
+        end else begin
         p1_valid <= 1'b1;
         p1_x <= p1_x_inc;
         if (reg_command==`BLIT_TEXT) begin
@@ -111,6 +137,7 @@ always_ff @(posedge clock) begin
                 p1_y <= 16'hx;
             end
         end
+        end
 
     end else if (start) begin
         // Start new operation
@@ -118,7 +145,18 @@ always_ff @(posedge clock) begin
         p1_color <= reg_color;
         p1_bgcolor <= reg_bgcolor;
         p1_transparent_color <= transparent_color;
-        if (reg_command == `BLIT_RECT || reg_command == `BLIT_COPY || reg_command==`BLIT_TEXT) begin
+        if (reg_command == `BLIT_LINE) begin
+            line_dx <= line_delta_x[16] ? -line_delta_x : line_delta_x;
+            line_dy <= line_delta_y[16] ? -line_delta_y : line_delta_y;
+            line_step_x <= (reg_x2 >= reg_x1) ? 2'sd1 : -2'sd1;
+            line_step_y <= (reg_y2 >= reg_y1) ? 2'sd1 : -2'sd1;
+            line_error <= (line_delta_x[16] ? -line_delta_x : line_delta_x)
+                        - (line_delta_y[16] ? -line_delta_y : line_delta_y);
+            p1_x <= reg_x1;
+            p1_y <= reg_y1;
+            p1_valid <= 1'b1;
+            busy <= 1'b1;
+        end else if (reg_command == `BLIT_RECT || reg_command == `BLIT_COPY || reg_command==`BLIT_TEXT) begin
             // Rectangle
             if (reg_x1 < reg_x2 && reg_y1 < reg_y2) begin
                 p1_x <= reg_x1;

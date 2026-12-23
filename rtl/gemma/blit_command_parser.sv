@@ -12,11 +12,12 @@
 // 01 = DRAW_RECT        Params: (color) (x1/y1) (x2/y2)
 // 02 = COPY_RECT        Params: (transparent) (x1/y1) (x2/y2) (src_x/src_y)
 // 03 = DRAW_TEXT        Params: (color/bgcolor/transparent_bg) (x1/y1) (char0) (char1) ... (NUL)
+// 04 = DRAW_LINE        Params: (color) (x1/y1) (x2/y2)
 // 06 = DRAW_TRAPEZOID   Params: (color) (x1/y1) (x2/y2) (slope_x1) (slope_x2)
 // 07 = COPY_RECT_SCALED Params: (transparent) (x1/y1) (x2/y2) (src_x/src_y) (src_dx_x) (src_dy_y)
 // 08 = COPY_RECT_AFFINE Params: (transparent) (x1/y1) (x2/y2) (src_x/src_y) (src_dx_x) (src_dy_y) (src_dy_x) (src_dx_y)
 
-// FF = SETUP       Params: (dest_stride) (dest_addr) (clip_x1/y1) (clip_x2/y2) (offset_x/y) (src_addr) (src_stride)
+// FF = SETUP       Params: (dest_stride) (dest_addr) (clip_x1/y1) (clip_x2/y2) (offset_x/y) (src_addr) (src_stride) (font_addr) (font_height/font_width)
 // FE = SET_SRC     Params: (src_stride) (src_addr)
 
 `include "blit.vh"
@@ -114,7 +115,8 @@ localparam STATE_IDLE=0,
            STATE_SET_SRC=10,
            STATE_DRAW_TRAPEZOID=11,
            STATE_COPY_SCALED=12,
-           STATE_COPY_AFFINE=13;
+           STATE_COPY_AFFINE=13,
+           STATE_LINE=14;
 logic         consume_cmd;
 logic         next_start;
 
@@ -122,6 +124,7 @@ localparam CMD_NOP        = 8'h00;
 localparam CMD_DRAW_RECT  = 8'h01;
 localparam CMD_COPY_RECT  = 8'h02;
 localparam CMD_DRAW_TEXT  = 8'h03;  // Setup for text rendering
+localparam CMD_DRAW_LINE  = 8'h04;
 localparam CMD_DRAW_TRAPEZOID = 8'h06;
 localparam CMD_COPY_RECT_SCALED = 8'h07;
 localparam CMD_COPY_RECT_AFFINE = 8'h08;
@@ -219,6 +222,13 @@ always_comb begin
                         consume_cmd = 1'b1;
                      end
 
+                CMD_DRAW_LINE: begin
+                        next_reg_color = this_cmd[7:0];
+                        next_transparent_color = 9'h100;
+                        next_state = STATE_LINE;
+                        consume_cmd = 1'b1;
+                     end
+
                 CMD_SETUP: begin
                         if (prev_busy!=4'b0) begin
                             // wait until blitter finished
@@ -284,7 +294,26 @@ always_comb begin
                     next_reg_command = `BLIT_RECT;
                     next_start = 1'b1;
                     next_state = STATE_WAIT_ACK;
-                end 
+                end
+                next_arg_count = arg_count + 3'd1;
+                consume_cmd = 1'b1;
+            end
+        end
+
+        STATE_LINE: begin
+            if (cmd_valid) begin
+                if (arg_count == 3'd0) begin
+                    next_reg_x1 = this_cmd[15:0] + offset_x;
+                    next_reg_y1 = this_cmd[31:16] + offset_y;
+                    next_reg_slope_x1 = 32'h0;
+                    next_reg_slope_x2 = 32'h0;
+                end else if (arg_count == 3'd1) begin
+                    next_reg_x2 = this_cmd[15:0] + offset_x;
+                    next_reg_y2 = this_cmd[31:16] + offset_y;
+                    next_reg_command = `BLIT_LINE;
+                    next_start = 1'b1;
+                    next_state = STATE_WAIT_ACK;
+                end
                 next_arg_count = arg_count + 3'd1;
                 consume_cmd = 1'b1;
             end

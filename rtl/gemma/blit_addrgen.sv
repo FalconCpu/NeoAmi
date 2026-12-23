@@ -57,7 +57,7 @@ always_ff @(posedge clock) begin
         p2_is_text <= (reg_command == `BLIT_TEXT);
         p2_dst_address <= (dest_base_addr + {10'h0,p1_x}) + (p1_y * dest_stride);
         
-        if (reg_command == `BLIT_RECT) 
+        if (reg_command == `BLIT_RECT || reg_command == `BLIT_LINE)
             p2_src_address <= {18'b0, p1_color}; // Solid color fill
         else // COPY operation
             p2_src_address <= (src_base_addr + {10'h0,p1_src_x}) + (p1_src_y * src_stride);

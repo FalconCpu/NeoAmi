@@ -9,6 +9,7 @@ const BLIT_CMD_NOP               = 0x00
 const BLIT_CMD_DRAW_RECT         = 0x01 # (color) (x1/y1) (x2/y2)
 const BLIT_CMD_COPY_RECT         = 0x02 # (color) (x1/y1) (x2/y2) (src_x/src_y)
 const BLIT_CMD_DRAW_TEXT         = 0x03 # (color/bgcolor) (x1/y1) (char0) (char1) ... (NUL)
+const BLIT_CMD_DRAW_LINE         = 0x04 # (color) (x1/y1) (x2/y2)
 const BLIT_CMD_DRAW_TRAPEZOID    = 0x06 # (color) (x1/y1) (x2/y2) (slope_x1) (slope_x2)
 const BLIT_CMD_COPY_RECT_SCALED  = 0x07 # (transparent) (x1/y1) (x2/y2) (src_x/src_y) (src_dx_x) (src_dy_y)
 const BLIT_CMD_COPY_RECT_AFFINE  = 0x08 # (transparent) (x1/y1) (x2/y2) (src_x/src_y) (src_dx_x) (src_dy_y) (src_dy_x) (src_dx_y)
@@ -65,6 +66,66 @@ class Blitter
         hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
         hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
 
+    fun drawLine(x1 : Int, y1 : Int, x2 : Int, y2 : Int, color : Int)
+        waitForSlot(3)
+        hwregs.blitter_cmd = (BLIT_CMD_DRAW_LINE lsl 24) | (color & 0xFF)
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+
+    fun drawTrapezoid(x1 : Int, y1 : Int, x2 : Int, y2 : Int,
+                      slope1 : Int, slope2 : Int, color : Int)
+        waitForSlot(6)
+        hwregs.blitter_cmd = (BLIT_CMD_DRAW_TRAPEZOID lsl 24) | (color & 0xFF)
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = slope1
+        hwregs.blitter_cmd = slope2
+
+    fun drawTriangle(x1 : Int, y1 : Int, x2 : Int, y2 : Int,
+                     x3 : Int, y3 : Int, color : Int)
+        var (tx1, ty1) = (x1, y1)
+        var (tx2, ty2) = (x2, y2)
+        var (tx3, ty3) = (x3, y3)
+
+        if ty1 > ty2
+            (ty1, ty2) = (ty2, ty1)
+            (tx1, tx2) = (tx2, tx1)
+        if ty1 > ty3
+            (ty1, ty3) = (ty3, ty1)
+            (tx1, tx3) = (tx3, tx1)
+        if ty2 > ty3
+            (ty2, ty3) = (ty3, ty2)
+            (tx2, tx3) = (tx3, tx2)
+
+        if ty1 = ty3
+            return
+        if ty1 >= dest.clip_y2 or ty3 < dest.clip_y1
+            return
+        if tx1 < dest.clip_x1 and tx2 < dest.clip_x1 and tx3 < dest.clip_x1
+            return
+        if tx1 >= dest.clip_x2 and tx2 >= dest.clip_x2 and tx3 >= dest.clip_x2
+            return
+
+        if ty2 = ty3
+            if tx2 > tx3
+                (tx2, tx3) = (tx3, tx2)
+            val slope1 = ((tx2 - tx1) lsl 16) / (ty2 - ty1)
+            val slope2 = ((tx3 - tx1) lsl 16) / (ty3 - ty1)
+            drawTrapezoid(tx1, ty1, tx1 + 1, ty3 + 1,
+                          slope1, slope2, color)
+        else if ty1 = ty2
+            if tx1 > tx2
+                (tx1, tx2) = (tx2, tx1)
+            val slope1 = ((tx3 - tx1) lsl 16) / (ty3 - ty1)
+            val slope2 = ((tx3 - tx2) lsl 16) / (ty3 - ty2)
+            drawTrapezoid(tx1, ty1, tx2 + 1, ty3 + 1,
+                          slope1, slope2, color)
+        else
+            val splitX = tx1 + (((ty2 - ty1) * (tx3 - tx1)) /
+                                (ty3 - ty1))
+            drawTriangle(tx1, ty1, tx2, ty2, splitX, ty2, color)
+            drawTriangle(tx3, ty3, tx2, ty2, splitX, ty2, color)
+
     fun copyRect(x1 : Int, y1 : Int, x2 : Int, y2 : Int, src_x : Int, src_y : Int)
         if (src = null)
             abort Error.INVALID_ARGUMENT
@@ -82,6 +143,78 @@ class Blitter
         hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
         hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
         hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+
+    fun copyRectScaled(x1 : Int, y1 : Int, x2 : Int, y2 : Int,
+                       src_x : Int, src_y : Int,
+                       scaleX : Float, scaleY : Float)
+        if (src = null)
+            abort Error.INVALID_ARGUMENT
+        if scaleX = 0.0 or scaleY = 0.0
+            abort Error.INVALID_ARGUMENT
+        val src_dx = (65536.0 / scaleX) as Int
+        val src_dy = (65536.0 / scaleY) as Int
+        waitForSlot(7)
+        hwregs.blitter_cmd = (BLIT_CMD_COPY_RECT_SCALED lsl 24)
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = src_dx
+        hwregs.blitter_cmd = src_dy
+
+    fun copyRectScaledTransparent(x1 : Int, y1 : Int, x2 : Int, y2 : Int,
+                                  src_x : Int, src_y : Int,
+                                  scaleX : Float, scaleY : Float,
+                                  transparentColor : Int)
+        if (src = null)
+            abort Error.INVALID_ARGUMENT
+        if scaleX = 0.0 or scaleY = 0.0
+            abort Error.INVALID_ARGUMENT
+        val src_dx = (65536.0 / scaleX) as Int
+        val src_dy = (65536.0 / scaleY) as Int
+        waitForSlot(7)
+        hwregs.blitter_cmd =
+            (BLIT_CMD_COPY_RECT_SCALED lsl 24) |
+            (transparentColor & 0xFF) | 0x100
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = src_dx
+        hwregs.blitter_cmd = src_dy
+
+    fun copyRectAffine(x1 : Int, y1 : Int, x2 : Int, y2 : Int,
+                       src_x : Int, src_y : Int,
+                       srcDxX : Float, srcDyY : Float,
+                       srcDyX : Float, srcDxY : Float)
+        if (src = null)
+            abort Error.INVALID_ARGUMENT
+        waitForSlot(9)
+        hwregs.blitter_cmd = (BLIT_CMD_COPY_RECT_AFFINE lsl 24)
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (srcDxX * 65536.0) as Int
+        hwregs.blitter_cmd = (srcDyY * 65536.0) as Int
+        hwregs.blitter_cmd = (srcDyX * 65536.0) as Int
+        hwregs.blitter_cmd = (srcDxY * 65536.0) as Int
+
+    fun copyRectAffineTransparent(x1 : Int, y1 : Int, x2 : Int, y2 : Int,
+                                  src_x : Int, src_y : Int,
+                                  srcDxX : Float, srcDyY : Float,
+                                  srcDyX : Float, srcDxY : Float,
+                                  transparentColor : Int)
+        if (src = null)
+            abort Error.INVALID_ARGUMENT
+        waitForSlot(9)
+        hwregs.blitter_cmd =
+            (BLIT_CMD_COPY_RECT_AFFINE lsl 24) |
+            (transparentColor & 0xFF) | 0x100
+        hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+        hwregs.blitter_cmd = (srcDxX * 65536.0) as Int
+        hwregs.blitter_cmd = (srcDyY * 65536.0) as Int
+        hwregs.blitter_cmd = (srcDyX * 65536.0) as Int
+        hwregs.blitter_cmd = (srcDxY * 65536.0) as Int
 
     fun drawText(x : Int, y : Int, foreground : Int, background : Int, transparentBackground : Bool, text : String)
         if font = null
