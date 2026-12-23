@@ -232,7 +232,7 @@ class Blitter
         hwregs.blitter_cmd = 0
 
     fun drawText(x : Int, y : Int, color:Int, text : String)
-        drawText(x, y, color, 0, true, text)
+        drawText(x, y, color, 0, false, text)
 
     fun drawText(x : Int, y : Int, color:Int, background:Int, text : String)
         drawText(x, y, color, background, false, text)

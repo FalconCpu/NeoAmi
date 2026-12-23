@@ -1,0 +1,797 @@
+# address  file:line  source
+ffff0384  hwregs.fpl:2  class HwRegs
+ffff0384  hwregs.fpl:33  class HwAudio
+ffff0384  hwregs.fpl:53  class HwGemma
+ffff0384  hwregs.fpl:67  class HwGemmaTriangleSetup
+ffff0384  memory.fpl:41  class FreeMemBlock
+ffff0384  memory.fpl:45  class ArrayMemBlock
+ffff0384  memory.fpl:50  class ObjectMemBlock
+ffff0384  memory.fpl:55  class ClassDescriptor          # An instance of this class is created by the compiler for each class in the program
+ffff0384  memory.fpl:61  var freeList : FreeMemBlock?         # linked list of free blocks sorted by size
+ffff0384  page_alloc.fpl:49  class FreePageNode
+ffff0384  page_alloc.fpl:52  val pageAllocFreeLists : InlineArray<FreePageNode?>(NUM_FREE_LISTS)
+ffff0384  page_alloc.fpl:53  var pageMemFree = 0  # Total free memory in bytes (for debugging)
+ffff038c  ../stdlib/list.fpl:1  class List<T>
+ffff038c  IrisSprite.fpl:7  class IrisSprite
+ffff038c  IrisSprite.fpl:171  class Bitmap
+ffff038c  GfxScene.fpl:3  var first = true
+ffff0394  GfxScene.fpl:7  class GfxVertex(
+ffff0394  GfxScene.fpl:15  class GfxScene
+ffff0394  kernel_main.fpl:1  var fileSystem : FileSystem
+ffff0394  sdcardDevice.fpl:2  class SDCardDevice
+ffff0394  Fat32FileSystem.fpl:2  class Fat32FileSystem (val device : SDCardDevice )
+ffff0394  Fat32FileSystem.fpl:249  class Fat32File(val fs: Fat32FileSystem, val first_cluster: Int, val file_size: Int)
+ffff0394  fileSystem.fpl:9  class DirectoryEntry(val name: String, val attr: Int, val first_cluster: Int, val file_size: Int)
+ffff0394  fileSystem.fpl:21  class FileSystem
+ffff0394  usb.fpl:155  class USBDeviceRequest
+ffff0394  GfxImage.fpl:2  class GfxImage(
+ffff0394  GfxImage.fpl:7  class GfxMutableImage (
+ffff0394  GfxImage.fpl:18  class GfxFont(
+ffff0394  Blitter.fpl:20  class Blitter
+ffff0394  main.fpl:88  var blitter : Blitter
+ffff0398  hwregs.fpl:106  var a = -1
+ffff039c  hwregs.fpl:107  repeat
+ffff039c  hwregs.fpl:108  a = hwregs.uart_tx
+ffff03ac  hwregs.fpl:110  hwregs.uart_tx = (c as Int)
+ffff03c0  memory.fpl:64  kprintf("Initializing Kernel memory region %d bytes\n", HEAP_END - HEAP_START)
+ffff03e0  memory.fpl:65  freeList = unsafe(HEAP_START as FreeMemBlock)
+ffff03ec  memory.fpl:66  freeList.size = HEAP_END - HEAP_START
+ffff03f0  memory.fpl:67  freeList.next = null
+ffff03f8  memory.fpl:69  if 1=2
+ffff0404  memory.fpl:71  handleException(0, Error.NONE, 0)
+ffff0414  memory.fpl:72  handleSysCall(0, 0)
+ffff0420  memory.fpl:73  handleInterrupt(0)
+ffff0438  memory.fpl:78  block.size = size
+ffff043c  memory.fpl:79  var p = freeList
+ffff0440  memory.fpl:80  var prev : FreeMemBlock? = null
+ffff0444  memory.fpl:81  while p!=null and p.size<size
+ffff0448  memory.fpl:82  prev = p
+ffff044c  memory.fpl:83  p = p.next
+ffff045c  memory.fpl:84  if prev=null
+ffff0460  memory.fpl:85  block.next = freeList
+ffff0468  memory.fpl:86  freeList = block
+ffff0470  memory.fpl:88  block.next = prev.next
+ffff0478  memory.fpl:89  prev.next = block
+ffff0498  memory.fpl:93  var prev : FreeMemBlock? = null
+ffff049c  memory.fpl:98  var p = freeList
+ffff04a0  memory.fpl:99  while p!=null and p.size<sizeReq
+ffff04a4  memory.fpl:100  prev = p
+ffff04a8  memory.fpl:101  p = p.next
+ffff04b8  memory.fpl:102  if p=null
+ffff04bc  memory.fpl:103  abort Error.OUT_OF_MEMORY
+ffff04c8  memory.fpl:106  if prev=null
+ffff04cc  memory.fpl:107  freeList = p.next
+ffff04d8  memory.fpl:109  prev.next = p.next
+ffff04e0  memory.fpl:112  val sizeSplit = p.size - sizeReq
+ffff04e8  memory.fpl:113  if sizeSplit>0
+ffff04ec  memory.fpl:115  val newBlock = unsafe(((p as Int) + sizeReq) as FreeMemBlock)
+ffff04f0  memory.fpl:116  insertBlockIntoFreeList(newBlock, sizeSplit)
+ffff04f4  memory.fpl:117  return p
+ffff0524  memory.fpl:121  val size = (klass.size + 8 + 15) & 0xFFFFFFF0       # add 8 for the header, and round up to a multiple of 16
+ffff0534  memory.fpl:122  val ret = unsafe(mallocInternal(size) as ObjectMemBlock)
+ffff053c  memory.fpl:123  ret.size = size | BLOCK_OBJECT
+ffff0544  memory.fpl:124  ret.type = klass
+ffff0548  memory.fpl:125  return unsafe(ret as Int)+8       # Skip past the object's header
+ffff0574  memory.fpl:128  val size = ((numElements * elementSize) + 8 + 15) & 0xfffffff0  # add 8 for header, and round up to multiple of 16
+ffff0584  memory.fpl:129  val ret = unsafe(mallocInternal(size) as ArrayMemBlock)
+ffff058c  memory.fpl:130  ret.size = size | BLOCK_ARRAY
+ffff0594  memory.fpl:131  ret.numElements = numElements
+ffff0598  memory.fpl:132  val retInt = unsafe(ret as Int)+8 # Skip past the object's header
+ffff059c  memory.fpl:133  return retInt
+ffff05c0  memory.fpl:136  if ptr=0 then return        # do nothing for a null pointer
+ffff05c4  memory.fpl:136  if ptr=0 then return        # do nothing for a null pointer
+ffff05c8  memory.fpl:137  val block = unsafe((ptr - 8) as FreeMemBlock)
+ffff05cc  memory.fpl:138  val size = block.size
+ffff05d0  memory.fpl:139  if (size & 0xF)=0
+ffff05d8  memory.fpl:140  abort Error.DOUBLE_FREE
+ffff05e4  memory.fpl:141  insertBlockIntoFreeList(block, size & 0xfffffff0)
+ffff0614  page_alloc.fpl:58  for i in 0 ..< NUM_FREE_LISTS
+ffff0620  page_alloc.fpl:59  pageAllocFreeLists[i] = null
+ffff0640  page_alloc.fpl:64  for sz in 9..13    # 128KB to 16MB      # Should be 5
+ffff064c  page_alloc.fpl:65  val blockAddr = MIN_PAGE_SIZE lsl sz
+ffff0654  page_alloc.fpl:66  addFreePage(blockAddr + sz)
+ffff0664  page_alloc.fpl:70  kprintf("Page allocator initialized: %d MB user memory\n", (USER_MEM_END - USER_MEM_START) lsr 20)
+ffff0694  page_alloc.fpl:73  val log2Size = blockId & 0xF
+ffff0698  page_alloc.fpl:74  val node = unsafe((blockId &  0xFFFFF000) as FreePageNode)
+ffff069c  page_alloc.fpl:75  node.next = pageAllocFreeLists[log2Size]
+ffff06b4  page_alloc.fpl:76  pageAllocFreeLists[log2Size] = node
+ffff06c8  page_alloc.fpl:77  pageMemFree += MIN_PAGE_SIZE lsl log2Size
+ffff06e0  page_alloc.fpl:86  return unsafe((pageId & 0xFFFFF000) as Pointer<Char>)
+ffff06ec  page_alloc.fpl:89  var log2 = 0
+ffff06f0  page_alloc.fpl:90  var size = sizeInBytes
+ffff06f0  page_alloc.fpl:91  while size > MIN_PAGE_SIZE
+ffff06f4  page_alloc.fpl:92  size = (size lsr 1) + (size & 1)
+ffff0700  page_alloc.fpl:93  log2 = log2 + 1
+ffff070c  page_alloc.fpl:94  return log2
+ffff072c  page_alloc.fpl:99  kprintf("Allocating page of size %d bytes\n", sizeInBytes)
+ffff0744  page_alloc.fpl:100  val sizeLog2 = getLogPageSize(sizeInBytes)
+ffff0750  page_alloc.fpl:101  if sizeLog2 < 0 or sizeLog2 > 13
+ffff075c  page_alloc.fpl:102  kprintf("ERROR: Invalid page size log2=%d (must be %d..%d)\n", sizeLog2, 0, 12)
+ffff0784  page_alloc.fpl:103  return Error.INVALID_ARGUMENT
+ffff0790  page_alloc.fpl:106  val p = pageAllocFreeLists[sizeLog2]
+ffff07a4  page_alloc.fpl:107  if p != null
+ffff07a8  page_alloc.fpl:109  pageAllocFreeLists[sizeLog2] = p.next
+ffff07c0  page_alloc.fpl:110  return unsafe(p as Int) | sizeLog2  # Return address with log2 size in lower bits
+ffff07cc  page_alloc.fpl:113  var splitIndex = sizeLog2 + 1
+ffff07d0  page_alloc.fpl:114  while splitIndex <= 12
+ffff07d4  page_alloc.fpl:116  var node = pageAllocFreeLists[splitIndex]
+ffff07e8  page_alloc.fpl:117  if node!=null
+ffff07ec  page_alloc.fpl:119  var currentLog2 = splitIndex
+ffff07ec  page_alloc.fpl:123  pageAllocFreeLists[splitIndex] = node.next
+ffff0804  page_alloc.fpl:127  val nodeAsInt = unsafe(node as Int) & 0xFFFFF000  # Get the base address of the block
+ffff0808  page_alloc.fpl:128  while currentLog2 > sizeLog2
+ffff080c  page_alloc.fpl:130  currentLog2 = currentLog2 - 1
+ffff0810  page_alloc.fpl:131  val buddyAddr = nodeAsInt + (MIN_PAGE_SIZE lsl currentLog2)
+ffff081c  page_alloc.fpl:132  addFreePage(buddyAddr | currentLog2)
+ffff0828  page_alloc.fpl:134  return nodeAsInt | sizeLog2  # Return the allocated block with log2 size in lower bits
+ffff0834  page_alloc.fpl:135  splitIndex += 1
+ffff0840  page_alloc.fpl:137  kprintf("ERROR: Out of memory (requested size=%d KB)\n", (4 lsl sizeLog2))
+ffff0860  page_alloc.fpl:138  return Error.OUT_OF_MEMORY
+ffff08a8  kprintf.fpl:2  if align=1  # Right
+ffff08b0  kprintf.fpl:3  for j in 0 ..< width-s.length
+ffff08c0  kprintf.fpl:4  uartTx(' ')
+ffff08d0  kprintf.fpl:5  for c in s
+ffff08e4  kprintf.fpl:6  uartTx(c)
+ffff08f0  kprintf.fpl:7  if align=0  # Left
+ffff08f4  kprintf.fpl:8  for j in 0 ..< width-s.length
+ffff0904  kprintf.fpl:9  uartTx(' ')
+ffff0964  kprintf.fpl:12  if align=1  # Right
+ffff096c  kprintf.fpl:13  for j in 0 ..< width-length
+ffff0978  kprintf.fpl:14  uartTx(' ')
+ffff0988  kprintf.fpl:15  if align=2  # Pad with zeros
+ffff0990  kprintf.fpl:16  for j in 0 ..< width-length
+ffff099c  kprintf.fpl:17  uartTx('0')
+ffff09ac  kprintf.fpl:18  for j in (length-1) ..>= 0
+ffff09b4  kprintf.fpl:19  uartTx(ary[j])
+ffff09d0  kprintf.fpl:20  if align=0  # Left
+ffff09d4  kprintf.fpl:21  for j in 0 ..< width-length
+ffff09e0  kprintf.fpl:22  uartTx(' ')
+ffff0a38  kprintf.fpl:25  val arry = InlineArray<Char>(16)
+ffff0a3c  kprintf.fpl:26  var index = 0
+ffff0a40  kprintf.fpl:27  var n = i
+ffff0a44  kprintf.fpl:28  if n<0
+ffff0a48  kprintf.fpl:29  uartTx('-')
+ffff0a50  kprintf.fpl:30  n=-n
+ffff0a58  kprintf.fpl:31  repeat
+ffff0a58  kprintf.fpl:32  val digit = n % 10
+ffff0a5c  kprintf.fpl:33  arry[index] = ((digit+('0' as Int)) as Char)
+ffff0a70  kprintf.fpl:34  index += 1
+ffff0a74  kprintf.fpl:35  n = n / 10
+ffff0a7c  kprintf.fpl:37  kprintField(arry, index, width, align)
+ffff0ac0  kprintf.fpl:40  val arry = InlineArray<Char>(16)
+ffff0ac4  kprintf.fpl:41  var index = 0
+ffff0ac8  kprintf.fpl:42  var n = i
+ffff0ac8  kprintf.fpl:43  repeat
+ffff0ac8  kprintf.fpl:44  val digit = n & 0xF
+ffff0acc  kprintf.fpl:45  if digit<10
+ffff0ad4  kprintf.fpl:46  arry[index] = ((digit+('0' as Int)) as Char)
+ffff0aec  kprintf.fpl:48  arry[index] = ((digit-10+('A' as Int)) as Char)
+ffff0b04  kprintf.fpl:49  index += 1
+ffff0b08  kprintf.fpl:50  n = n lsr 4
+ffff0b10  kprintf.fpl:52  kprintField(arry, index, width,align)
+ffff0b40  kprintf.fpl:55  val buffer = InlineArray<Char>(16)
+ffff0b44  kprintf.fpl:56  var v = value
+ffff0b48  kprintf.fpl:59  if v < 0.0
+ffff0b54  kprintf.fpl:60  uartTx('-')
+ffff0b5c  kprintf.fpl:61  v = -v
+ffff0b64  kprintf.fpl:65  val intPart = (v as Int)
+ffff0b68  kprintf.fpl:66  var n = intPart
+ffff0b6c  kprintf.fpl:67  var index = 0
+ffff0b70  kprintf.fpl:70  repeat
+ffff0b70  kprintf.fpl:71  val digit = n % 10
+ffff0b74  kprintf.fpl:72  buffer[index] = (digit + 48) as Char
+ffff0b88  kprintf.fpl:73  index += 1
+ffff0b8c  kprintf.fpl:74  n = n / 10
+ffff0b94  kprintf.fpl:78  while index > 0
+ffff0b98  kprintf.fpl:79  index -= 1
+ffff0b9c  kprintf.fpl:80  uartTx(buffer[index])
+ffff0bb4  kprintf.fpl:84  var fracPart = v - (intPart as Float)
+ffff0bbc  kprintf.fpl:85  if fracPart != 0.0
+ffff0bc0  kprintf.fpl:86  uartTx('.')
+ffff0bc8  kprintf.fpl:89  val fracBuf = InlineArray<Char>(6)
+ffff0bcc  kprintf.fpl:90  var fracIndex = 0
+ffff0bd0  kprintf.fpl:91  for i in 0..5
+ffff0bdc  kprintf.fpl:92  fracPart = fracPart * 10.0
+ffff0be4  kprintf.fpl:93  val digit = (fracPart as Int)
+ffff0be8  kprintf.fpl:94  fracBuf[fracIndex] = (digit + 48) as Char
+ffff0bfc  kprintf.fpl:95  fracIndex += 1
+ffff0c00  kprintf.fpl:96  fracPart = fracPart - (digit as Float)
+ffff0c10  kprintf.fpl:100  while fracIndex > 0 and fracBuf[fracIndex - 1] = '0'
+ffff0c14  kprintf.fpl:101  fracIndex -= 1
+ffff0c38  kprintf.fpl:105  for i in 0..(fracIndex - 1)
+ffff0c44  kprintf.fpl:106  uartTx(fracBuf[i])
+ffff0ca4  kprintf.fpl:113  var index = 0
+ffff0ca8  kprintf.fpl:114  var inFormat = false
+ffff0cac  kprintf.fpl:115  var width = 0
+ffff0cb0  kprintf.fpl:116  var align = 1  # 0:Left, 1:Right 2:Pad with zeros
+ffff0cb4  kprintf.fpl:117  for c in format
+ffff0cc8  kprintf.fpl:118  if not inFormat
+ffff0ccc  kprintf.fpl:119  width = 0
+ffff0cd0  kprintf.fpl:120  align = 1
+ffff0cd4  kprintf.fpl:122  if inFormat
+ffff0cd8  kprintf.fpl:123  if c='0' and width=0
+ffff0d34  kprintf.fpl:124  align = 2  # Pad with zeros
+ffff0d3c  kprintf.fpl:126  align = 0  # Left
+ffff0d44  kprintf.fpl:128  width = width*10 + (c as Int) - ('0' as Int)
+ffff0d54  kprintf.fpl:130  kprintString(arg[index] as String, width, align)
+ffff0d70  kprintf.fpl:131  index += 1
+ffff0d74  kprintf.fpl:132  inFormat = false
+ffff0d7c  kprintf.fpl:134  kprintInt(arg[index] as Int, width, align)
+ffff0d98  kprintf.fpl:135  index += 1
+ffff0d9c  kprintf.fpl:136  inFormat = false
+ffff0da4  kprintf.fpl:138  kprintFloat(arg[index] as Float)
+ffff0db8  kprintf.fpl:139  index += 1
+ffff0dbc  kprintf.fpl:140  inFormat = false
+ffff0dc4  kprintf.fpl:142  kprintHex(arg[index] as Int, width, align)
+ffff0de0  kprintf.fpl:143  index += 1
+ffff0de4  kprintf.fpl:144  inFormat = false
+ffff0dec  kprintf.fpl:146  uartTx(arg[index] as Char)
+ffff0e00  kprintf.fpl:147  index += 1
+ffff0e04  kprintf.fpl:148  inFormat = false
+ffff0e0c  kprintf.fpl:150  kprintHex(arg[index] as Int, 8, 2)
+ffff0e28  kprintf.fpl:151  index += 1
+ffff0e2c  kprintf.fpl:152  inFormat = false
+ffff0e34  kprintf.fpl:154  uartTx(c)
+ffff0e38  kprintf.fpl:155  inFormat = false
+ffff0e40  kprintf.fpl:156  else if c='%'
+ffff0e48  kprintf.fpl:157  inFormat = true
+ffff0e50  kprintf.fpl:159  uartTx(c)
+ffff0e88  IrisSprite.fpl:84  flags = 0|16|32
+ffff0e90  IrisSprite.fpl:85  clip_x1 = 0
+ffff0e98  IrisSprite.fpl:86  clip_x2 = 640
+ffff0ea0  IrisSprite.fpl:87  dx1_dy = 0
+ffff0ea8  IrisSprite.fpl:88  dx2_dy = 0
+ffff0eb0  IrisSprite.fpl:89  dx3_dy = 0
+ffff0eb8  IrisSprite.fpl:90  z1 = 0
+ffff0ec0  IrisSprite.fpl:91  dz_dx = 0
+ffff0ec8  IrisSprite.fpl:92  dz_dy = 0
+ffff0ed0  IrisSprite.fpl:93  reserved = 0
+ffff0ed8  IrisSprite.fpl:94  r1 = 0x0
+ffff0ee0  IrisSprite.fpl:95  dr_dx = IRIS_FP_ONE
+ffff0ee8  IrisSprite.fpl:96  dr_dy = 0
+ffff0ef0  IrisSprite.fpl:97  g1 = 0
+ffff0ef8  IrisSprite.fpl:98  dg_dx = 0
+ffff0f00  IrisSprite.fpl:99  dg_dy = IRIS_FP_ONE
+ffff0f08  IrisSprite.fpl:100  b1 = 0x1000
+ffff0f0c  IrisSprite.fpl:101  db_dx = 0
+ffff0f14  IrisSprite.fpl:102  db_dy = 0
+ffff0f1c  IrisSprite.fpl:103  next = null
+ffff0f28  IrisSprite.fpl:106  tex_stride = stride as Short
+ffff0f2c  IrisSprite.fpl:107  tex_addr = unsafe(bitmap as Int)
+ffff0f30  IrisSprite.fpl:108  flags = ((palette*4) | (16|32)) as Short
+ffff0f3c  IrisSprite.fpl:109  b1 = 0x1000
+ffff0f44  IrisSprite.fpl:110  r1 = 0
+ffff0f4c  IrisSprite.fpl:111  g1 = 0
+ffff0f54  IrisSprite.fpl:112  dg_dy = IRIS_FP_ONE
+ffff0f58  IrisSprite.fpl:113  dr_dx = IRIS_FP_ONE
+ffff0f5c  IrisSprite.fpl:114  dr_dy = 0
+ffff0f64  IrisSprite.fpl:115  dg_dx = 0
+ffff0f6c  IrisSprite.fpl:116  db_dx = 0
+ffff0f74  IrisSprite.fpl:117  db_dy = 0
+ffff0f80  IrisSprite.fpl:144  x1 = ((x * 16)  as Short)
+ffff0f88  IrisSprite.fpl:145  y1 = ((y * 16)  as Short)
+ffff0f90  IrisSprite.fpl:146  x2 = (((x + width) * 16)  as Short)
+ffff0f9c  IrisSprite.fpl:147  y2 = ((y * 16)  as Short)
+ffff0fa0  IrisSprite.fpl:148  ytop = y as Short
+ffff0fa4  IrisSprite.fpl:149  ybot = (y + height) as Short
+ffff0fac  IrisSprite.fpl:151  if (y<0)
+ffff0fb0  IrisSprite.fpl:153  ytop = 0
+ffff0fb8  IrisSprite.fpl:154  dx1_dy = 0
+ffff0fc0  IrisSprite.fpl:155  dx2_dy = 0
+ffff0fc8  IrisSprite.fpl:156  dx3_dy = 0
+ffff0fd0  IrisSprite.fpl:157  dz_dx = 0
+ffff0fd8  IrisSprite.fpl:158  dz_dy = 0
+ffff0fe0  IrisSprite.fpl:159  z1 = 0
+ffff1030  GfxScene.fpl:197  for i in 0..479
+ffff103c  GfxScene.fpl:198  spriteRow[i] = null
+ffff1060  GfxScene.fpl:201  var row = obj.ytop as Int
+ffff1064  GfxScene.fpl:202  if row >= 0 and row < 480
+ffff1070  GfxScene.fpl:203  obj.next = spriteRow[row]
+ffff1088  GfxScene.fpl:204  spriteRow[row] = obj
+ffff109c  GfxScene.fpl:206  obj.next = freeList
+ffff10a4  GfxScene.fpl:207  freeList = obj
+ffff10d8  GfxScene.fpl:210  val sprite = newSprite()
+ffff10e4  GfxScene.fpl:211  sprite.initialize()
+ffff10ec  GfxScene.fpl:212  sprite.setBitmap(image.data, image.width, 0)
+ffff1100  GfxScene.fpl:213  sprite.setSizeAndPos(x, y, image.width, image.height)
+ffff1118  GfxScene.fpl:214  addObject(sprite)
+ffff1144  GfxScene.fpl:218  var ptr = list
+ffff1148  GfxScene.fpl:219  while ptr.next != null
+ffff114c  GfxScene.fpl:220  ptr = ptr.next
+ffff1158  GfxScene.fpl:221  ptr.next = obj
+ffff115c  GfxScene.fpl:222  return list
+ffff117c  GfxScene.fpl:236  var list : IrisSprite? = null
+ffff1180  GfxScene.fpl:237  for i in 479..>=0
+ffff1188  GfxScene.fpl:238  val s = spriteRow[i]
+ffff119c  GfxScene.fpl:239  if s != null
+ffff11a0  GfxScene.fpl:241  list = listAppend(s,list)
+ffff11ac  GfxScene.fpl:242  spriteRow[i] = null
+ffff11c8  GfxScene.fpl:245  var old_list = hwregs.vga_obj_list
+ffff11d0  GfxScene.fpl:246  hwregs.vga_obj_list = list
+ffff11d4  GfxScene.fpl:250  if (freeList != null)
+ffff11dc  GfxScene.fpl:251  freeList = listAppend(freeList, old_list)
+ffff11f0  GfxScene.fpl:253  freeList = old_list
+ffff1218  GfxScene.fpl:261  if freeList != null
+ffff1220  GfxScene.fpl:263  val ret = freeList
+ffff1224  GfxScene.fpl:264  freeList = freeList.next
+ffff122c  GfxScene.fpl:265  ret.next = null
+ffff1234  GfxScene.fpl:266  ret.reserved2 = 0
+ffff123c  GfxScene.fpl:267  return ret
+ffff1240  GfxScene.fpl:269  alloc_count += 1
+ffff124c  GfxScene.fpl:270  val ret = new IrisSprite()
+ffff1260  GfxScene.fpl:271  ret.initialize()
+ffff1268  GfxScene.fpl:272  ret.reserved2 = 0
+ffff1270  GfxScene.fpl:273  return ret
+ffff12a0  kernel_main.fpl:4  val regs = unsafe(task as Pointer<Int>)
+ffff12a4  kernel_main.fpl:5  kprintf("EXCEPTION %s PC=%x task=%x data=%x\n", error.description, regs[32], task, data)
+ffff12e0  kernel_main.fpl:6  for i in 0..31
+ffff12ec  kernel_main.fpl:7  kprintf("$%2d=%08x ", i, regs[i])
+ffff1314  kernel_main.fpl:8  if i % 8 = 7 then kprintf("\n")
+ffff1320  kernel_main.fpl:8  if i % 8 = 7 then kprintf("\n")
+ffff133c  kernel_main.fpl:9  abort error
+ffff1378  kernel_main.fpl:20  kprintf("Kernel main started\n")
+ffff138c  kernel_main.fpl:21  initializeMemorySystem()
+ffff1390  kernel_main.fpl:22  initPageAllocator()
+ffff1394  kernel_main.fpl:24  if hwregs.simulation=0
+ffff13a0  kernel_main.fpl:25  fileSystem = new FileSystem()
+ffff13b8  kernel_main.fpl:26  val init_result = fileSystem.initialize()
+ffff13c0  kernel_main.fpl:27  if  init_result!=Error.NONE
+ffff13c4  kernel_main.fpl:28  kprintf("Failed to initialize FAT32 file system: %s\n", init_result.description)
+ffff13ec  kernel_main.fpl:29  abort(0)
+ffff13f8  kernel_main.fpl:30  kprintf("FAT32 file system initialized successfully\n")
+ffff140c  kernel_main.fpl:33  main()
+ffff1410  kernel_main.fpl:34  return 0
+ffff1428  sdcardDevice.fpl:5  for i in 0..10000
+ffff1438  sdcardDevice.fpl:6  val x = hwregs.sd_card_rx
+ffff1440  sdcardDevice.fpl:7  if x != -1 and x != 0xFF
+ffff1450  sdcardDevice.fpl:8  return x
+ffff1460  sdcardDevice.fpl:9  return Error.TIMEOUT
+ffff146c  sdcardDevice.fpl:13  for i in 0..10000
+ffff147c  sdcardDevice.fpl:14  val x = hwregs.sd_card_rx
+ffff1484  sdcardDevice.fpl:15  if x != -1
+ffff148c  sdcardDevice.fpl:16  return x
+ffff149c  sdcardDevice.fpl:17  return Error.TIMEOUT
+ffff14c8  sdcardDevice.fpl:21  val b1 = try read_sd_card_response_1()
+ffff14d8  sdcardDevice.fpl:22  val b2 = try read_sd_card_byte()
+ffff14e8  sdcardDevice.fpl:23  val b3 = try read_sd_card_byte()
+ffff14f8  sdcardDevice.fpl:24  val b4 = try read_sd_card_byte()
+ffff1508  sdcardDevice.fpl:25  val b5 = try read_sd_card_byte()   # Ignore checksum byte
+ffff1514  sdcardDevice.fpl:26  return b1 lsl 24 | b2 lsl 16 | b3 lsl 8 | b4
+ffff1550  sdcardDevice.fpl:30  hwregs.sd_card_cmd_hi = (cmd lsr 32) as Int
+ffff1558  sdcardDevice.fpl:31  hwregs.sd_card_cmd_lo = cmd as Int
+ffff1574  sdcardDevice.fpl:35  hwregs.sd_card_ctrl = 0    # Assert CS for SD card
+ffff1580  sdcardDevice.fpl:36  hwregs.sd_card_ctrl = 1    # Deassert CS for SD card
+ffff1588  sdcardDevice.fpl:39  var retry = 0
+ffff158c  sdcardDevice.fpl:40  var r1 : Int! = 0
+ffff1594  sdcardDevice.fpl:41  while retry < 10
+ffff1598  sdcardDevice.fpl:42  kprintf("SDCARD 0\n")
+ffff15ac  sdcardDevice.fpl:43  sdcard_cmd(0xFFFFFFFFFFFFL)
+ffff15c0  sdcardDevice.fpl:44  sdcard_cmd(0x400000000095L)
+ffff15d0  sdcardDevice.fpl:45  r1 = read_sd_card_response_1()
+ffff15e0  sdcardDevice.fpl:46  if not (r1 is Error) then break
+ffff15e4  sdcardDevice.fpl:46  if not (r1 is Error) then break
+ffff15e8  sdcardDevice.fpl:47  retry = retry + 1
+ffff15f4  sdcardDevice.fpl:48  if r1 is Error then return r1
+ffff15f8  sdcardDevice.fpl:48  if r1 is Error then return r1
+ffff1604  sdcardDevice.fpl:49  if r1 != 1 then return Error.IO_ERROR
+ffff160c  sdcardDevice.fpl:49  if r1 != 1 then return Error.IO_ERROR
+ffff1618  sdcardDevice.fpl:51  kprintf("SDCARD 1\n")
+ffff162c  sdcardDevice.fpl:52  sdcard_cmd(0x48000001AA87L)   # Send CMD8 to SD card
+ffff1640  sdcardDevice.fpl:53  val r2 = try read_sd_card_response_5()
+ffff1650  sdcardDevice.fpl:54  if r2!=0x01000001 then return Error.IO_ERROR
+ffff165c  sdcardDevice.fpl:54  if r2!=0x01000001 then return Error.IO_ERROR
+ffff1668  sdcardDevice.fpl:58  repeat
+ffff1668  sdcardDevice.fpl:59  kprintf("SDCARD ACMD41\n")
+ffff167c  sdcardDevice.fpl:60  sdcard_cmd(0x770000000065L)
+ffff1690  sdcardDevice.fpl:61  val r3 = try read_sd_card_response_1()
+ffff16a0  sdcardDevice.fpl:62  if r3 != 1 then return Error.IO_ERROR
+ffff16a8  sdcardDevice.fpl:62  if r3 != 1 then return Error.IO_ERROR
+ffff16b4  sdcardDevice.fpl:64  sdcard_cmd(0x694000000077L)
+ffff16c8  sdcardDevice.fpl:65  val r4 = try read_sd_card_response_1()
+ffff16d8  sdcardDevice.fpl:66  if r4 = 0 then break
+ffff16dc  sdcardDevice.fpl:66  if r4 = 0 then break
+ffff16e4  sdcardDevice.fpl:70  hwregs.sd_card_ctrl = 0    # Assert CS for SD card
+ffff16f0  sdcardDevice.fpl:71  for i in 0..100000
+ffff1700  sdcardDevice.fpl:72  val dummy = 1
+ffff1708  sdcardDevice.fpl:73  hwregs.sd_card_ctrl = 3    # Reassert with high speed clock
+ffff1714  sdcardDevice.fpl:75  return true
+ffff1758  sdcardDevice.fpl:78  if max_size <= 0 then return 0
+ffff175c  sdcardDevice.fpl:78  if max_size <= 0 then return 0
+ffff1768  sdcardDevice.fpl:79  sdcard_cmd(0x5100000000FFL | ((sector as Long) lsl 8))
+ffff1794  sdcardDevice.fpl:80  val r1 =  try read_sd_card_response_1()
+ffff17a4  sdcardDevice.fpl:81  if r1 != 0 then return Error.IO_ERROR
+ffff17a8  sdcardDevice.fpl:81  if r1 != 0 then return Error.IO_ERROR
+ffff17b4  sdcardDevice.fpl:84  val r2 = try read_sd_card_response_1()
+ffff17c4  sdcardDevice.fpl:85  if r2 != 0xFE then return Error.IO_ERROR
+ffff17cc  sdcardDevice.fpl:85  if r2 != 0xFE then return Error.IO_ERROR
+ffff17d8  sdcardDevice.fpl:88  for i in 0..511
+ffff17e4  sdcardDevice.fpl:89  val byte = try read_sd_card_byte()
+ffff17f4  sdcardDevice.fpl:90  if i<=max_size
+ffff17f8  sdcardDevice.fpl:91  buffer[i] = byte as Char
+ffff1814  sdcardDevice.fpl:92  val crc1 = try read_sd_card_byte()
+ffff1820  sdcardDevice.fpl:93  val crc2 = try read_sd_card_byte()
+ffff182c  sdcardDevice.fpl:95  return 0
+ffff18fc  Fat32FileSystem.fpl:19  val b0 = (buffer[offset] as Int) & 0xFF
+ffff1908  Fat32FileSystem.fpl:20  val b1 = (buffer[offset + 1] as Int) & 0xFF
+ffff1918  Fat32FileSystem.fpl:21  val b2 = (buffer[offset + 2] as Int) & 0xFF
+ffff1928  Fat32FileSystem.fpl:22  val b3 = (buffer[offset + 3] as Int) & 0xFF
+ffff1938  Fat32FileSystem.fpl:23  return b0 | (b1 lsl 8) | (b2 lsl 16) | (b3 lsl 24)
+ffff1954  Fat32FileSystem.fpl:26  val b0 = (buffer[offset] as Int) & 0xFF
+ffff1960  Fat32FileSystem.fpl:27  val b1 = (buffer[offset + 1] as Int) & 0xFF
+ffff1970  Fat32FileSystem.fpl:28  return b0 | (b1 lsl 8)
+ffff197c  Fat32FileSystem.fpl:31  return (buffer[offset] as Int) & 0xFF
+ffff19a8  Fat32FileSystem.fpl:34  val sector = cluster lsr 7
+ffff19ac  Fat32FileSystem.fpl:35  if fat_cache_sector != sector
+ffff19b4  Fat32FileSystem.fpl:36  val result = try device.read_sector(fat_start + sector, fat_cache, 512)
+ffff19d0  Fat32FileSystem.fpl:37  fat_cache_sector = sector
+ffff19d4  Fat32FileSystem.fpl:38  return get_u32(fat_cache, 4*(cluster & 0x7F)) & 0x0FFFFFFF
+ffff1a40  Fat32FileSystem.fpl:43  val start_lba = data_start + (cluster - 2) * sectors_per_cluster
+ffff1a54  Fat32FileSystem.fpl:44  var remaining = max_size
+ffff1a58  Fat32FileSystem.fpl:45  var total_read = 0
+ffff1a5c  Fat32FileSystem.fpl:46  for i in 0..<sectors_per_cluster
+ffff1a64  Fat32FileSystem.fpl:47  val to_read = if remaining > 512 then 512 else remaining
+ffff1a78  Fat32FileSystem.fpl:48  val result = try device.read_sector(start_lba + i, buffer + i*512, to_read)
+ffff1a94  Fat32FileSystem.fpl:49  remaining -= to_read
+ffff1a98  Fat32FileSystem.fpl:50  total_read += to_read
+ffff1aa4  Fat32FileSystem.fpl:51  return total_read
+ffff1af8  Fat32FileSystem.fpl:54  val init_result = try device.initialize()
+ffff1b04  Fat32FileSystem.fpl:57  kprintf("here5\n")
+ffff1b18  Fat32FileSystem.fpl:58  device.read_sector(0, sectorBuffer, 512)
+ffff1b2c  Fat32FileSystem.fpl:59  val signature = get_u16(sectorBuffer, 510)
+ffff1b40  Fat32FileSystem.fpl:60  if signature != 0xAA55 then return Error.IO_ERROR
+ffff1b4c  Fat32FileSystem.fpl:60  if signature != 0xAA55 then return Error.IO_ERROR
+ffff1b58  Fat32FileSystem.fpl:63  val volume_id = get_u32(sectorBuffer, 440)
+ffff1b68  Fat32FileSystem.fpl:64  val start_lba = get_u32(sectorBuffer, 454)
+ffff1b7c  Fat32FileSystem.fpl:65  val total_sectors = get_u32(sectorBuffer, 458)
+ffff1b8c  Fat32FileSystem.fpl:68  device.read_sector(start_lba, sectorBuffer, 512)
+ffff1ba0  Fat32FileSystem.fpl:70  val sig2 = get_u16(sectorBuffer, 510)
+ffff1bb4  Fat32FileSystem.fpl:71  if sig2 != 0xAA55 then return Error.IO_ERROR
+ffff1bc0  Fat32FileSystem.fpl:71  if sig2 != 0xAA55 then return Error.IO_ERROR
+ffff1bcc  Fat32FileSystem.fpl:73  sectors_per_cluster = get_u8(sectorBuffer, 13)
+ffff1be0  Fat32FileSystem.fpl:74  val reserved_sectors = get_u16(sectorBuffer, 14)
+ffff1bf4  Fat32FileSystem.fpl:75  val number_of_fats = get_u8(sectorBuffer, 16)
+ffff1c08  Fat32FileSystem.fpl:76  val fat_size_in_sectors = get_u32(sectorBuffer, 36)
+ffff1c1c  Fat32FileSystem.fpl:77  root_cluster = get_u32(sectorBuffer, 44)
+ffff1c30  Fat32FileSystem.fpl:79  fat_start = start_lba + reserved_sectors
+ffff1c38  Fat32FileSystem.fpl:80  data_start = fat_start + number_of_fats * fat_size_in_sectors
+ffff1c44  Fat32FileSystem.fpl:82  fat_cache = new Array<Char>(512)
+ffff1c68  Fat32FileSystem.fpl:83  clusterBuffer = new Array<Char>(sectors_per_cluster * 512)
+ffff1c90  Fat32FileSystem.fpl:84  kprintf("Sector buffer allocated at %x\n", sectorBuffer)
+ffff1cac  Fat32FileSystem.fpl:85  kprintf("Cluster buffer allocated at %x\n", clusterBuffer)
+ffff1cc8  Fat32FileSystem.fpl:86  fat_cache_sector = -1
+ffff1cd0  Fat32FileSystem.fpl:96  return true
+ffff1cf8  Fat32FileSystem.fpl:110  if c1=0 as Char or c1=-1 as Char then return
+ffff1d04  Fat32FileSystem.fpl:110  if c1=0 as Char or c1=-1 as Char then return
+ffff1d08  Fat32FileSystem.fpl:111  val index = 13*(seq -1) + offset
+ffff1d14  Fat32FileSystem.fpl:112  if (c2=0 as Char)
+ffff1d18  Fat32FileSystem.fpl:113  fileName[index] = c1
+ffff1d30  Fat32FileSystem.fpl:114  else if c2!=0xff as Char
+ffff1d38  Fat32FileSystem.fpl:115  fileName[index] = '?'
+ffff1d50  Fat32FileSystem.fpl:116  if c1!=0 as Char and index >= fileNameLength
+ffff1d5c  Fat32FileSystem.fpl:117  fileNameLength = index + 1
+ffff1d68  Fat32FileSystem.fpl:120  var lcc = if c>='A' and c<='Z' and lc then (c as Int + 0x20) as Char else c
+ffff1d88  Fat32FileSystem.fpl:121  if c!=' '
+ffff1d90  Fat32FileSystem.fpl:122  fileName[fileNameLength] = lcc
+ffff1da8  Fat32FileSystem.fpl:123  fileNameLength += 1
+ffff1dbc  Fat32FileSystem.fpl:127  dirCluster = if clusterId = 0 then root_cluster else clusterId
+ffff1dc8  Fat32FileSystem.fpl:128  dirOffset = -32
+ffff1dd0  Fat32FileSystem.fpl:129  hasLongFileName = false
+ffff1dd8  Fat32FileSystem.fpl:130  fileNameLength = 0
+ffff1de0  Fat32FileSystem.fpl:131  val read_root_result = try read_sdcard_cluster(dirCluster, clusterBuffer, sectors_per_cluster * 512)
+ffff1df8  Fat32FileSystem.fpl:132  return true
+ffff1e30  Fat32FileSystem.fpl:135  hasLongFileName = false
+ffff1e38  Fat32FileSystem.fpl:136  fileNameLength = 0
+ffff1e40  Fat32FileSystem.fpl:137  while true
+ffff1e44  Fat32FileSystem.fpl:138  dirOffset += 32
+ffff1e50  Fat32FileSystem.fpl:139  if dirOffset >= sectors_per_cluster * 512
+ffff1e5c  Fat32FileSystem.fpl:140  val nextCluster = try read_fat_entry(dirCluster)
+ffff1e70  Fat32FileSystem.fpl:141  if nextCluster >= 0x0FFFFFF8 then return null
+ffff1e7c  Fat32FileSystem.fpl:141  if nextCluster >= 0x0FFFFFF8 then return null
+ffff1e88  Fat32FileSystem.fpl:142  val read_result = try read_sdcard_cluster(nextCluster, clusterBuffer, sectors_per_cluster * 512)
+ffff1ea4  Fat32FileSystem.fpl:143  dirCluster = nextCluster
+ffff1ea8  Fat32FileSystem.fpl:144  dirOffset = 0
+ffff1eb0  Fat32FileSystem.fpl:146  val entry = unsafe( ((clusterBuffer as Int) + dirOffset) as Pointer<Char>)
+ffff1ebc  Fat32FileSystem.fpl:147  if get_u8(entry, 0) = 0
+ffff1ed0  Fat32FileSystem.fpl:149  return null
+ffff1edc  Fat32FileSystem.fpl:150  if get_u8(entry, 0) = 0xE5
+ffff1ef4  Fat32FileSystem.fpl:152  hasLongFileName = false
+ffff1efc  Fat32FileSystem.fpl:153  continue
+ffff1f00  Fat32FileSystem.fpl:154  if get_u8(entry, 11) = 0x0F
+ffff1f18  Fat32FileSystem.fpl:157  hasLongFileName = true
+ffff1f20  Fat32FileSystem.fpl:158  val seq = get_u8(entry, 0) & 0x1F
+ffff1f34  Fat32FileSystem.fpl:159  addToFileName(entry[1], entry[2], seq, 0)
+ffff1f4c  Fat32FileSystem.fpl:160  addToFileName(entry[3], entry[4], seq, 1)
+ffff1f64  Fat32FileSystem.fpl:161  addToFileName(entry[5], entry[6], seq, 2)
+ffff1f7c  Fat32FileSystem.fpl:162  addToFileName(entry[7], entry[8], seq, 3)
+ffff1f94  Fat32FileSystem.fpl:163  addToFileName(entry[9], entry[10], seq, 4)
+ffff1fac  Fat32FileSystem.fpl:164  addToFileName(entry[14], entry[15], seq, 5)
+ffff1fc4  Fat32FileSystem.fpl:165  addToFileName(entry[16], entry[17], seq, 6)
+ffff1fdc  Fat32FileSystem.fpl:166  addToFileName(entry[18], entry[19], seq, 7)
+ffff1ff4  Fat32FileSystem.fpl:167  addToFileName(entry[20], entry[21], seq, 8)
+ffff200c  Fat32FileSystem.fpl:168  addToFileName(entry[22], entry[23], seq, 9)
+ffff2024  Fat32FileSystem.fpl:169  addToFileName(entry[24], entry[25], seq, 10)
+ffff203c  Fat32FileSystem.fpl:170  addToFileName(entry[28], entry[29], seq, 11)
+ffff2054  Fat32FileSystem.fpl:171  addToFileName(entry[30], entry[31], seq, 12)
+ffff206c  Fat32FileSystem.fpl:172  continue
+ffff2070  Fat32FileSystem.fpl:173  if not hasLongFileName
+ffff2078  Fat32FileSystem.fpl:175  val lc = entry[12] & 0x08 != 0
+ffff2088  Fat32FileSystem.fpl:176  for i in 0..7
+ffff2094  Fat32FileSystem.fpl:177  addShortFileName(entry[i], lc)
+ffff20b0  Fat32FileSystem.fpl:178  if entry[8] != ' '
+ffff20bc  Fat32FileSystem.fpl:179  addShortFileName('.', false)
+ffff20cc  Fat32FileSystem.fpl:180  val lcx = entry[12] & 0x10 != 0
+ffff20dc  Fat32FileSystem.fpl:181  for i in 8..10
+ffff20e8  Fat32FileSystem.fpl:182  addShortFileName(entry[i], lcx)
+ffff2104  Fat32FileSystem.fpl:183  return entry
+ffff2140  Fat32FileSystem.fpl:188  if fileNameLength != length
+ffff2148  Fat32FileSystem.fpl:189  return false
+ffff2150  Fat32FileSystem.fpl:190  for i in 0..fileNameLength-1
+ffff215c  Fat32FileSystem.fpl:191  if fileName[i] != name[i]
+ffff217c  Fat32FileSystem.fpl:192  return false
+ffff218c  Fat32FileSystem.fpl:193  return true
+ffff21c0  Fat32FileSystem.fpl:198  val start = try startWalkDirectory(clusterId)
+ffff21cc  Fat32FileSystem.fpl:199  while true
+ffff21d0  Fat32FileSystem.fpl:200  val entry = try walkDirectory()
+ffff21e0  Fat32FileSystem.fpl:201  if entry = null then return null
+ffff21e4  Fat32FileSystem.fpl:201  if entry = null then return null
+ffff21f0  Fat32FileSystem.fpl:202  if matchName(file_name, length) then return entry
+ffff2204  Fat32FileSystem.fpl:202  if matchName(file_name, length) then return entry
+ffff2260  Fat32FileSystem.fpl:233  return (get_u16(entry, 20) lsl 16) | get_u16(entry, 26)
+ffff22bc  Fat32FileSystem.fpl:238  val entry = try scanDirectory(clusterId, file_name, length)
+ffff22cc  Fat32FileSystem.fpl:239  if entry = null
+ffff22d0  Fat32FileSystem.fpl:240  return Error.FILE_NOT_FOUND
+ffff22dc  Fat32FileSystem.fpl:241  val attr = get_u8(entry, 11)
+ffff22f0  Fat32FileSystem.fpl:242  if attr & 0x10 != 0
+ffff22f8  Fat32FileSystem.fpl:243  return Error.IS_A_DIRECTORY
+ffff2304  Fat32FileSystem.fpl:244  val first_cluster = getClusterIdFromEntry(entry)
+ffff2314  Fat32FileSystem.fpl:245  val file_size     = get_u32(entry, 28)
+ffff2328  Fat32FileSystem.fpl:246  return new Fat32File(this, first_cluster, file_size)
+ffff23b0  Fat32FileSystem.fpl:255  var remaining = size
+ffff23b4  Fat32FileSystem.fpl:256  var total_read = 0
+ffff23b8  Fat32FileSystem.fpl:257  kprintf("Starting read of %d bytes from cluster %d\n", size, current_cluster)
+ffff23d8  Fat32FileSystem.fpl:258  while true
+ffff23dc  Fat32FileSystem.fpl:259  val result = try fs.read_sdcard_cluster(current_cluster, dest + total_read, remaining)
+ffff23f8  Fat32FileSystem.fpl:260  remaining -= result
+ffff23fc  Fat32FileSystem.fpl:261  total_read += result
+ffff2400  Fat32FileSystem.fpl:262  if remaining <= 0
+ffff2404  Fat32FileSystem.fpl:263  return total_read
+ffff2410  Fat32FileSystem.fpl:265  current_cluster = try fs.read_fat_entry(current_cluster)
+ffff2424  Fat32FileSystem.fpl:266  if current_cluster >= 0x0FFFFFF8
+ffff2434  Fat32FileSystem.fpl:267  return Error.BAD_SECTOR
+ffff2490  fileSystem.fpl:27  val sdcard = new SDCardDevice()
+ffff24a4  fileSystem.fpl:28  fat32 = new Fat32FileSystem(sdcard)
+ffff24c0  fileSystem.fpl:29  val init_result = fat32.initialize()
+ffff24c8  fileSystem.fpl:30  if  init_result is Error then return init_result
+ffff24cc  fileSystem.fpl:30  if  init_result is Error then return init_result
+ffff24d0  fileSystem.fpl:31  return Error.NONE
+ffff24f0  fileSystem.fpl:36  var i = 0
+ffff24f4  fileSystem.fpl:37  while i < length and path[i] != '/'
+ffff24f8  fileSystem.fpl:38  i += 1
+ffff2510  fileSystem.fpl:39  return (path, i)
+ffff251c  fileSystem.fpl:42  var i = length - 1
+ffff2520  fileSystem.fpl:43  while i >= 0 and path[i] != '/'
+ffff2524  fileSystem.fpl:44  i -= 1
+ffff253c  fileSystem.fpl:45  return (path + i + 1, length - i - 1)
+ffff2570  fileSystem.fpl:52  var currentCluster = parentClusterId
+ffff2574  fileSystem.fpl:53  var remainingLength = length
+ffff2578  fileSystem.fpl:54  var currentPath = path
+ffff257c  fileSystem.fpl:55  while remainingLength > 0
+ffff2580  fileSystem.fpl:56  val (element, elementLength) = getPathElement(currentPath, remainingLength)
+ffff2598  fileSystem.fpl:57  if elementLength = remainingLength then return currentCluster
+ffff259c  fileSystem.fpl:57  if elementLength = remainingLength then return currentCluster
+ffff25a8  fileSystem.fpl:58  val entry = try fat32.scanDirectory(currentCluster, element, elementLength)
+ffff25c0  fileSystem.fpl:59  if entry = null then return Error.FILE_NOT_FOUND
+ffff25c4  fileSystem.fpl:59  if entry = null then return Error.FILE_NOT_FOUND
+ffff25d0  fileSystem.fpl:60  val attr =fat32.get_u8(entry, 11)
+ffff25e4  fileSystem.fpl:61  if attr & 0x10 = 0 then return Error.NOT_A_DIRECTORY
+ffff25ec  fileSystem.fpl:61  if attr & 0x10 = 0 then return Error.NOT_A_DIRECTORY
+ffff25f8  fileSystem.fpl:62  currentCluster = fat32.getClusterIdFromEntry(entry)
+ffff2608  fileSystem.fpl:63  currentPath = currentPath + elementLength + 1
+ffff2610  fileSystem.fpl:64  remainingLength -= elementLength + 1
+ffff261c  fileSystem.fpl:65  return currentCluster
+ffff2670  fileSystem.fpl:81  val nameAsPointer = unsafe(fileName as Pointer<Char>)
+ffff2674  fileSystem.fpl:82  val (finalElement, finalElementLength) = getFinalPathElement(nameAsPointer, fileName.length)
+ffff268c  fileSystem.fpl:84  val pathClusterId = try findPath(clusterId, nameAsPointer, fileName.length)
+ffff26a8  fileSystem.fpl:85  return fat32.openFile(pathClusterId, finalElement, finalElementLength)
+ffff26f0  fileSystem.fpl:89  val file = fileSystem.openFile(0, name)
+ffff2708  fileSystem.fpl:90  if file is Error
+ffff270c  fileSystem.fpl:91  kprintf("Failed to open file: %s\n", file.description)
+ffff2734  fileSystem.fpl:92  abort(0)
+ffff2740  fileSystem.fpl:93  kprintf("File %s opened successfully\n", name)
+ffff2758  fileSystem.fpl:95  val fileSize = file.file_size
+ffff275c  fileSystem.fpl:96  val page = try allocPage(fileSize)
+ffff2768  fileSystem.fpl:97  val buffer = pageIDToAddress(page)
+ffff2770  fileSystem.fpl:98  kprintf("Allocated page at %x for file buffer\n", buffer)
+ffff2788  fileSystem.fpl:99  val bytes_read = try file.read(buffer, file.file_size)
+ffff279c  fileSystem.fpl:100  kprintf("Read %d bytes from file\n", bytes_read)
+ffff27b4  fileSystem.fpl:101  return buffer
+ffff2864  Blitter.fpl:27  while hwregs.blitter_cmd <= numWords
+ffff2868  Blitter.fpl:28  val dummy = 0
+ffff2898  Blitter.fpl:31  this.dest = dest
+ffff289c  Blitter.fpl:32  this.src = src
+ffff28a0  Blitter.fpl:33  this.font = font
+ffff28a4  Blitter.fpl:34  waitForSlot(9)
+ffff28ac  Blitter.fpl:35  hwregs.blitter_cmd = (BLIT_CMD_SETUP lsl 24) | (dest.width & 0xFFFF)
+ffff28cc  Blitter.fpl:36  hwregs.blitter_cmd = unsafe(dest.data as Int)
+ffff28d4  Blitter.fpl:37  hwregs.blitter_cmd = (dest.clip_x1 & 0xFFFF) | ((dest.clip_y1 & 0xFFFF) lsl 16)
+ffff28fc  Blitter.fpl:38  hwregs.blitter_cmd = (dest.clip_x2 & 0xFFFF) | ((dest.clip_y2 & 0xFFFF) lsl 16)
+ffff291c  Blitter.fpl:39  hwregs.blitter_cmd = (dest.offset_x & 0xFFFF) | ((dest.offset_y & 0xFFFF) lsl 16)
+ffff293c  Blitter.fpl:40  if (src!=null)
+ffff2940  Blitter.fpl:41  hwregs.blitter_cmd = unsafe(src.data as Int)
+ffff2948  Blitter.fpl:42  hwregs.blitter_cmd = (src.width & 0xFFFF)
+ffff2960  Blitter.fpl:44  hwregs.blitter_cmd = 0
+ffff296c  Blitter.fpl:45  hwregs.blitter_cmd = 0
+ffff2974  Blitter.fpl:46  if (font != null)
+ffff2978  Blitter.fpl:47  hwregs.blitter_cmd = unsafe(font.data as Int)
+ffff2984  Blitter.fpl:48  hwregs.blitter_cmd = (font.width & 0xFF) | ((font.height & 0xFF) lsl 8)
+ffff29a4  Blitter.fpl:50  hwregs.blitter_cmd = 0
+ffff29b0  Blitter.fpl:51  hwregs.blitter_cmd = 0
+ffff29e0  Blitter.fpl:54  this.src = src
+ffff29e4  Blitter.fpl:55  waitForSlot(2)
+ffff29ec  Blitter.fpl:56  if (src != null)
+ffff29f0  Blitter.fpl:57  hwregs.blitter_cmd = (BLIT_CMD_SET_SRC lsl 24) | (src.width & 0xFFFF)
+ffff2a10  Blitter.fpl:58  hwregs.blitter_cmd = unsafe(src.data as Int)
+ffff2a1c  Blitter.fpl:60  hwregs.blitter_cmd = (BLIT_CMD_SET_SRC lsl 24)
+ffff2a28  Blitter.fpl:61  hwregs.blitter_cmd = 0
+ffff2a70  Blitter.fpl:64  waitForSlot(4)
+ffff2a78  Blitter.fpl:65  hwregs.blitter_cmd = (BLIT_CMD_DRAW_RECT lsl 24) | (color & 0xFF)
+ffff2a8c  Blitter.fpl:66  hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+ffff2aa8  Blitter.fpl:67  hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+ffff2b10  Blitter.fpl:70  waitForSlot(3)
+ffff2b18  Blitter.fpl:71  hwregs.blitter_cmd = (BLIT_CMD_DRAW_LINE lsl 24) | (color & 0xFF)
+ffff2b2c  Blitter.fpl:72  hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+ffff2b48  Blitter.fpl:73  hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+ffff2bc0  Blitter.fpl:77  waitForSlot(6)
+ffff2bc8  Blitter.fpl:78  hwregs.blitter_cmd = (BLIT_CMD_DRAW_TRAPEZOID lsl 24) | (color & 0xFF)
+ffff2bdc  Blitter.fpl:79  hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+ffff2bf8  Blitter.fpl:80  hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+ffff2c10  Blitter.fpl:81  hwregs.blitter_cmd = slope1
+ffff2c14  Blitter.fpl:82  hwregs.blitter_cmd = slope2
+ffff2c6c  Blitter.fpl:86  var (tx1, ty1) = (x1, y1)
+ffff2c6c  Blitter.fpl:87  var (tx2, ty2) = (x2, y2)
+ffff2c74  Blitter.fpl:88  var (tx3, ty3) = (x3, y3)
+ffff2c7c  Blitter.fpl:90  if ty1 > ty2
+ffff2c80  Blitter.fpl:91  (ty1, ty2) = (ty2, ty1)
+ffff2c8c  Blitter.fpl:92  (tx1, tx2) = (tx2, tx1)
+ffff2c98  Blitter.fpl:93  if ty1 > ty3
+ffff2c9c  Blitter.fpl:94  (ty1, ty3) = (ty3, ty1)
+ffff2ca8  Blitter.fpl:95  (tx1, tx3) = (tx3, tx1)
+ffff2cb4  Blitter.fpl:96  if ty2 > ty3
+ffff2cb8  Blitter.fpl:97  (ty2, ty3) = (ty3, ty2)
+ffff2cc4  Blitter.fpl:98  (tx2, tx3) = (tx3, tx2)
+ffff2cd0  Blitter.fpl:100  if ty1 = ty3
+ffff2cd4  Blitter.fpl:101  return
+ffff2cd8  Blitter.fpl:102  if ty1 >= dest.clip_y2 or ty3 < dest.clip_y1
+ffff2cec  Blitter.fpl:103  return
+ffff2cf0  Blitter.fpl:104  if tx1 < dest.clip_x1 and tx2 < dest.clip_x1 and tx3 < dest.clip_x1
+ffff2d00  Blitter.fpl:105  return
+ffff2d04  Blitter.fpl:106  if tx1 >= dest.clip_x2 and tx2 >= dest.clip_x2 and tx3 >= dest.clip_x2
+ffff2d14  Blitter.fpl:107  return
+ffff2d18  Blitter.fpl:109  if ty2 = ty3
+ffff2d1c  Blitter.fpl:110  if tx2 > tx3
+ffff2d20  Blitter.fpl:111  (tx2, tx3) = (tx3, tx2)
+ffff2d2c  Blitter.fpl:112  val slope1 = ((tx2 - tx1) lsl 16) / (ty2 - ty1)
+ffff2d3c  Blitter.fpl:113  val slope2 = ((tx3 - tx1) lsl 16) / (ty3 - ty1)
+ffff2d4c  Blitter.fpl:114  drawTrapezoid(tx1, ty1, tx1 + 1, ty3 + 1,
+ffff2d64  Blitter.fpl:116  else if ty1 = ty2
+ffff2d68  Blitter.fpl:117  if tx1 > tx2
+ffff2d6c  Blitter.fpl:118  (tx1, tx2) = (tx2, tx1)
+ffff2d78  Blitter.fpl:119  val slope1 = ((tx3 - tx1) lsl 16) / (ty3 - ty1)
+ffff2d88  Blitter.fpl:120  val slope2 = ((tx3 - tx2) lsl 16) / (ty3 - ty2)
+ffff2d98  Blitter.fpl:121  drawTrapezoid(tx1, ty1, tx2 + 1, ty3 + 1,
+ffff2db0  Blitter.fpl:124  val splitX = tx1 + (((ty2 - ty1) * (tx3 - tx1)) /
+ffff2dc8  Blitter.fpl:126  drawTriangle(tx1, ty1, tx2, ty2, splitX, ty2, color)
+ffff2de4  Blitter.fpl:127  drawTriangle(tx3, ty3, tx2, ty2, splitX, ty2, color)
+ffff2e70  Blitter.fpl:130  if (src = null)
+ffff2e78  Blitter.fpl:131  abort Error.INVALID_ARGUMENT
+ffff2e84  Blitter.fpl:132  waitForSlot(5)
+ffff2e90  Blitter.fpl:133  hwregs.blitter_cmd = (BLIT_CMD_COPY_RECT lsl 24)
+ffff2e9c  Blitter.fpl:134  hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+ffff2eb8  Blitter.fpl:135  hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+ffff2ed0  Blitter.fpl:136  hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+ffff2f54  Blitter.fpl:139  if (src = null)
+ffff2f5c  Blitter.fpl:140  abort Error.INVALID_ARGUMENT
+ffff2f68  Blitter.fpl:141  waitForSlot(5)
+ffff2f74  Blitter.fpl:142  hwregs.blitter_cmd = (BLIT_CMD_COPY_RECT lsl 24) | (transparentColor & 0xFF) | 0x100
+ffff2f8c  Blitter.fpl:143  hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+ffff2fa8  Blitter.fpl:144  hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+ffff2fc0  Blitter.fpl:145  hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+ffff3050  Blitter.fpl:168  if (src = null)
+ffff3058  Blitter.fpl:169  abort Error.INVALID_ARGUMENT
+ffff3064  Blitter.fpl:170  if scaleX = 0.0 or scaleY = 0.0
+ffff306c  Blitter.fpl:171  abort Error.INVALID_ARGUMENT
+ffff3078  Blitter.fpl:172  val src_dx = (65536.0 / scaleX) as Int
+ffff3084  Blitter.fpl:173  val src_dy = (65536.0 / scaleY) as Int
+ffff308c  Blitter.fpl:174  waitForSlot(7)
+ffff3098  Blitter.fpl:175  hwregs.blitter_cmd =
+ffff30b0  Blitter.fpl:178  hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+ffff30cc  Blitter.fpl:179  hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+ffff30e4  Blitter.fpl:180  hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+ffff30f8  Blitter.fpl:181  hwregs.blitter_cmd = src_dx
+ffff30fc  Blitter.fpl:182  hwregs.blitter_cmd = src_dy
+ffff318c  Blitter.fpl:205  if (src = null)
+ffff3194  Blitter.fpl:206  abort Error.INVALID_ARGUMENT
+ffff31a0  Blitter.fpl:207  waitForSlot(9)
+ffff31ac  Blitter.fpl:208  hwregs.blitter_cmd =
+ffff31c4  Blitter.fpl:211  hwregs.blitter_cmd = (x1 & 0xFFFF) | ((y1 & 0xFFFF) lsl 16)
+ffff31e0  Blitter.fpl:212  hwregs.blitter_cmd = (x2 & 0xFFFF) | ((y2 & 0xFFFF) lsl 16)
+ffff31f8  Blitter.fpl:213  hwregs.blitter_cmd = (src_x & 0xFFFF) | ((src_y & 0xFFFF) lsl 16)
+ffff320c  Blitter.fpl:214  hwregs.blitter_cmd = (srcDxX * 65536.0) as Int
+ffff321c  Blitter.fpl:215  hwregs.blitter_cmd = (srcDyY * 65536.0) as Int
+ffff3228  Blitter.fpl:216  hwregs.blitter_cmd = (srcDyX * 65536.0) as Int
+ffff3234  Blitter.fpl:217  hwregs.blitter_cmd = (srcDxY * 65536.0) as Int
+ffff32bc  Blitter.fpl:220  if font = null
+ffff32c4  Blitter.fpl:221  abort Error.INVALID_ARGUMENT
+ffff32d0  Blitter.fpl:222  waitForSlot(2)
+ffff32dc  Blitter.fpl:223  var options = (foreground & 0xFF) | ((background & 0xFF) lsl 8)
+ffff32ec  Blitter.fpl:224  if transparentBackground
+ffff32f0  Blitter.fpl:225  options = options | 0x10000
+ffff32f8  Blitter.fpl:226  hwregs.blitter_cmd = (BLIT_CMD_DRAW_TEXT lsl 24) | options
+ffff3308  Blitter.fpl:227  hwregs.blitter_cmd = (x & 0xFFFF) | ((y & 0xFFFF) lsl 16)
+ffff3324  Blitter.fpl:228  for c in text
+ffff3334  Blitter.fpl:229  waitForSlot(1)
+ffff3340  Blitter.fpl:230  hwregs.blitter_cmd = c as Int
+ffff3350  Blitter.fpl:231  waitForSlot(1)
+ffff335c  Blitter.fpl:232  hwregs.blitter_cmd = 0
+ffff339c  Blitter.fpl:235  drawText(x, y, color, 0, false, text)
+ffff33c0  Blitter.fpl:238  drawText(x, y, color, background, false, text)
+ffff33d4  main.fpl:70  for i in 0..palette.length-1
+ffff33e8  main.fpl:71  VGA_PALETTE[i] = palette[i]
+ffff3430  main.fpl:92  blitter = new Blitter()
+ffff3448  main.fpl:94  val gfxScene = new GfxScene()
+ffff345c  main.fpl:95  gfxScene.init()
+ffff3464  main.fpl:97  val bitmapId = allocPage(640*480)
+ffff3474  main.fpl:98  if bitmapId is Error
+ffff3478  main.fpl:99  kprintf("ERROR: Failed to allocate bitmap: %s\n", bitmapId.description)
+ffff34a0  main.fpl:100  return
+ffff34a4  main.fpl:101  kprintf("Bitmap allocated at page ID: %08x\n", bitmapId)
+ffff34bc  main.fpl:103  val fontData = loadFile("fonts/font8x16.bin")
+ffff34cc  main.fpl:104  if fontData is Error
+ffff34d0  main.fpl:105  kprintf("ERROR: Failed to load font: %s\n", fontData.description)
+ffff34f8  main.fpl:106  return
+ffff34fc  main.fpl:107  val font = new GfxFont(fontData, 8, 16)
+ffff3520  main.fpl:109  initializePalette()
+ffff3524  main.fpl:111  val gfxImage = new GfxMutableImage( pageIDToAddress(bitmapId), 640, 480 )
+ffff354c  main.fpl:112  gfxScene.addImage(0, 0, gfxImage)
+ffff3560  main.fpl:113  gfxScene.show()
+ffff3568  main.fpl:115  blitter.setup(gfxImage, gfxImage, font)
+ffff357c  main.fpl:118  blitter.drawRect(0, 0, 640, 480, 0)
+ffff3598  main.fpl:121  blitter.drawRect(100, 100, 200, 200, 2)
+ffff35b4  main.fpl:122  blitter.drawRect(103, 210, 216, 230, 1)
+ffff35d0  main.fpl:123  blitter.drawRect(250, 80, 269, 145, 4)
+ffff35ec  main.fpl:124  blitter.drawRect(300, 100, 333, 104, 3)
+ffff3608  main.fpl:127  blitter.copyRect(350, 100, 450, 200, 100, 100)
+ffff3628  main.fpl:128  blitter.copyRect(491, 220, 591, 320, 100, 100)
+ffff3648  main.fpl:131  blitter.copyRect(150, 340, 263, 360, 103, 210)
+ffff3668  main.fpl:134  blitter.drawText(30, 30, 4, 3, "NeoAmi Blitter")
+ffff3684  main.fpl:135  blitter.drawText(30, 170, 4, "Transparent text")
+ffff369c  main.fpl:137  val outrunSprites = loadFile("outrun/sprites.bin")
+ffff36ac  main.fpl:138  if outrunSprites is Error
+ffff36b0  main.fpl:139  kprintf("ERROR: Failed to load outrun sprites: %s\n", outrunSprites.description)
+ffff36d8  main.fpl:140  return
+ffff36dc  main.fpl:142  val ferrari = new GfxImage(outrunSprites, 88, 41)
+ffff3700  main.fpl:143  blitter.setSrc(ferrari)
+ffff3708  main.fpl:144  blitter.copyRectTransparent(250, 250, 250+88, 250+41, 0, 0, 0)
+ffff372c  main.fpl:148  blitter.copyRectScaledTransparent(
+ffff3758  main.fpl:151  blitter.copyRectScaledTransparent(
+ffff3784  main.fpl:154  blitter.copyRectScaledTransparent(
+ffff37b0  main.fpl:160  blitter.copyRectAffineTransparent(
+ffff37e8  main.fpl:165  blitter.copyRectTransparent(-35, 225, 53, 266, 0, 0, 0)
+ffff380c  main.fpl:166  blitter.copyRectTransparent(580, 265, 668, 306, 0, 0, 0)
+ffff3830  main.fpl:167  blitter.copyRectTransparent(370, -15, 458, 26, 0, 0, 0)
+ffff3854  main.fpl:168  blitter.copyRectTransparent(410, 455, 498, 496, 0, 0, 0)
+ffff3878  main.fpl:171  blitter.drawTriangle(30, 400, 10, 460, 70, 460, 20)
+ffff389c  main.fpl:172  blitter.drawTriangle(90, 400, 130, 400, 110, 460, 21)
+ffff38c0  main.fpl:173  blitter.drawTriangle(150, 390, 170, 425, 120, 470, 22)
+ffff38e4  main.fpl:176  blitter.drawTriangle(-40, 300, 30, 300, 5, 350, 23)
+ffff3908  main.fpl:177  blitter.drawTriangle(600, 300, 680, 300, 630, 350, 24)
+ffff392c  main.fpl:180  blitter.drawLine(560, 180, 620, 180, 1)
+ffff3948  main.fpl:181  blitter.drawLine(560, 180, 615, 205, 2)
+ffff3964  main.fpl:182  blitter.drawLine(560, 180, 590, 235, 3)
+ffff3980  main.fpl:183  blitter.drawLine(560, 180, 560, 240, 4)
+ffff399c  main.fpl:184  blitter.drawLine(560, 180, 530, 235, 20)
+ffff39b8  main.fpl:185  blitter.drawLine(560, 180, 505, 205, 21)
+ffff39d4  main.fpl:186  blitter.drawLine(560, 180, 500, 180, 22)
+ffff39f0  main.fpl:187  blitter.drawLine(560, 180, 515, 155, 23)
+ffff3a0c  main.fpl:188  blitter.drawLine(620, 165, 620, 45, 24)
+ffff3a28  main.fpl:189  blitter.drawLine(-20, 120, 80, 170, 4)

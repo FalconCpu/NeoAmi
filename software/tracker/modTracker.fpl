@@ -10,11 +10,10 @@ class AudioSample (
 
 
 class ModPlayer(val data:Pointer<Char>)
-    val channelVolume = new Array<Int>[64,64,64,64]
-    val channelPeriod = new Array<Int>[0,0,0,0]
-    val channelSample = new Array<Int>[0,0,0,0]
+    val channelVolume = new Array<Int>[64,64,64,64,64,64,64,64]
+    val channelPeriod = new Array<Int>[0,0,0,0,0,0,0,0]
+    val channelSample = new Array<Int>[0,0,0,0,0,0,0,0]
 
-    val captureBuffer = new Array<Int>(640)
     val vuBars = new Array<Int>(32)
     val chBars = new Array<Int>(4)
     val samples = new Array<AudioSample>(32)
@@ -132,9 +131,9 @@ class ModPlayer(val data:Pointer<Char>)
                     volume += (effect_data lsr 4) - (effect_data&0x0F)
                     if volume<0
                         volume = 0
+                    kprintf("hwregsAudio before: %x %x %x %x\n", hwregsAudio, channelVolume, ch, hwregsAudio[ch])
                     channelVolume[ch] = volume
                     hwregsAudio[ch].volume = volume
-                    kprintf("%2d.%2d: Ch=%d vol_slide %d\n", pattern_index, patternPos, ch, volume)
 
                 0xB -> 
                     # Jump to pattern - not implemented
